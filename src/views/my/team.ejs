@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <%- include('../account/_head', { title: 'ทีม ' + team.name }) %>
+</head>
+<body class="site-bg">
+  <%- include('../partials/public-topbar', { navActive: 'account' }) %>
+  <%
+    var TL = TEAM_LABEL[team.status] || TEAM_LABEL.pending;
+    var dobVal = function (d) { if (!d) return ''; var x = new Date(d); return isNaN(x) ? '' : x.toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' }); };
+    var students = [1, 2, 3].map(function (n) { return { n: n, name: team['student_' + n], dob: team['student_' + n + '_dob'] }; });
+  %>
+
+  <main class="acc">
+    <a class="crumb" href="/my"><i class="ti ti-arrow-left"></i> บัญชีของฉัน</a>
+
+    <div class="my-head">
+      <div>
+        <div class="row-title" style="font-size:26px;color:var(--rcl-navy)"><%= team.name %> <span class="tier-tag t-<%= team.tier %>"><%= TIER_NAME[team.tier] || team.tier %></span></div>
+        <div class="row-sub">รหัสทีม <strong><%= team.id %></strong> · <%= team.institution %></div>
+      </div>
+      <span class="chip <%= TL.cls %>"><i class="ti <%= TL.icon %>"></i><%= TL.text %></span>
+    </div>
+
+    <%- include('../account/_flash') %>
+
+    <div class="detail-grid">
+      <div class="my-stack">
+        <!-- STATUS -->
+        <section class="card card-pad">
+          <div class="card-head" style="padding:0 0 14px;margin-bottom:16px"><h2><i class="ti ti-route"></i> สถานะการสมัคร</h2></div>
+          <ol class="track">
+            <li class="done"><div>ส่งใบสมัครแล้ว<small><%= fmtDate(team.created_at, true) %></small></div></li>
+            <li class="<%= payState === 'paid' ? 'done' : (team.status === 'rejected' ? '' : 'now') %>">
+              <div>ชำระค่าสมัคร ฿<%= fmtMoney(pay.fee) %>
+                <small><%= payState === 'paid' ? 'ตรวจสลิปแล้ว' : payState === 'reviewing' ? 'ส่งสลิปแล้ว รอทีมงานตรวจ' : payState === 'rejected' ? 'สลิปไม่ผ่าน กรุณาส่งใหม่' : 'ยังไม่ได้ชำระ' %></small>
+              </div>
+            </li>
+            <li class="<%= team.status === 'approved' ? 'done' : team.status === 'rejected' ? 'bad' : (payState === 'paid' ? 'now' : '') %>">
+              <div>ทีมงานอนุมัติทีม
+                <small><%= team.status === 'approved' ? 'อนุมัติแล้ว' : team.status === 'rejected' ? 'ไม่อนุมัติ' + (team.note ? ' — ' + team.note : '') : 'รอตรวจสอบข้อมูลทีม' %></small>
+              </div>
+            </li>
+            <li class="<%= team.checked_in ? 'done' : (team.status === 'approved' ? 'now' : '') %>">
+              <div>เช็คอินวันแข่งขัน<small><%= team.checked_in ? 'เช็คอินแล้ว' : 'แสดงรหัสทีมที่จุดลงทะเบียน' %></small></div>
+            </li>
+          </ol>
+        </section>
+
+        <!-- TEAM INFO -->
+        <section class="card card-pad" id="info">
+          <div class="card-head" style="padding:0 0 14px;margin-bottom:16px">
+            <h2><i class="ti ti-id-badge-2"></i> ข้อมูลทีม</h2>
+            <% if (!canEdit) { %><span class="row-sub" style="margin:0"><i class="ti ti-lock"></i> แก้ไขไม่ได้หลังอนุมัติ</span><% } %>
+          </div>
+          <dl class="kv">
+            <dt>ชื่อทีม</dt><dd><%= team.name %></dd>
+            <dt>สถาบัน</dt><dd><%= team.institution %></dd>
+            <dt>เบอร์ติดต่อ</dt><dd><%= team.phone || '-' %></dd>
+            <dt>ครูผู้ควบคุม</dt><dd><%= team.coach || '-' %><%= team.coach_email ? ' · ' + team.coach_email : '' %></dd>
+            <% students.forEach(function (s) { if (!s.name) return; %>
+              <dt>นักเรียนคนที่ <%= s.n %></dt><dd><%= s.name %><%= s.dob ? ' · เกิด ' + fmtDate(s.dob) : '' %></dd>
+            <% }) %>
+          </dl>
+
+          <% if (canEdit) { %>
+            <details class="edit-box" id="edit" style="margin-top:18px">
+              <summary class="btn btn-ghost btn-sm"><i class="ti ti-pencil"></i> แก้ไขข้อมูลทีม</summary>
+              <form method="POST" action="/my/teams/<%= encodeURIComponent(team.id) %>" style="margin-top:16px">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <div class="field"><label for="f-name">ชื่อทีม</label><input id="f-name" name="name" required maxlength="100" value="<%= team.name %>"></div>
+                <div class="field"><label for="f-inst">สถาบัน / โรงเรียน</label><input id="f-inst" name="institution" required maxlength="200" value="<%= team.institution %>"></div>
+                <div class="field-row">
+                  <div class="field"><label for="f-phone">เบอร์ติดต่อ</label><input id="f-phone" name="phone" type="tel" inputmode="numeric" required value="<%= team.phone || '' %>"></div>
+                  <div class="field"><label for="f-coach">ครูผู้ควบคุม</label><input id="f-coach" name="coach" maxlength="100" value="<%= team.coach || '' %>"></div>
+                </div>
+                <div class="field"><label for="f-cemail">อีเมลครูผู้ควบคุม <small>(ไม่บังคับ)</small></label><input id="f-cemail" name="coach_email" type="email" value="<%= team.coach_email || '' %>"></div>
+                <% students.forEach(function (s) { %>
+                  <div class="member">
+                    <div class="member-title">นักเรียนคนที่ <%= s.n %><%= s.n === 3 ? ' (ถ้ามี)' : '' %></div>
+                    <div class="field-row">
+                      <div class="field"><label for="f-s<%= s.n %>">ชื่อ-นามสกุล</label><input id="f-s<%= s.n %>" name="student_<%= s.n %>" maxlength="100" value="<%= s.name || '' %>"></div>
+                      <div class="field"><label for="f-d<%= s.n %>">วันเกิด</label><input id="f-d<%= s.n %>" name="student_<%= s.n %>_dob" type="date" value="<%= dobVal(s.dob) %>"></div>
+                    </div>
+                  </div>
+                <% }) %>
+                <button class="btn btn-primary" type="submit"><i class="ti ti-device-floppy"></i> บันทึก</button>
+              </form>
+            </details>
+          <% } %>
+        </section>
+      </div>
+
+      <div class="my-stack">
+        <%- include('_paybox', { action: '/my/teams/' + encodeURIComponent(team.id) + '/pay', closedMsg: team.status === 'rejected' ? 'ทีมนี้ไม่ได้รับการอนุมัติ หากชำระเงินไปแล้ว ทีมงานจะติดต่อกลับเรื่องการคืนเงิน' : '' }) %>
+        <section class="card">
+          <div class="card-head"><h2><i class="ti ti-receipt"></i> ประวัติการชำระของทีมนี้</h2></div>
+          <%- include('_history', { list: payments, showItem: false }) %>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <%- include('../partials/public-footer') %>
+  <script>if (location.hash === '#edit') { var d = document.getElementById('edit'); if (d) d.open = true; }</script>
+</body>
+</html>

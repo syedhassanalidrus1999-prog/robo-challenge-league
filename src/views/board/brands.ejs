@@ -1,0 +1,239 @@
+<style>
+    .br-wrap {
+        max-width: 760px;
+    }
+
+    .br-hint {
+        font-size: 12px;
+        color: #64748B;
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin-bottom: 16px;
+    }
+
+    .br-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .br-item {
+        display: grid;
+        grid-template-columns: 110px 1fr auto;
+        gap: 12px;
+        align-items: start;
+        border: 1px solid #E2E8F0;
+        border-radius: 10px;
+        padding: 10px;
+        background: #fff;
+    }
+
+    .br-logo {
+        width: 110px;
+        height: 72px;
+        display: grid;
+        place-items: center;
+        background: #F8FAFC;
+        border: 1px solid #F1F5F9;
+        border-radius: 8px;
+    }
+
+    .br-logo img {
+        max-width: 100px;
+        max-height: 62px;
+        object-fit: contain;
+    }
+
+    .br-fields {
+        display: grid;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .br-fields .fi {
+        width: 100%;
+    }
+
+    .br-file {
+        font-size: 12px;
+    }
+
+    .br-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        align-items: stretch;
+    }
+
+    .br-actions form {
+        margin: 0;
+    }
+
+    .br-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .br-move {
+        display: flex;
+        gap: 4px;
+    }
+
+    .br-move form {
+        flex: 1;
+    }
+
+    .br-empty {
+        font-size: 13px;
+        color: #94A3B8;
+        text-align: center;
+        padding: 14px;
+        border: 1px dashed #E2E8F0;
+        border-radius: 10px;
+    }
+
+    .br-add {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid #F1F5F9;
+    }
+
+    .br-add-title {
+        font-size: 13px;
+        font-weight: 800;
+        color: #334155;
+        margin-bottom: 10px;
+    }
+
+    .br-add-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+        .br-item {
+            grid-template-columns: 1fr;
+        }
+
+        .br-logo {
+            width: 100%;
+        }
+
+        .br-actions {
+            flex-direction: row;
+            flex-wrap: wrap;
+        }
+
+        .br-add-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="page-hd">
+    <div class="page-title"><span>โลโก้</span>ผู้จัด / พันธมิตร / ผู้สนับสนุน</div>
+</div>
+
+<div class="br-wrap">
+    <div class="br-hint">
+        โลโก้ในส่วน ORGANIZERS PARTNERS AND SPONSORS บนหน้าแรก ·
+        <a href="/#tiers" target="_blank">เปิดหน้าแรก</a><br>
+        ไฟล์ PNG / JPG / WEBP ไม่เกิน <%= maxMb %>MB (แนะนำ PNG พื้นหลังโปร่งใส) ·
+        หมวดที่ไม่มีโลโก้จะถูกซ่อนจากหน้าแรก ยกเว้น SPONSORS ที่จะแสดงช่อง "เพิ่มโลโก้" แทน<br>
+        ลิงก์เว็บไซต์ (ไม่บังคับ) — ใส่แล้วคลิกโลโก้บนหน้าแรกจะเปิดเว็บนั้น
+    </div>
+
+    <% categories.forEach(function (cat) { var list=groups[cat.key] || []; %>
+        <div class="card" id="cat-<%= cat.key %>" style="margin-bottom:16px">
+            <div class="card-hd">
+                <div class="card-title">
+                    <%= cat.label %> <span style="color:#94A3B8;font-weight:600">· <%= cat.th %> (<%= list.length %>)</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <% if (!list.length) { %>
+                    <div class="br-empty">ยังไม่มีโลโก้ในหมวดนี้</div>
+                    <% } else { %>
+                        <div class="br-list">
+                            <% list.forEach(function (logo, i) { var formId='edit-' + logo.id; %>
+                                <div class="br-item">
+                                    <div class="br-logo">
+                                        <img src="<%= logo.image_url %>" alt="<%= logo.name %>">
+                                    </div>
+
+                                    <form class="br-fields" id="<%= formId %>" method="POST"
+                                        action="/board/brands/<%= logo.id %>/update" enctype="multipart/form-data">
+                                        <input class="fi" type="text" name="name" maxlength="200" required
+                                            value="<%= logo.name %>" placeholder="ชื่อหน่วยงาน">
+                                        <input class="fi" type="url" name="link_url" maxlength="500"
+                                            value="<%= logo.link_url || '' %>" placeholder="ลิงก์เว็บไซต์ (ไม่บังคับ)">
+                                        <input class="br-file" type="file" name="logo"
+                                            accept="image/png,image/jpeg,image/webp" title="เปลี่ยนรูปโลโก้">
+                                    </form>
+
+                                    <div class="br-actions">
+                                        <button type="submit" form="<%= formId %>" class="btn btn-primary btn-sm">
+                                            <i class="ti ti-device-floppy"></i> บันทึก
+                                        </button>
+                                        <div class="br-move">
+                                            <form method="POST" action="/board/brands/<%= logo.id %>/move">
+                                                <input type="hidden" name="dir" value="up">
+                                                <button type="submit" class="btn btn-sm" style="border-color:#E2E8F0"
+                                                    title="เลื่อนขึ้น" <%= i === 0 ? 'disabled' : '' %>>
+                                                    <i class="ti ti-arrow-up"></i>
+                                                </button>
+                                            </form>
+                                            <form method="POST" action="/board/brands/<%= logo.id %>/move">
+                                                <input type="hidden" name="dir" value="down">
+                                                <button type="submit" class="btn btn-sm" style="border-color:#E2E8F0"
+                                                    title="เลื่อนลง" <%= i === list.length - 1 ? 'disabled' : '' %>>
+                                                    <i class="ti ti-arrow-down"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                        <form method="POST" action="/board/brands/<%= logo.id %>/delete"
+                                            onsubmit="return confirm('ลบโลโก้นี้ออกจากหน้าแรก?')">
+                                            <button type="submit" class="btn btn-danger btn-sm">
+                                                <i class="ti ti-trash"></i> ลบ
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                                <% }) %>
+                        </div>
+                        <% } %>
+
+                            <form class="br-add" method="POST" action="/board/brands" enctype="multipart/form-data">
+                                <input type="hidden" name="category" value="<%= cat.key %>">
+                                <div class="br-add-title"><i class="ti ti-plus"></i> เพิ่มโลโก้ใน <%= cat.label %>
+                                </div>
+                                <div class="br-add-grid">
+                                    <div class="fg" style="margin-bottom:0">
+                                        <div class="fl">ชื่อหน่วยงาน</div>
+                                        <input class="fi" type="text" name="name" maxlength="200" required
+                                            placeholder="เช่น Growth Power">
+                                    </div>
+                                    <div class="fg" style="margin-bottom:0">
+                                        <div class="fl">ลิงก์เว็บไซต์ (ไม่บังคับ)</div>
+                                        <input class="fi" type="url" name="link_url" maxlength="500"
+                                            placeholder="https://...">
+                                    </div>
+                                </div>
+                                <div class="fg" style="margin:10px 0 0">
+                                    <div class="fl">ไฟล์โลโก้</div>
+                                    <input class="br-file" type="file" name="logo" required
+                                        accept="image/png,image/jpeg,image/webp">
+                                </div>
+                                <div style="margin-top:12px">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="ti ti-upload"></i> เพิ่มโลโก้
+                                    </button>
+                                </div>
+                            </form>
+            </div>
+        </div>
+        <% }) %>
+</div>

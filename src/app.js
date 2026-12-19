@@ -27,13 +27,29 @@ app.use(express.json())
 app.use(methodOverride('_method'))
 
 // ── Session ──────────────────────────────────
+// Store sessions in PostgreSQL (table "user_sessions" is created automatically) → restarts don't log anyone out
+// Default cookie lasts 8 hours (staff); applicant accounts get 30 days on login (utils/accounts.js)
+const PgSession = require("connect-pg-simple")(session)
+const IS_PROD = process.env.NODE_ENV === "production"
+if (IS_PROD) app.set("trust proxy", 1) // behind Railway's proxy → secure cookies / req.protocol work correctly
+if (IS_PROD && !process.env.SESSION_SECRET) console.warn("⚠️  SESSION_SECRET is not set — set it before going live")
 app.use(
   session({
+    store: new PgSession({
+      pool: require("./config/database").pool,
+      tableName: "user_sessions",
+      createTableIfMissing: true,
+      pruneSessionInterval: 60 * 60,
+    }),
+    name: "rcl.sid",
     secret: process.env.SESSION_SECRET || "dev-secret",
     resave: false,
     saveUninitialized: false,
-    ccookie: {
-      secure: false,
+    rolling: true,
+    cookie: {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: IS_PROD,
       maxAge: 1000 * 60 * 60 * 8,
     },
   }),
@@ -51,6 +67,12 @@ app.use((req, res, next) => {
   next()
 })
 
+// ข้อมูลงาน (วัน / สถานที่) สำหรับ footer กลางของหน้าสาธารณะ — แคช 60 วินาที
+app.use(require("./utils/event-info").footerEventLocals);
+
+// Applicant accounts: res.locals.account for the topbar on every page
+app.use(require("./middleware/account").accountLocals);
+
 const { userSync, viewerGuard } = require("./middleware/viewer");
 app.use(userSync);
 app.use(viewerGuard);                            
@@ -62,6 +84,12 @@ const survey = require("./routes/survey");
 app.use("/survey", survey.publicRouter);
 app.use("/board/users", require("./routes/users"));
 app.use("/board/survey", survey.adminRouter);
+app.use("/board/brands", require("./routes/brands").router);
+app.use("/board/reports", require("./routes/reports"));
+app.use("/account", require("./routes/account"));
+app.use("/my", require("./routes/my"));
+app.use("/board/payments", require("./routes/payments-admin"));
+require("./utils/slip-storage").devSlipRoute(app, (req, res, next) => (req.session.user || req.session.account ? next() : res.sendStatus(403)));
 app.use('/', require('./routes/public'))
 app.use('/auth', require('./routes/auth'))
 app.use('/teams', require('./routes/teams'))

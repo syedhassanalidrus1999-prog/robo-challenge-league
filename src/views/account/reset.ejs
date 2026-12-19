@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <%- include('_head', { title: 'ตั้งรหัสผ่านใหม่' }) %>
+</head>
+<body class="site-bg">
+  <%- include('../partials/public-topbar', { navActive: 'account' }) %>
+
+  <main class="acc auth-wrap">
+    <div class="card auth-card">
+      <h1 class="auth-title">ตั้งรหัสผ่านใหม่</h1>
+      <div style="height:16px"></div>
+
+      <% if (done) { %>
+        <div class="alert alert-ok"><i class="ti ti-circle-check"></i><span>ตั้งรหัสผ่านใหม่เรียบร้อย</span></div>
+        <a class="btn btn-primary btn-block" href="/account/login">เข้าสู่ระบบ</a>
+      <% } else if (!valid) { %>
+        <div class="alert alert-error"><i class="ti ti-alert-circle"></i><span>ลิงก์นี้หมดอายุหรือถูกใช้ไปแล้ว กรุณาขอลิงก์ใหม่</span></div>
+        <a class="btn btn-ghost btn-block" href="/account/forgot">ขอลิงก์ใหม่</a>
+      <% } else { %>
+        <%- include('_flash') %>
+        <form method="POST" action="/account/reset/<%= token %>" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <div class="field">
+            <label for="password">รหัสผ่านใหม่ <small>(8 ตัวขึ้นไป)</small></label>
+            <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+          </div>
+          <div class="field">
+            <label for="password2">ยืนยันรหัสผ่านใหม่</label>
+            <input id="password2" name="password2" type="password" autocomplete="new-password" minlength="8" required>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit"><i class="ti ti-lock"></i> บันทึกรหัสผ่าน</button>
+        </form>
+      <% } %>
+    </div>
+  </main>
+
+  <%- include('../partials/public-footer') %>
+</body>
+</html>

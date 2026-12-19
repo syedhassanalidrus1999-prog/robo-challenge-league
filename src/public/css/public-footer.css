@@ -1,0 +1,347 @@
+/* =========================================================
+   RCL 2026 — PUBLIC FOOTER (ใช้ทุกหน้าสาธารณะ)
+   Markup: views/partials/public-footer.ejs
+   ไม่พึ่งตัวแปร CSS ของหน้าใด ๆ — ใส่หน้าไหนก็หน้าตาเหมือนกัน
+========================================================= */
+
+.contact-section,
+.contact-section * {
+  box-sizing: border-box;
+}
+
+.contact-section {
+  font-family: 'Kanit', 'Sarabun', sans-serif;
+  line-height: 1.5;
+}
+
+/* reset แบบ :where() = ความสำคัญ 0 → class ด้านล่าง (เช่น .contact-column-title) ชนะเสมอ */
+:where(.contact-section) :where(p, h2) {
+  margin: 0;
+  padding: 0;
+}
+
+:where(.contact-section) a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.contact-section :focus-visible {
+  outline: 3px solid #93C5FD;
+  outline-offset: 2px;
+}
+
+.contact-section {
+  position: relative;
+  overflow: hidden;
+  padding: 56px 24px 24px;
+  background: radial-gradient(circle at 15% 20%, rgba(96, 165, 250, .16), transparent 28%), radial-gradient(circle at 85% 80%, rgba(37, 99, 235, .2), transparent 30%), linear-gradient(135deg, #0B1220 0%, #172554 58%, #1554C7 100%);
+  color: #fff;
+}
+
+.contact-inner {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+/* แถบชวนติดต่อด้านบน */
+.footer-cta {
+  margin-bottom: 44px;
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 18px;
+  backdrop-filter: blur(6px);
+}
+
+.footer-cta-text {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.footer-cta-icon {
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .12);
+  color: #FCD34D;
+  font-size: 24px;
+}
+
+.footer-cta-text strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.footer-cta-text span {
+  color: #C7D7F5;
+  font-size: 14.5px;
+}
+
+.footer-cta-btn {
+  min-height: 46px;
+  padding: 0 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 12px;
+  background: #06C755;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: filter .15s ease, transform .15s ease;
+}
+
+.footer-cta-btn:hover {
+  filter: brightness(.95);
+  transform: translateY(-1px);
+}
+
+.contact-footer-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1.2fr 1.3fr;
+  gap: 40px;
+  align-items: start;
+}
+
+.contact-brand-logo {
+  display: inline-flex;
+  margin-bottom: 10px;
+  transition: transform .2s ease, filter .2s ease;
+}
+
+.contact-brand-logo:hover {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 0 10px rgba(126, 194, 242, .5));
+}
+
+.contact-brand-logo img {
+  display: block;
+  width: auto;
+  height: 96px;
+  max-width: 180px;
+  object-fit: contain;
+}
+
+.contact-tagline {
+  color: #FCD34D;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.contact-about {
+  margin: 6px 0 16px;
+  color: #C7D7F5;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.contact-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.contact-social {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 12px;
+  color: #DCE8FF;
+  background: rgba(255, 255, 255, .06);
+  font-size: 20px;
+  transition: .2s ease;
+}
+
+.contact-social:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, .16);
+  border-color: rgba(255, 255, 255, .4);
+  transform: translateY(-2px);
+}
+
+.contact-column-title {
+  margin: 4px 0 16px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.contact-links {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.contact-details {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.contact-link {
+  width: fit-content;
+  color: #C7D7F5;
+  font-size: 15px;
+  line-height: 1.4;
+  transition: color .2s ease;
+}
+
+.contact-link:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.contact-detail {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #E2EBFB;
+  font-size: 15px;
+  line-height: 1.5;
+  transition: color .2s ease;
+}
+
+a.contact-detail:hover .detail-value {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.contact-detail i {
+  flex: 0 0 22px;
+  margin-top: 2px;
+  color: #8BC8FA;
+  font-size: 20px;
+  text-align: center;
+}
+
+.contact-detail strong {
+  display: block;
+  color: #9DB4DA;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.contact-detail .detail-value {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.map-link {
+  margin-top: 6px;
+  padding: 3px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid rgba(255, 255, 255, .25);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background .15s ease;
+}
+
+.map-link i {
+  flex: none;
+  margin: 0;
+  color: inherit;
+  font-size: 14px;
+}
+
+.map-link:hover {
+  background: rgba(255, 255, 255, .12);
+}
+
+.contact-footer-bottom {
+  margin-top: 44px;
+  padding-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  border-top: 1px solid rgba(255, 255, 255, .14);
+}
+
+.contact-copyright {
+  color: #B4C3DE;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.back-to-top {
+  min-height: 36px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 999px;
+  color: #E2EBFB;
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: background .15s ease;
+}
+
+.back-to-top:hover {
+  background: rgba(255, 255, 255, .12);
+}
+
+/* จอกลาง: 4 คอลัมน์แคบเกินไป → 2 คอลัมน์ */
+@media (max-width: 1100px) {
+  .contact-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 28px;
+  }
+
+  .contact-links {
+    grid-template-columns: repeat(2, minmax(0, max-content));
+    column-gap: 28px;
+  }
+}
+
+/* มือถือ */
+@media (max-width: 640px) {
+  .contact-section {
+    padding: 40px 16px 20px;
+  }
+
+  .footer-cta {
+    margin-bottom: 32px;
+    padding: 16px;
+  }
+
+  .footer-cta-btn {
+    width: 100%;
+  }
+
+  .contact-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .contact-brand-logo img {
+    height: 80px;
+  }
+
+  .contact-footer-bottom {
+    margin-top: 32px;
+  }
+}

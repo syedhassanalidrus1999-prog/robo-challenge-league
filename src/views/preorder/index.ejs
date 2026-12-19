@@ -14,6 +14,10 @@
       href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700;800;900&family=Sarabun:wght@400;500;600;700;800&display=swap"
       rel="stylesheet">
     <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
+    <link rel="stylesheet" href="/css/public-topbar.css?v=1">
+    <link rel="stylesheet" href="/css/public-footer.css?v=1">
+    <link rel="stylesheet" href="/css/public-bg.css?v=2">
+    <link rel="stylesheet" href="/css/public-theme.css?v=1">
     <style>
       /* =========================================================
        RCL 2026 — PRE-ORDER PAGE
@@ -84,362 +88,7 @@
         outline-offset: 2px;
       }
 
-      /* 02 — TOPBAR + DROPDOWN (solid on this page — no hero behind it) */
-      .topbar {
-        position: fixed;
-        inset: 0 0 auto;
-        z-index: 1000;
-        height: var(--topbar-h);
-        padding: 0 30px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        background: rgba(255, 255, 255, .92);
-        border-bottom: 1px solid rgba(226, 232, 240, .9);
-        box-shadow: 0 4px 18px rgba(15, 23, 42, .05);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-      }
-
-      .topbar-logo {
-        flex: 0 0 auto;
-        display: inline-flex;
-        align-items: center;
-      }
-
-      .topbar-logo img {
-        display: block;
-        width: auto;
-        height: 58px;
-        max-width: 150px;
-        object-fit: contain;
-      }
-
-      .topbar-nav {
-        flex: 1 1 auto;
-        min-width: 0;
-        margin-left: 18px;
-        display: flex;
-        align-items: center;
-        gap: 2px;
-      }
-
-      .nav-link {
-        min-height: 52px;
-        padding: 0 14px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 2px;
-        border: 0;
-        border-radius: 11px;
-        background: transparent;
-        color: #334155;
-        font-family: 'Kanit', sans-serif;
-        font-weight: 700;
-        letter-spacing: 1px;
-        line-height: 1.15;
-        white-space: nowrap;
-        cursor: pointer;
-        transition: color .2s ease, transform .2s ease;
-      }
-
-      .nav-link span:first-child {
-        font-size: 17px;
-        font-weight: 800;
-      }
-
-      .nav-link span:last-child {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        margin-top: 1px;
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: .2px;
-      }
-
-      .nav-link:hover,
-      .nav-link.active {
-        color: var(--primary);
-        transform: translateY(-1px);
-      }
-
-      .certificate-btn {
-        min-width: 150px;
-        padding: 8px 16px;
-        border: 1px solid #F6D365;
-        border-radius: 999px;
-        background: linear-gradient(135deg, #FFF8D8, #FFF0B8);
-        color: #92400E;
-        box-shadow: 0 6px 16px rgba(180, 120, 20, .12);
-      }
-
-      .certificate-btn:hover {
-        background: linear-gradient(135deg, #FDE68A, #FCD34D);
-        border-color: #F59E0B;
-        color: #78350F;
-      }
-
-      .topbar-actions {
-        flex: 0 0 auto;
-        margin-left: auto;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-
-      .btn-login {
-        min-height: 52px;
-        padding: 0 18px;
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        border: 1px solid #E2E8F0;
-        border-radius: 11px;
-        background: #fff;
-        color: #334155;
-        white-space: nowrap;
-        transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
-      }
-
-      .btn-login:hover {
-        background: #F8FAFC;
-        transform: translateY(-1px);
-        box-shadow: 0 8px 24px rgba(15, 23, 42, .07);
-      }
-
-      .dropdown {
-        position: relative;
-      }
-
-      .dropdown-menu {
-        position: absolute;
-        top: calc(100% + 8px);
-        left: 0;
-        z-index: 1100;
-        display: none;
-        min-width: 205px;
-        padding: 8px;
-        background: rgba(255, 255, 255, .98);
-        border: 1px solid #E2E8F0;
-        border-radius: 14px;
-        box-shadow: 0 18px 44px rgba(15, 23, 42, .14);
-      }
-
-      .dropdown-item {
-        min-height: 42px;
-        padding: 0 12px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        border-radius: 10px;
-        color: #334155;
-        font-size: 14px;
-        font-weight: 700;
-        white-space: nowrap;
-      }
-
-      .dropdown-item i {
-        color: #64748B;
-        font-size: 17px;
-      }
-
-      .dropdown-item:hover,
-      .dropdown-item.active {
-        background: var(--primary-soft);
-        color: var(--primary);
-      }
-
-      .dropdown-item.active i {
-        color: var(--primary);
-      }
-
-      /* 03 — MOBILE MENU (shown ≤1100px) */
-      .mobile-menu-toggle,
-      .mobile-menu {
-        display: none;
-      }
-
-      .mobile-menu-toggle {
-        margin-left: auto;
-        width: 44px;
-        height: 44px;
-        flex: 0 0 44px;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 5px;
-        border: 1px solid rgba(148, 163, 184, .35);
-        border-radius: 12px;
-        background: rgba(255, 255, 255, .92);
-        color: #1E3A8A;
-        box-shadow: 0 5px 16px rgba(15, 23, 42, .08);
-        cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
-      }
-
-      .mobile-menu-toggle span {
-        width: 21px;
-        height: 2px;
-        border-radius: 999px;
-        background: currentColor;
-        transition: transform .22s ease, opacity .18s ease;
-      }
-
-      .mobile-menu-toggle.is-open span:nth-child(1) {
-        transform: translateY(7px) rotate(45deg);
-      }
-
-      .mobile-menu-toggle.is-open span:nth-child(2) {
-        opacity: 0;
-      }
-
-      .mobile-menu-toggle.is-open span:nth-child(3) {
-        transform: translateY(-7px) rotate(-45deg);
-      }
-
-      .mobile-menu {
-        position: fixed;
-        top: calc(var(--topbar-h) + 6px);
-        right: 12px;
-        z-index: 999;
-        width: min(380px, calc(100% - 24px));
-        max-height: calc(100dvh - var(--topbar-h) - 18px);
-        overflow-y: auto;
-        padding: 8px;
-        visibility: hidden;
-        opacity: 0;
-        pointer-events: none;
-        transform: translateY(-8px) scale(.985);
-        transform-origin: top right;
-        background: rgba(255, 255, 255, .98);
-        border: 1px solid #DBEAFE;
-        border-radius: 18px;
-        box-shadow: 0 20px 50px rgba(15, 23, 42, .18);
-        transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
-      }
-
-      .mobile-menu.is-open {
-        visibility: visible;
-        opacity: 1;
-        pointer-events: auto;
-        transform: none;
-      }
-
-      .mobile-menu-link,
-      .mobile-menu-competition-toggle {
-        width: 100%;
-        min-height: 50px;
-        padding: 9px 12px;
-        display: flex;
-        align-items: center;
-        gap: 11px;
-        border: 0;
-        border-radius: 12px;
-        background: transparent;
-        color: #334155;
-        font-family: 'Kanit', sans-serif;
-        font-size: 15px;
-        font-weight: 700;
-        text-align: left;
-        cursor: pointer;
-      }
-
-      .mobile-menu-link:hover,
-      .mobile-menu-link.active,
-      .mobile-menu-competition-toggle:hover,
-      .mobile-menu-competition-toggle.active {
-        color: var(--primary);
-        background: var(--primary-soft);
-      }
-
-      .mobile-menu-link>i,
-      .mobile-menu-competition-toggle>i:first-child {
-        width: 28px;
-        flex: 0 0 28px;
-        display: grid;
-        place-items: center;
-        color: var(--primary);
-        font-size: 19px;
-      }
-
-      .mobile-menu-link-text {
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        line-height: 1.15;
-      }
-
-      .mobile-menu-link-text strong {
-        font-size: 15px;
-        font-weight: 800;
-      }
-
-      .mobile-menu-link-text small {
-        margin-top: 2px;
-        color: #64748B;
-        font-size: 11px;
-        font-weight: 500;
-      }
-
-      .mobile-chevron {
-        margin-left: auto;
-        color: #64748B;
-        font-size: 17px;
-        transition: transform .2s ease;
-      }
-
-      .mobile-menu-competition-toggle.is-open .mobile-chevron {
-        transform: rotate(180deg);
-      }
-
-      .mobile-submenu {
-        display: none;
-        margin: 0 8px 6px 51px;
-        padding: 5px;
-        background: #F8FAFC;
-        border: 1px solid #E2E8F0;
-        border-radius: 12px;
-      }
-
-      .mobile-submenu.is-open {
-        display: block;
-      }
-
-      .mobile-submenu a {
-        min-height: 42px;
-        padding: 8px 10px;
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        border-radius: 9px;
-        color: #475569;
-        font-size: 13px;
-        font-weight: 600;
-      }
-
-      .mobile-submenu a:hover,
-      .mobile-submenu a.active {
-        color: var(--primary);
-        background: var(--primary-soft);
-      }
-
-      .mobile-submenu a i {
-        color: #64748B;
-        font-size: 16px;
-      }
-
-      .mobile-menu-divider {
-        height: 1px;
-        margin: 6px 4px;
-        background: #E2E8F0;
-      }
-
-      .mobile-login>i {
-        color: #475569 !important;
-      }
+      /* 02–03 — TOPBAR + MOBILE MENU: see /css/public-topbar.css (markup: partials/public-topbar.ejs) */
 
       /* 04 — HERO / PROMO / ALERT */
       .page-hero {
@@ -532,147 +181,82 @@
         font-size: 18px;
       }
 
-      /* 05 — SECTION HEADING + FIELD SHOWCASE */
-      .section-heading {
-        margin-bottom: 14px;
+      /* 05 — STEPS + TIER TABS */
+      .po-steps {
+        margin: 18px auto 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px 10px;
       }
 
-      .section-heading-title {
+      .po-steps li {
+        padding: 6px 14px 6px 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid rgba(255, 255, 255, .22);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .1);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .po-steps li span {
+        width: 24px;
+        height: 24px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #fff;
+        color: #1D4ED8;
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .po-step {
+        margin-bottom: 34px;
+      }
+
+      .po-step-head {
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .po-step-num {
+        flex: 0 0 auto;
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: var(--primary);
+        color: #fff;
+        font-size: 18px;
+        font-weight: 800;
+        box-shadow: 0 6px 14px rgba(37, 99, 235, .25);
+      }
+
+      .po-step-title {
         color: var(--text);
         font-size: 22px;
         font-weight: 700;
         line-height: 1.3;
       }
 
-      .section-heading-sub {
-        margin-top: 3px;
+      .po-step-sub {
+        margin: 2px 0 0;
         color: var(--muted);
         font-size: 14px;
       }
 
-      .field-showcase {
-        margin-bottom: 30px;
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 18px;
-      }
-
-      .field-showcase-card {
-        --field-color: #16A34A;
-        overflow: hidden;
-        background: var(--surface);
-        border: 1.5px solid var(--line);
-        border-radius: 18px;
-        box-shadow: var(--shadow);
-        cursor: pointer;
-        transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
-      }
-
-      .field-showcase-card.tier-intermediate {
-        --field-color: #2563EB;
-      }
-
-      .field-showcase-card.tier-advance {
-        --field-color: #EA580C;
-      }
-
-      .field-showcase-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 14px 30px rgba(15, 23, 42, .09);
-      }
-
-      .field-showcase-card.active {
-        border-color: var(--field-color);
-        box-shadow: 0 0 0 2px var(--field-color), 0 14px 30px rgba(15, 23, 42, .10);
-      }
-
-      .field-showcase-image {
-        position: relative;
-        overflow: hidden;
-        aspect-ratio: 2 / 1;
-        background: #E2E8F0;
-      }
-
-      .field-showcase-image img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-
-      .field-level-badge {
-        position: absolute;
-        top: 10px;
-        left: 10px;
-        padding: 5px 11px;
-        border-radius: 999px;
-        background: var(--field-color);
-        color: #fff;
-        font-size: 13px;
-        font-weight: 700;
-        box-shadow: 0 3px 9px rgba(15, 23, 42, .18);
-      }
-
-      .field-showcase-card.active .field-showcase-image::after {
-        content: 'กำลังเลือก';
-        position: absolute;
-        top: 10px;
-        right: 10px;
-        padding: 4px 10px;
-        border-radius: 999px;
-        background: rgba(15, 23, 42, .78);
-        color: #fff;
-        font-size: 12px;
-        font-weight: 700;
-      }
-
-      .field-showcase-body {
-        padding: 16px;
-      }
-
-      .field-showcase-title {
-        margin-bottom: 10px;
-        color: var(--field-color);
-        font-size: 20px;
-        font-weight: 700;
-      }
-
-      .field-spec-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 9px 14px;
-      }
-
-      .field-mini-spec {
-        color: var(--muted);
-        font-size: 13px;
-        line-height: 1.45;
-      }
-
-      .field-mini-spec strong {
-        display: block;
-        margin-bottom: 1px;
-        color: #334155;
-        font-size: 12px;
-        font-weight: 700;
-      }
-
-      .field-select-hint {
-        margin-top: 12px;
-        padding-top: 10px;
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        border-top: 1px solid #F1F5F9;
-        color: var(--field-color);
-        font-size: 13px;
-        font-weight: 700;
-      }
-
-      /* 06 — PRODUCT OPTIONS */
-      .product-options-empty {
-        margin-bottom: 24px;
-        padding: 22px;
+      .po-empty {
+        padding: 24px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -680,87 +264,151 @@
         background: #fff;
         border: 1.5px dashed #CBD5E1;
         border-radius: 14px;
-        color: #94A3B8;
-        font-size: 15px;
-        text-align: center;
+        color: #64748B;
       }
 
-      .product-options-empty.is-hidden {
-        display: none;
-      }
-
-      .product-options-wrap {
-        display: none;
-        margin-bottom: 24px;
-        scroll-margin-top: calc(var(--topbar-h) + 16px);
-        animation: productReveal .2s ease-out;
-      }
-
-      .product-options-wrap.active {
-        display: block;
-      }
-
-      @keyframes productReveal {
-        from {
-          opacity: 0;
-          transform: translateY(-5px);
-        }
-
-        to {
-          opacity: 1;
-          transform: none;
-        }
-      }
-
-      .product-options-head {
-        padding: 14px 16px;
+      .po-tabs {
         display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        border-radius: 14px 14px 0 0;
-        color: #fff;
+        gap: 8px;
+        overflow-x: auto;
+        scrollbar-width: none;
       }
 
-      .product-options-head-title {
-        font-size: 19px;
-        font-weight: 700;
-        line-height: 1.25;
-      }
-
-      .product-options-head-sub {
-        margin-top: 2px;
-        font-size: 13px;
-        opacity: .88;
-      }
-
-      .choose-field-btn {
-        flex: 0 0 auto;
-        padding: 7px 12px;
+      .po-tab {
+        flex: 1 1 0;
+        min-width: 0;
+        white-space: nowrap;
+        min-height: 52px;
+        padding: 0 18px;
         display: inline-flex;
         align-items: center;
-        gap: 4px;
-        background: rgba(255, 255, 255, .16);
-        border: 1px solid rgba(255, 255, 255, .28);
-        border-radius: 9px;
-        color: #fff;
-        font-size: 13px;
-        font-weight: 600;
+        justify-content: center;
+        gap: 8px;
+        border: 1.5px solid var(--line);
+        border-bottom: 0;
+        border-radius: 14px 14px 0 0;
+        background: #F1F5F9;
+        color: #475569;
+        font: inherit;
+        font-size: 17px;
+        font-weight: 700;
         cursor: pointer;
+        transition: background .15s ease, color .15s ease;
       }
 
-      .choose-field-btn:hover {
-        background: rgba(255, 255, 255, .26);
+      .po-tab:hover {
+        background: #fff;
+        color: var(--c);
       }
 
-      .product-options-body {
-        padding: 10px;
+      .po-tab[aria-selected="true"] {
+        position: relative;
+        background: #fff;
+        border-color: var(--c);
+        color: var(--c);
+        box-shadow: inset 0 4px 0 var(--c);
+      }
+
+      .po-tab:focus-visible {
+        outline: 3px solid #93C5FD;
+        outline-offset: -3px;
+      }
+
+      .po-tab-count {
+        min-width: 22px;
+        height: 22px;
+        padding: 0 6px;
+        display: inline-grid;
+        place-items: center;
+        border-radius: 999px;
+        background: var(--c);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .po-tab-count[hidden] {
+        display: none;
+      }
+
+      .po-panel {
+        padding: 14px;
+        background: #fff;
+        border: 1.5px solid var(--c);
+        border-radius: 0 0 18px 18px;
+        box-shadow: var(--shadow);
+      }
+
+      .po-field {
+        margin-bottom: 12px;
+        padding: 12px;
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 18px;
+        align-items: center;
         background: #F8FAFC;
-        border: 1px solid var(--line);
-        border-top: 0;
-        border-radius: 0 0 14px 14px;
+        border-radius: 14px;
       }
 
+      .po-field img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 2 / 1;
+        object-fit: cover;
+        border-radius: 10px;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, .12);
+      }
+
+      .po-field-title {
+        margin-bottom: 8px;
+        color: var(--c);
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .po-field-specs {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .po-field-specs li {
+        padding: 5px 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: #334155;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .po-field-specs i {
+        color: var(--c);
+        font-size: 16px;
+      }
+
+      .po-shared-spec {
+        margin: 12px 2px 0;
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .po-shared-spec i {
+        margin-top: 2px;
+        color: var(--primary);
+      }
+
+      /* 06 — PRODUCT OPTIONS */
       .product-options-list {
         display: flex;
         flex-direction: column;
@@ -780,6 +428,10 @@
         border-radius: 12px;
         cursor: pointer;
         transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+      }
+
+      .price-normal {
+        color: var(--c, var(--primary));
       }
 
       .product-item:hover {
@@ -1521,62 +1173,66 @@
         }
       }
 
-      /* 10 — RESPONSIVE */
-      @media (min-width: 1440px) {
-        .topbar {
-          padding-inline: 48px;
+      /* Mobile total bar (≤900px only) */
+      .po-mobilebar {
+        display: none;
+      }
+
+      @media (max-width: 900px) {
+        .po-mobilebar:not([hidden]) {
+          position: fixed;
+          z-index: 50;
+          left: 10px;
+          right: 10px;
+          bottom: calc(10px + env(safe-area-inset-bottom));
+          padding: 10px 10px 10px 16px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          border-radius: 16px;
+          background: #0F172A;
+          color: #fff;
+          box-shadow: 0 14px 34px rgba(15, 23, 42, .35);
         }
 
-        .topbar-nav {
-          margin-left: 22px;
-          gap: 4px;
+        .po-mobilebar-info {
+          display: flex;
+          flex-direction: column;
+          line-height: 1.2;
         }
 
-        .nav-link {
-          padding-inline: 16px;
+        .po-mobilebar-info span {
+          color: #CBD5E1;
+          font-size: 12px;
+        }
+
+        .po-mobilebar-info strong {
+          font-size: 20px;
+        }
+
+        .po-mobilebar-btn {
+          min-height: 44px;
+          padding: 0 16px;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          border: 0;
+          border-radius: 12px;
+          background: var(--primary);
+          color: #fff;
+          font: inherit;
+          font-size: 15px;
+          font-weight: 700;
+          cursor: pointer;
         }
       }
+
+      /* 10 — RESPONSIVE */
 
       @media (max-width: 1199px) {
         :root {
           --gutter: 20px;
-        }
-
-        .topbar {
-          padding-inline: 20px;
-        }
-
-        .topbar-logo img {
-          height: 54px;
-          max-width: 136px;
-        }
-
-        .topbar-nav {
-          margin-left: 10px;
-          gap: 0;
-        }
-
-        .nav-link {
-          padding-inline: 9px;
-          letter-spacing: .5px;
-        }
-
-        .nav-link span:first-child {
-          font-size: 15px;
-        }
-
-        .nav-link span:last-child {
-          font-size: 10px;
-        }
-
-        .certificate-btn {
-          min-width: 126px;
-          padding-inline: 12px;
-        }
-
-        .btn-login {
-          padding-inline: 13px;
-          font-size: 14px;
         }
 
         .checkout-layout {
@@ -1596,35 +1252,10 @@
         :root {
           --topbar-h: 70px;
         }
-
-        .topbar-nav,
-        .topbar-actions {
-          display: none;
-        }
-
-        .mobile-menu-toggle {
-          display: flex;
-        }
-
-        .mobile-menu {
-          display: block;
-        }
-
-        .topbar-logo img {
-          height: 50px;
-          max-width: 124px;
-        }
       }
 
       @media (max-width: 900px) {
-        .field-showcase {
-          grid-template-columns: 1fr;
-          gap: 14px;
-        }
 
-        .field-showcase-image {
-          aspect-ratio: 16 / 7;
-        }
 
         /* Form first, summary + submit after it — natural reading order on one column */
         .checkout-layout {
@@ -1640,15 +1271,6 @@
         :root {
           --gutter: 12px;
           --topbar-h: 60px;
-        }
-
-        .topbar {
-          padding: 0 12px;
-        }
-
-        .topbar-logo img {
-          height: 42px;
-          max-width: 90px;
         }
 
         .page-hero {
@@ -1670,40 +1292,60 @@
 
         .page-wrap {
           padding-top: 22px;
-          padding-bottom: 40px;
+          padding-bottom: 96px; /* ที่ว่างให้แถบยอดรวมด้านล่าง */
         }
 
-        .section-heading-title {
+        .po-steps li {
+          font-size: 12px;
+          padding-right: 10px;
+        }
+
+        .po-step-title {
           font-size: 19px;
         }
 
-        .section-heading-sub {
+        .po-step-sub {
           font-size: 13px;
         }
 
-        .field-showcase-image {
-          aspect-ratio: 16 / 9;
+        .po-tab {
+          min-height: 46px;
+          padding: 0 6px;
+          gap: 4px;
+          font-size: 14px;
         }
 
-        .field-showcase-body {
-          padding: 14px;
+        .po-tab-emoji {
+          display: none;
         }
 
-        .field-showcase-title {
+        .po-panel {
+          padding: 10px;
+        }
+
+        .po-field {
+          grid-template-columns: 1fr;
+          gap: 10px;
+          padding: 10px;
+        }
+
+        .po-field-title {
           font-size: 18px;
+          margin-bottom: 6px;
         }
 
-        .product-options-head {
-          padding: 12px;
-        }
-
-        .product-options-head-title {
-          font-size: 16px;
-        }
-
-        .product-options-head-sub {
+        .po-field-specs li {
           font-size: 12px;
+          padding: 4px 10px;
         }
+
+
+
+
+
+
+
+
 
         /* thumb | content  /  thumb | price — checkbox sits on the thumbnail */
         .product-item {
@@ -1824,125 +1466,9 @@
     </style>
   </head>
 
-  <body>
+  <body class="site-bg">
 
-    <!-- TOPBAR -->
-    <header class="topbar">
-      <a href="/" class="topbar-logo">
-        <img src="/RCL Logo.png" alt="RCL">
-      </a>
-
-      <button class="mobile-menu-toggle" type="button" aria-label="เปิดเมนู" aria-expanded="false">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
-
-      <nav class="topbar-nav">
-        <a href="/" class="nav-link">
-          <span>HOME</span>
-          <span>หน้าหลัก</span>
-        </a>
-
-        <a href="/#about" class="nav-link">
-          <span>ABOUT US</span>
-          <span>เกี่ยวกับเรา</span>
-        </a>
-
-        <a href="/#awards" class="nav-link">
-          <span>AWARDS</span>
-          <span>รางวัล</span>
-        </a>
-
-        <div class="dropdown">
-          <button class="nav-link" type="button">
-            <span>COMPETITION</span>
-            <span>การแข่งขัน <i class="ti ti-chevron-down"></i></span>
-          </button>
-
-          <div class="dropdown-menu">
-            <a href="/#tiers" class="dropdown-item"><i class="ti ti-pencil-plus"></i>สมัครแข่งขัน</a>
-            <a href="/competition?view=teams" class="dropdown-item"><i class="ti ti-users"></i>ทีมที่สมัคร</a>
-            <a href="/competition?view=board" class="dropdown-item"><i class="ti ti-chart-bar"></i>ผลสรุปคะแนน</a>
-          </div>
-        </div>
-
-        <a href="/docs" class="nav-link">
-          <span>DOCUMENT</span>
-          <span>เอกสาร</span>
-        </a>
-
-        <a href="/preorder" class="nav-link active" aria-current="page">
-          <span>PRE-ORDER MISSION</span>
-          <span>พรีออเดอร์สนามภารกิจ</span>
-        </a>
-
-        <a href="/certificate" class="nav-link certificate-btn">
-          <span>CERTIFICATE</span>
-          <span>เกียรติบัตร</span>
-        </a>
-      </nav>
-
-      <div class="topbar-actions">
-        <a href="/auth/login" class="btn-login">
-          <i class="ti ti-lock"></i>
-          <span>เข้าสู่ระบบ</span>
-        </a>
-      </div>
-
-      <!-- MOBILE / TABLET MENU -->
-      <div class="mobile-menu" aria-hidden="true">
-        <a href="/" class="mobile-menu-link">
-          <i class="ti ti-home"></i>
-          <span class="mobile-menu-link-text"><strong>HOME</strong><small>หน้าหลัก</small></span>
-        </a>
-
-        <a href="/#about" class="mobile-menu-link">
-          <i class="ti ti-info-circle"></i>
-          <span class="mobile-menu-link-text"><strong>ABOUT US</strong><small>เกี่ยวกับเรา</small></span>
-        </a>
-
-        <a href="/#awards" class="mobile-menu-link">
-          <i class="ti ti-award"></i>
-          <span class="mobile-menu-link-text"><strong>AWARDS</strong><small>รางวัล</small></span>
-        </a>
-
-        <button class="mobile-menu-competition-toggle" type="button" aria-expanded="false">
-          <i class="ti ti-trophy"></i>
-          <span class="mobile-menu-link-text"><strong>COMPETITION</strong><small>การแข่งขัน</small></span>
-          <i class="ti ti-chevron-down mobile-chevron"></i>
-        </button>
-
-        <div class="mobile-submenu">
-          <a href="/#tiers"><i class="ti ti-pencil-plus"></i>สมัครแข่งขัน</a>
-          <a href="/competition?view=teams"><i class="ti ti-users"></i>ทีมที่สมัคร</a>
-          <a href="/competition?view=board"><i class="ti ti-chart-bar"></i>ผลสรุปคะแนน</a>
-        </div>
-
-        <a href="/docs" class="mobile-menu-link">
-          <i class="ti ti-file-text"></i>
-          <span class="mobile-menu-link-text"><strong>DOCUMENT</strong><small>เอกสาร</small></span>
-        </a>
-
-        <a href="/preorder" class="mobile-menu-link active" aria-current="page">
-          <i class="ti ti-shopping-cart"></i>
-          <span class="mobile-menu-link-text"><strong>PRE-ORDER
-              MISSION</strong><small>พรีออเดอร์สนามภารกิจ</small></span>
-        </a>
-
-        <a href="/certificate" class="mobile-menu-link" target="_blank">
-          <i class="ti ti-certificate"></i>
-          <span class="mobile-menu-link-text"><strong>CERTIFICATE</strong><small>เกียรติบัตร</small></span>
-        </a>
-
-        <div class="mobile-menu-divider"></div>
-
-        <a href="/auth/login" class="mobile-menu-link mobile-login">
-          <i class="ti ti-lock"></i>
-          <span class="mobile-menu-link-text"><strong>เข้าสู่ระบบ</strong><small>Login</small></span>
-        </a>
-      </div>
-    </header>
+    <%- include('../partials/public-topbar', { navActive: 'preorder' }) %>
 
     <% if (success) { %>
 
@@ -1962,17 +1488,14 @@
           </div>
 
           <div class="success-note">
-            📸 แคปหน้าจอนี้แล้วส่งในไลน์<br>
-            <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener" class="line-pill">
-              <i class="ti ti-brand-line"></i> @rcl.robo
-            </a><br>
-            เพื่อชำระเงินและยืนยัน Pre-order
+            โอนเงินแล้วอัปโหลดสลิปที่หน้าคำสั่งซื้อในบัญชีของคุณ<br>
+            ติดตามสถานะการจัดส่งได้ที่หน้าเดียวกัน
             <span class="success-deadline">⏰ โปรดชำระเงินภายใน 3 วัน</span>
           </div>
 
           <div class="success-actions">
             <a href="/preorder" class="btn-outline"><i class="ti ti-plus"></i> Pre-order เพิ่ม</a>
-            <a href="/" class="btn-solid"><i class="ti ti-home"></i> กลับหน้าหลัก</a>
+            <a href="/my/orders/<%= orderId %>#pay" class="btn-solid"><i class="ti ti-upload"></i> ไปหน้าชำระเงิน</a>
           </div>
         </div>
       </main>
@@ -1983,7 +1506,12 @@
         <header class="page-hero">
           <div class="page-hero-eyebrow">PRE-ORDER</div>
           <h1 class="page-hero-title">สนามแข่งขัน RCL 2026</h1>
-          <div class="page-hero-sub">เลือกได้หลายรายการ — คลิกสนามเพื่อดูสินค้าของรุ่นนั้น</div>
+          <div class="page-hero-sub">สั่งสนามและชิ้นส่วนภารกิจไปฝึกซ้อมล่วงหน้า เลือกได้หลายรายการจากทุกรุ่น</div>
+          <ol class="po-steps" aria-label="ขั้นตอนการสั่งซื้อ">
+            <li><span>1</span>เลือกสินค้า</li>
+            <li><span>2</span>กรอกข้อมูลผู้สั่งซื้อ</li>
+            <li><span>3</span>ชำระเงินทาง LINE ภายใน 3 วัน</li>
+          </ol>
         </header>
 
         <% if (promoActive) { %>
@@ -2010,145 +1538,113 @@
                     </span></div>
                   <% } %>
 
-                    <!-- Field showcase -->
-                    <div class="section-heading">
-                      <h2 class="section-heading-title">🏙️ รายละเอียดสนามแข่งขัน</h2>
-                      <div class="section-heading-sub">เปรียบเทียบสนามแต่ละระดับ แล้วคลิกสนามเพื่อเลือกสินค้า</div>
-                    </div>
+                    <!-- STEP 1 — เลือกสินค้า: แท็บตามรุ่น สินค้าแสดงทันทีไม่ต้องคลิกสนามก่อน -->
+                    <%
+                      var FIELD_META = {
+                        beginner: { img: '/images/field-beginner.png', missions: 11, score: 210, age: 'อายุไม่เกิน 9 ปี' },
+                        intermediate: { img: '/images/field-intermediate.png', missions: 7, score: 180, age: 'อายุไม่เกิน 12 ปี' },
+                        advance: { img: '/images/field-advance.png', missions: 7, score: 180, age: 'อายุไม่เกิน 18 ปี' }
+                      };
+                      var tierList = hasTiers ? tiers : [];
+                    %>
+                    <section class="po-step" aria-labelledby="po-step1-title">
+                      <div class="po-step-head">
+                        <span class="po-step-num">1</span>
+                        <div>
+                          <h2 class="po-step-title" id="po-step1-title">เลือกสินค้า</h2>
+                          <p class="po-step-sub">เลือกได้หลายรายการจากหลายรุ่น สลับรุ่นได้โดยรายการที่เลือกไว้ไม่หาย</p>
+                        </div>
+                      </div>
 
-                    <% var fields=[ { key: 'beginner' , label: 'Beginner' , emoji: '🌱' ,
-                      img: '/images/field-beginner.png' , missions: 11, score: 210, age: 'อายุไม่เกิน 9 ปี' }, {
-                      key: 'intermediate' , label: 'Intermediate' , emoji: '🔥' , img: '/images/field-intermediate.png'
-                      , missions: 7, score: 180, age: 'อายุไม่เกิน 12 ปี' }, { key: 'advance' , label: 'Advance' ,
-                      emoji: '🚀' , img: '/images/field-advance.png' , missions: 7, score: 180, age: 'อายุไม่เกิน 18 ปี'
-                      } ]; var tierList=hasTiers ? tiers : []; function norm(v) { return String(v==null ? '' :
-                      v).toLowerCase().trim(); } fields.forEach(function (f, i) { var tests=[ function (t) { return
-                      norm(t.key)===f.key; }, function (t) { return norm(t.label)===f.key; }, function (t) { var
-                      k=norm(t.key); return !!k && (f.key.indexOf(k)===0 || k.indexOf(f.key)===0); } ]; var idx=-1;
-                      tests.forEach(function (test) { if (idx>= 0) return;
-                      tierList.forEach(function (t, j) { if (idx < 0 && test(t)) idx=j; }); }); if (idx < 0 &&
-                        tierList[i]) idx=i; f.target=idx>= 0 ? 'options-' + idx : '';
-                        });
-                        %>
-                        <%# Card → product panel: match tier by exact key, then label, then key prefix, then list
-                          position %>
-                          <div class="field-showcase">
-                            <% fields.forEach(function (f) { %>
-                              <div class="field-showcase-card tier-<%= f.key %>" role="button" tabindex="0"
-                                data-tier="<%= f.key %>" data-target="<%= f.target %>" aria-controls="<%= f.target %>"
-                                aria-expanded="false">
-                                <div class="field-showcase-image">
-                                  <img src="<%= f.img %>" alt="สนาม <%= f.label %>">
-                                  <span class="field-level-badge">
-                                    <%= f.emoji %>
-                                      <%= f.label %>
-                                  </span>
-                                </div>
-                                <div class="field-showcase-body">
-                                  <div class="field-showcase-title">สนาม <%= f.label %>
-                                  </div>
-                                  <div class="field-spec-grid">
-                                    <div class="field-mini-spec"><strong>ขนาดสนาม</strong>235 × 114 ซม.</div>
-                                    <div class="field-mini-spec"><strong>ภารกิจ</strong>
-                                      <%= f.missions %> ภารกิจ
-                                    </div>
-                                    <div class="field-mini-spec"><strong>คะแนนสูงสุด</strong>
-                                      <%= f.score %> คะแนน
-                                    </div>
-                                    <div class="field-mini-spec"><strong>เหมาะสำหรับ</strong>
-                                      <%= f.age %>
-                                    </div>
-                                    <div class="field-mini-spec"><strong>วัสดุ</strong>PP คุณภาพสูง กันน้ำ</div>
-                                    <div class="field-mini-spec"><strong>การใช้งาน</strong>ใช้ซ้ำได้ / ม้วนเก็บง่าย
-                                    </div>
-                                  </div>
-                                  <div class="field-select-hint"><i class="ti ti-hand-click"></i> คลิกเพื่อดูสินค้า
-                                  </div>
+                      <% if (!tierList.length) { %>
+                        <div class="po-empty"><i class="ti ti-package-off"></i> ยังไม่มีสินค้าเปิดให้ Pre-order</div>
+                      <% } else { %>
+                        <div class="po-tabs" role="tablist" aria-label="เลือกรุ่น">
+                          <% tierList.forEach(function (t, i) { var c = t.accent || t.color || '#2563EB'; %>
+                            <button type="button" class="po-tab" role="tab" id="po-tab-<%= i %>" aria-controls="po-panel-<%= i %>"
+                              aria-selected="<%= i === 0 ? 'true' : 'false' %>" tabindex="<%= i === 0 ? '0' : '-1' %>" style="--c: <%= c %>">
+                              <span class="po-tab-emoji" aria-hidden="true"><%= t.emoji %></span> <%= t.label %>
+                              <span class="po-tab-count" data-tab-count="<%= i %>" hidden>0</span>
+                            </button>
+                          <% }) %>
+                        </div>
+
+                        <% tierList.forEach(function (t, tIdx) { var c = t.accent || t.color || '#2563EB'; var fm = FIELD_META[String(t.key).toLowerCase()] || null; %>
+                          <div class="po-panel" role="tabpanel" id="po-panel-<%= tIdx %>" aria-labelledby="po-tab-<%= tIdx %>"
+                            data-tier-key="<%= t.key %>" style="--c: <%= c %>" <%= tIdx === 0 ? '' : 'hidden' %>>
+                            <% if (fm) { %>
+                              <div class="po-field">
+                                <img src="<%= fm.img %>" alt="สนาม <%= t.label %>" loading="lazy">
+                                <div class="po-field-info">
+                                  <div class="po-field-title">สนาม <%= t.label %></div>
+                                  <ul class="po-field-specs">
+                                    <li><i class="ti ti-user" aria-hidden="true"></i><%= fm.age %></li>
+                                    <li><i class="ti ti-flag" aria-hidden="true"></i><%= fm.missions %> ภารกิจ</li>
+                                    <li><i class="ti ti-trophy" aria-hidden="true"></i>คะแนนสูงสุด <%= fm.score %></li>
+                                  </ul>
                                 </div>
                               </div>
+                            <% } %>
+
+                            <div class="product-options-list">
+                              <% t.items.forEach(function (item) { var _p=Number(item.price) || 0; var
+                                _pp=(item.promoPrice !=null && !isNaN(Number(item.promoPrice))) ?
+                                Number(item.promoPrice) : _p; %>
+                                <div class="product-item<%= item.soldOut ? ' is-soldout' : '' %>"
+                                  id="item-<%= item.key %>" data-key="<%= item.key %>" data-tab="<%= tIdx %>"
+                                  data-color="<%= c %>" data-name="<%= item.name %>"
+                                  data-price="<%= _p %>" data-promo-price="<%= _pp %>" role="checkbox"
+                                  aria-checked="false" <%- item.soldOut ? 'aria-disabled="true"' : 'tabindex="0"' %>>
+                                  <div class="product-thumb">
+                                    <img src="/images/product/product-<%= item.key %>.png" alt="<%= item.name %>"
+                                      loading="lazy" onerror="this.style.display='none'">
+                                  </div>
+                                  <div class="custom-checkbox" id="cb-<%= item.key %>"><i class="ti ti-check"></i></div>
+                                  <div class="product-content">
+                                    <div class="product-item-name"><%= item.name %></div>
+                                    <div class="product-item-desc"><%= item.desc %></div>
+                                    <div class="qty-wrap" id="qty-wrap-<%= item.key %>">
+                                      <span class="qty-label">จำนวน:</span>
+                                      <div class="qty-control">
+                                        <button type="button" class="qty-btn" data-qty="-1" aria-label="ลดจำนวน">−</button>
+                                        <input class="qty-num" type="number" id="qty-<%= item.key %>" value="1"
+                                          min="1" max="99" inputmode="numeric" aria-label="จำนวน">
+                                        <button type="button" class="qty-btn" data-qty="1" aria-label="เพิ่มจำนวน">+</button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div class="price-wrap">
+                                    <% if (item.soldOut) { %>
+                                      <div class="price-soldout">หมด</div>
+                                    <% } else if (promoActive && item.hasDiscount) { %>
+                                      <div class="price-discount-badge">-<%= item.discountPct %>%</div>
+                                      <div class="price-original">฿<%= item.priceFormatted %></div>
+                                      <div class="price-promo">฿<%= item.promoPriceFormatted %></div>
+                                    <% } else { %>
+                                      <div class="price-normal">฿<%= item.priceFormatted %>.-</div>
+                                    <% } %>
+                                  </div>
+                                </div>
                               <% }); %>
-                          </div>
-
-                          <!-- Products -->
-                          <div class="section-heading">
-                            <h2 class="section-heading-title">🛒 เลือกสินค้า Pre-order</h2>
-                            <div class="section-heading-sub">เลือกได้หลายรายการจากหลายรุ่น และกำหนดจำนวนที่ต้องการ</div>
-                          </div>
-
-                          <div class="product-options-empty" id="product-options-empty">
-                            <i class="ti ti-hand-click"></i> คลิกสนามด้านบนเพื่อแสดงสินค้าของรุ่นนั้น
-                          </div>
-
-                          <% if (hasTiers) { tiers.forEach(function (t, tIdx) { %>
-                            <div class="product-options-wrap" id="options-<%= tIdx %>" data-tier-key="<%= t.key %>">
-                              <div class="product-options-head" style="background:<%= t.accent || t.color %>">
-                                <div>
-                                  <div class="product-options-head-title">
-                                    <%= t.emoji %> เลือกสินค้า <%= t.label %>
-                                  </div>
-                                  <div class="product-options-head-sub">เลือกได้หลายรายการ และกำหนดจำนวนที่ต้องการ</div>
-                                </div>
-                                <button type="button" class="choose-field-btn" data-close-options>
-                                  <i class="ti ti-x"></i> ปิด
-                                </button>
-                              </div>
-
-                              <div class="product-options-body">
-                                <div class="product-options-list">
-                                  <% t.items.forEach(function (item) { var _p=Number(item.price) || 0; var
-                                    _pp=(item.promoPrice !=null && !isNaN(Number(item.promoPrice))) ?
-                                    Number(item.promoPrice) : _p; %>
-                                    <div class="product-item<%= item.soldOut ? ' is-soldout' : '' %>"
-                                      id="item-<%= item.key %>" data-key="<%= item.key %>"
-                                      data-color="<%= t.accent || t.color || '#2563EB' %>" data-name="<%= item.name %>"
-                                      data-price="<%= _p %>" data-promo-price="<%= _pp %>" role="checkbox"
-                                      aria-checked="false" <%- item.soldOut ? 'aria-disabled="true"' : 'tabindex="0"' %>
-                                      >
-                                      <div class="product-thumb">
-                                        <img src="/images/product/product-<%= item.key %>.png" alt="<%= item.name %>"
-                                          loading="lazy" onerror="this.style.display='none'">
-                                      </div>
-                                      <div class="custom-checkbox" id="cb-<%= item.key %>"><i class="ti ti-check"></i>
-                                      </div>
-                                      <div class="product-content">
-                                        <div class="product-item-name">
-                                          <%= item.name %>
-                                        </div>
-                                        <div class="product-item-desc">
-                                          <%= item.desc %>
-                                        </div>
-                                        <div class="qty-wrap" id="qty-wrap-<%= item.key %>">
-                                          <span class="qty-label">จำนวน:</span>
-                                          <div class="qty-control">
-                                            <button type="button" class="qty-btn" data-qty="-1"
-                                              aria-label="ลดจำนวน">−</button>
-                                            <input class="qty-num" type="number" id="qty-<%= item.key %>" value="1"
-                                              min="1" max="99" inputmode="numeric" aria-label="จำนวน">
-                                            <button type="button" class="qty-btn" data-qty="1"
-                                              aria-label="เพิ่มจำนวน">+</button>
-                                          </div>
-                                        </div>
-                                      </div>
-                                      <div class="price-wrap">
-                                        <% if (item.soldOut) { %>
-                                          <div class="price-soldout">หมด</div>
-                                          <% } else if (promoActive && item.hasDiscount) { %>
-                                            <div class="price-discount-badge">-<%= item.discountPct %>%</div>
-                                            <div class="price-original">฿<%= item.priceFormatted %>
-                                            </div>
-                                            <div class="price-promo">฿<%= item.promoPriceFormatted %>
-                                            </div>
-                                            <% } else { %>
-                                              <div class="price-normal" style="color:<%= t.accent || t.color %>">฿<%=
-                                                  item.priceFormatted %>.-</div>
-                                              <% } %>
-                                      </div>
-                                    </div>
-                                    <% }); %>
-                                </div>
-                              </div>
                             </div>
-                            <% }); } %>
+                          </div>
+                        <% }); %>
+
+                        <p class="po-shared-spec">
+                          <i class="ti ti-info-circle" aria-hidden="true"></i>
+                          <span>ทุกสนามขนาด <strong>235 × 114 ซม.</strong> · วัสดุ PP คุณภาพสูง กันน้ำ · ใช้ซ้ำได้ ม้วนเก็บง่าย</span>
+                        </p>
+                      <% } %>
+                    </section>
+
+                    <!-- STEP 2 — ข้อมูลผู้สั่งซื้อ -->
+                    <div class="po-step-head">
+                      <span class="po-step-num">2</span>
+                      <div>
+                        <h2 class="po-step-title">ข้อมูลผู้สั่งซื้อและการรับสินค้า</h2>
+                        <p class="po-step-sub">ทีมงานใช้ข้อมูลนี้ติดต่อกลับ ยืนยันคำสั่งซื้อ และจัดส่ง</p>
+                      </div>
+                    </div>
 
                               <!-- Checkout -->
                               <div class="checkout-layout">
@@ -2290,7 +1786,7 @@
                                 </div>
 
                                 <!-- Summary -->
-                                <aside class="sidebar-sticky">
+                                <aside class="sidebar-sticky" id="poSummary">
                                   <div class="summary-card">
                                     <div class="summary-head"><i class="ti ti-clipboard-list"></i> สรุปคำสั่งซื้อ</div>
                                     <div class="summary-body">
@@ -2326,9 +1822,17 @@
                                                 <span class="summary-total-price" id="summary-total">฿0</span>
                                               </div>
 
-                                              <button type="submit" class="btn-submit" id="submitBtn" disabled>
-                                                <i class="ti ti-shopping-bag"></i> ยืนยันการสั่งซื้อ (Pre-order)
-                                              </button>
+                                              <% if (typeof account !== 'undefined' && account) { %>
+                                                <button type="submit" class="btn-submit" id="submitBtn" disabled>
+                                                  <i class="ti ti-shopping-bag"></i> ยืนยันการสั่งซื้อ (Pre-order)
+                                                </button>
+                                              <% } else { %>
+                                                <!-- ต้องเข้าสู่ระบบก่อนสั่ง -->
+                                                <a href="/account/login?next=%2Fpreorder" class="btn-submit" id="loginToOrder" style="text-decoration:none">
+                                                  <i class="ti ti-login-2"></i> เข้าสู่ระบบเพื่อสั่งซื้อ
+                                                </a>
+                                                <div class="trust-note" style="margin-top:8px"><i class="ti ti-info-circle"></i> ต้องมีบัญชีก่อนสั่ง เพื่อติดตามสถานะและชำระเงินได้</div>
+                                              <% } %>
                                               <div class="trust-note"><i class="ti ti-shield-check"></i>
                                                 ข้อมูลของท่านปลอดภัย 100%</div>
                                     </div>
@@ -2336,6 +1840,15 @@
                                 </aside>
                               </div>
 
+              </div>
+
+              <!-- มือถือ: แถบยอดรวมติดล่างจอ พาไปที่สรุปคำสั่งซื้อ -->
+              <div class="po-mobilebar" id="poMobileBar" hidden>
+                <div class="po-mobilebar-info">
+                  <span id="poBarCount">0 รายการ</span>
+                  <strong id="poBarTotal">฿0</strong>
+                </div>
+                <button type="button" class="po-mobilebar-btn" id="poBarBtn">ดูสรุปและยืนยัน <i class="ti ti-arrow-down"></i></button>
               </div>
             </form>
 
@@ -2356,63 +1869,35 @@
                     promoPrice: isNaN(promo) ? price : promo
                   };
                 });
-                var CB_COLORS = {
-                  'beginner-field': '#7C3AED', 'intermediate-field': '#7C3AED', 'advance-field': '#7C3AED',
-                  'beginner-mission': '#EA580C', 'intermediate-mission': '#EA580C', 'advance-mission': '#EA580C'
-                };
                 var SHIPPING_DELIVERY = 100;
 
                 var checkedItems = {};
                 var shippingFee = 0;
 
-                var emptyHint = document.getElementById('product-options-empty');
-                var fieldCards = Array.prototype.slice.call(document.querySelectorAll('.field-showcase-card'));
-                var optionWraps = Array.prototype.slice.call(document.querySelectorAll('.product-options-wrap'));
-                var emptyDefault = emptyHint ? emptyHint.innerHTML : '';
-
                 function money(n) {
                   return '฿' + Number(n).toLocaleString();
                 }
 
-                /* ---------- Field cards → product options ---------- */
-                function closeOptions() {
-                  fieldCards.forEach(function (c) { c.classList.remove('active'); c.setAttribute('aria-expanded', 'false'); });
-                  optionWraps.forEach(function (o) { o.classList.remove('active'); });
-                  if (emptyHint) {
-                    emptyHint.innerHTML = emptyDefault;
-                    emptyHint.classList.remove('is-hidden');
-                  }
-                }
-
-                function openOptions(card) {
-                  var target = card.dataset.target ? document.getElementById(card.dataset.target) : null;
-                  closeOptions();
-                  if (!target) {
-                    if (emptyHint) {
-                      emptyHint.innerHTML = '<i class="ti ti-package-off"></i> ยังไม่มีสินค้าสำหรับสนามนี้';
-                      emptyHint.classList.remove('is-hidden');
-                    }
-                    return;
-                  }
-                  card.classList.add('active');
-                  card.setAttribute('aria-expanded', 'true');
-                  target.classList.add('active');
-                  if (emptyHint) emptyHint.classList.add('is-hidden');
-                  setTimeout(function () { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
-                }
-
-                fieldCards.forEach(function (card) {
-                  card.addEventListener('click', function () {
-                    if (card.classList.contains('active')) return closeOptions();
-                    openOptions(card);
+                /* ---------- Tier tabs ---------- */
+                var tabs = Array.prototype.slice.call(document.querySelectorAll('.po-tab'));
+                function selectTab(tab, focus) {
+                  tabs.forEach(function (t) {
+                    var on = t === tab;
+                    t.setAttribute('aria-selected', on ? 'true' : 'false');
+                    t.tabIndex = on ? 0 : -1;
+                    var panel = document.getElementById(t.getAttribute('aria-controls'));
+                    if (panel) panel.hidden = !on;
                   });
-                  card.addEventListener('keydown', function (e) {
-                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); }
+                  if (focus) tab.focus();
+                }
+                tabs.forEach(function (tab, i) {
+                  tab.addEventListener('click', function () { selectTab(tab); });
+                  tab.addEventListener('keydown', function (e) {
+                    var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+                    if (!d) return;
+                    e.preventDefault();
+                    selectTab(tabs[(i + d + tabs.length) % tabs.length], true);
                   });
-                });
-
-                document.querySelectorAll('[data-close-options]').forEach(function (btn) {
-                  btn.addEventListener('click', function (e) { e.stopPropagation(); closeOptions(); });
                 });
 
                 /* ---------- Product items ---------- */
@@ -2436,7 +1921,7 @@
                     el.setAttribute('aria-checked', 'false');
                   } else {
                     checkedItems[key] = readQty(key);
-                    el.style.setProperty('--sel', CB_COLORS[key] || el.dataset.color || '#2563EB');
+                    el.style.setProperty('--sel', el.dataset.color || '#2563EB');
                     el.classList.add('is-selected');
                     el.setAttribute('aria-checked', 'true');
                   }
@@ -2483,10 +1968,17 @@
                 function updateSummary() {
                   var keys = Object.keys(checkedItems);
                   var itemsEl = document.getElementById('summary-items');
-                  var submitBtn = document.getElementById('submitBtn');
+                  var submitBtn = document.getElementById('submitBtn') || { disabled: true }; // not logged in → no submit button (login link shown instead)
                   var itemsJson = document.getElementById('items_json');
 
                   setText('summary-shipping', shippingFee > 0 ? '+' + money(shippingFee) : 'ฟรี');
+
+                  // จำนวนรายการที่เลือกบนแต่ละแท็บ
+                  document.querySelectorAll('[data-tab-count]').forEach(function (b) {
+                    var n = document.querySelectorAll('.product-item.is-selected[data-tab="' + b.dataset.tabCount + '"]').length;
+                    b.textContent = n;
+                    b.hidden = n === 0;
+                  });
 
                   if (keys.length === 0) {
                     itemsEl.innerHTML = '<div class="summary-empty"><i class="ti ti-shopping-cart"></i>เลือกสินค้าเพื่อดูสรุป</div>';
@@ -2495,6 +1987,7 @@
                     setText('summary-discount', '-' + money(0));
                     submitBtn.disabled = true;
                     itemsJson.value = '';
+                    updateBar(0, 0);
                     return;
                   }
 
@@ -2522,6 +2015,31 @@
                   setText('summary-discount', '-' + money(totalOriginal - totalFinal));
                   submitBtn.disabled = false;
                   itemsJson.value = JSON.stringify(checkedItems);
+                  var units = keys.reduce(function (n, k) { return n + checkedItems[k]; }, 0);
+                  updateBar(units, totalFinal + shippingFee);
+                }
+
+                /* ---------- Mobile total bar ---------- */
+                var bar = document.getElementById('poMobileBar');
+                var summaryEl = document.getElementById('poSummary');
+                var summaryVisible = false;
+                function updateBar(units, total) {
+                  if (!bar) return;
+                  setText('poBarCount', units + ' ชิ้น');
+                  setText('poBarTotal', money(total));
+                  bar.hidden = units === 0 || summaryVisible;
+                }
+                if (bar && summaryEl && 'IntersectionObserver' in window) {
+                  new IntersectionObserver(function (entries) {
+                    summaryVisible = entries[0].isIntersecting;
+                    if (summaryVisible) bar.hidden = true;
+                    else updateSummary();
+                  }).observe(summaryEl);
+                }
+                if (bar) {
+                  document.getElementById('poBarBtn').addEventListener('click', function () {
+                    summaryEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  });
                 }
 
                 /* ---------- Shipping / receipt ---------- */
@@ -2577,73 +2095,8 @@
 
             <% } %>
 
-              <script>
-                /* Mobile / tablet hamburger menu */
-                (function () {
-                  var toggle = document.querySelector('.mobile-menu-toggle');
-                  var mobileMenu = document.querySelector('.mobile-menu');
-                  var competitionToggle = document.querySelector('.mobile-menu-competition-toggle');
-                  var subMenu = document.querySelector('.mobile-submenu');
-                  if (!toggle || !mobileMenu) return;
 
-                  function closeMobileMenu() {
-                    toggle.classList.remove('is-open');
-                    toggle.setAttribute('aria-expanded', 'false');
-                    toggle.setAttribute('aria-label', 'เปิดเมนู');
-                    mobileMenu.classList.remove('is-open');
-                    mobileMenu.setAttribute('aria-hidden', 'true');
-                  }
-
-                  toggle.addEventListener('click', function (e) {
-                    e.stopPropagation();
-                    var isOpen = mobileMenu.classList.toggle('is-open');
-                    toggle.classList.toggle('is-open', isOpen);
-                    toggle.setAttribute('aria-expanded', String(isOpen));
-                    toggle.setAttribute('aria-label', isOpen ? 'ปิดเมนู' : 'เปิดเมนู');
-                    mobileMenu.setAttribute('aria-hidden', String(!isOpen));
-                  });
-
-                  if (competitionToggle && subMenu) {
-                    competitionToggle.addEventListener('click', function () {
-                      var isOpen = subMenu.classList.toggle('is-open');
-                      competitionToggle.classList.toggle('is-open', isOpen);
-                      competitionToggle.setAttribute('aria-expanded', String(isOpen));
-                    });
-                  }
-
-                  mobileMenu.querySelectorAll('a').forEach(function (link) {
-                    link.addEventListener('click', closeMobileMenu);
-                  });
-
-                  document.addEventListener('click', function (e) {
-                    if (!mobileMenu.contains(e.target) && !toggle.contains(e.target)) closeMobileMenu();
-                  });
-
-                  document.addEventListener('keydown', function (e) {
-                    if (e.key === 'Escape') closeMobileMenu();
-                  });
-
-                  window.addEventListener('resize', function () {
-                    if (window.innerWidth > 1100) closeMobileMenu();
-                  });
-                })();
-
-                /* Desktop dropdown (hover with small delay, click also works) */
-                document.querySelectorAll('.dropdown').forEach(function (dd) {
-                  var menu = dd.querySelector('.dropdown-menu');
-                  var btn = dd.querySelector('button');
-                  var timer;
-
-                  function show() { clearTimeout(timer); menu.style.display = 'block'; }
-                  function hideSoon() { timer = setTimeout(function () { menu.style.display = 'none'; }, 200); }
-
-                  dd.addEventListener('mouseenter', show);
-                  dd.addEventListener('mouseleave', hideSoon);
-                  btn.addEventListener('click', function () {
-                    menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
-                  });
-                });
-              </script>
+  <%- include('../partials/public-footer') %>
 
   </body>
 

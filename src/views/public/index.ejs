@@ -13,6 +13,10 @@
     rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
   <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
+  <link rel="stylesheet" href="/css/public-topbar.css?v=1">
+  <link rel="stylesheet" href="/css/public-footer.css?v=1">
+  <link rel="stylesheet" href="/css/public-bg.css?v=2">
+  <link rel="stylesheet" href="/css/public-theme.css?v=1">
   <style>
     /* =========================================================
        RCL 2026 — HOME (single source of truth, no override layers)
@@ -114,7 +118,7 @@
 
     .section-title {
       margin-bottom: 12px;
-      color: #054394;
+      color: var(--rcl-navy, #0B2A6B);
       font-size: clamp(30px, 4vw, 48px);
       font-weight: 600;
       line-height: 1.2;
@@ -131,18 +135,14 @@
       text-align: center;
     }
 
-    /* 03 — TOPBAR + DROPDOWN */
+    /* 03–04 — TOPBAR + MOBILE MENU: shared styles live in /css/public-topbar.css (+ partials/public-topbar.ejs).
+       Home page only: transparent over the hero, solid once the page scrolls. */
     .topbar {
-      position: fixed;
-      inset: 0 0 auto;
-      z-index: 1000;
-      height: var(--topbar-h);
-      padding: 0 30px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
       background: transparent;
-      border-bottom: 1px solid transparent;
+      border-bottom-color: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
       transition: background .25s ease, border-color .25s ease, box-shadow .25s ease;
     }
 
@@ -154,417 +154,156 @@
       -webkit-backdrop-filter: blur(16px);
     }
 
-    .topbar-logo {
-      flex: 0 0 auto;
-      display: inline-flex;
-      align-items: center;
+    /* 05 — HERO
+       ภาพเมืองยังอยู่ แต่มีแสงขาวตรงกลางให้เนื้อหาอ่านง่าย · ปุ่มเรียงแถวเดียว · แถบข้อมูลงานแบบกระชับ */
+    .topbar:not(.scrolled) {
+      background: linear-gradient(180deg, rgba(255, 255, 255, .72), rgba(255, 255, 255, .38));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
     }
 
-    .topbar-logo img {
-      display: block;
-      width: auto;
-      height: 58px;
-      max-width: 150px;
-      object-fit: contain;
-    }
-
-    .topbar-nav {
-      flex: 1 1 auto;
-      min-width: 0;
-      margin-left: 18px;
-      display: flex;
-      align-items: center;
-      gap: 2px;
-    }
-
-    .nav-link {
-      min-height: 52px;
-      padding: 0 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      border: 0;
-      border-radius: 11px;
-      background: transparent;
-      color: #334155;
-      font-family: 'Kanit', sans-serif;
-      font-weight: 700;
-      letter-spacing: 1px;
-      line-height: 1.15;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: color .2s ease, transform .2s ease;
-    }
-
-    .nav-link span:first-child {
-      font-size: 17px;
-      font-weight: 800;
-    }
-
-    .nav-link span:last-child {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      margin-top: 1px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: .2px;
-    }
-
-    .nav-link:hover,
-    .nav-link.active {
-      color: var(--primary);
-      transform: translateY(-1px);
-    }
-
-    .mobile-menu-link.active,
-    .mobile-menu-competition-toggle.active {
-      color: var(--primary);
-      background: var(--primary-soft);
-    }
-
-    .certificate-btn {
-      min-width: 150px;
-      padding: 8px 16px;
-      border: 1px solid #F6D365;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #FFF8D8, #FFF0B8);
-      color: #92400E;
-      box-shadow: 0 6px 16px rgba(180, 120, 20, .12);
-    }
-
-    .certificate-btn:hover {
-      background: linear-gradient(135deg, #FDE68A, #FCD34D);
-      border-color: #F59E0B;
-      color: #78350F;
-    }
-
-    .topbar-actions {
-      flex: 0 0 auto;
-      margin-left: auto;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .btn-login {
-      min-height: 52px;
-      padding: 0 18px;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      background: #fff;
-      color: #334155;
-      white-space: nowrap;
-      transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
-    }
-
-    .btn-login:hover {
-      background: #F8FAFC;
-      transform: translateY(-1px);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .dropdown {
-      position: relative;
-    }
-
-    .dropdown-menu {
-      position: absolute;
-      top: calc(100% + 8px);
-      left: 0;
-      z-index: 1100;
-      display: none;
-      min-width: 205px;
-      padding: 8px;
-      background: rgba(255, 255, 255, .98);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      box-shadow: 0 18px 44px rgba(15, 23, 42, .14);
-    }
-
-    .dropdown-item {
-      min-height: 42px;
-      padding: 0 12px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      border-radius: 10px;
-      color: #334155;
-      font-size: 14px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .dropdown-item i {
-      color: #64748B;
-      font-size: 17px;
-    }
-
-    .dropdown-item:hover {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-
-    /* 04 — MOBILE MENU (shown ≤1100px) */
-    .mobile-menu-toggle,
-    .mobile-menu {
-      display: none;
-    }
-
-    .mobile-menu-toggle {
-      margin-left: auto;
-      width: 44px;
-      height: 44px;
-      flex: 0 0 44px;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      border: 1px solid rgba(148, 163, 184, .35);
-      border-radius: 12px;
-      background: rgba(255, 255, 255, .92);
-      color: #1E3A8A;
-      box-shadow: 0 5px 16px rgba(15, 23, 42, .08);
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .mobile-menu-toggle span {
-      width: 21px;
-      height: 2px;
-      border-radius: 999px;
-      background: currentColor;
-      transition: transform .22s ease, opacity .18s ease;
-    }
-
-    .mobile-menu-toggle.is-open span:nth-child(1) {
-      transform: translateY(7px) rotate(45deg);
-    }
-
-    .mobile-menu-toggle.is-open span:nth-child(2) {
-      opacity: 0;
-    }
-
-    .mobile-menu-toggle.is-open span:nth-child(3) {
-      transform: translateY(-7px) rotate(-45deg);
-    }
-
-    .mobile-menu {
-      position: fixed;
-      top: calc(var(--topbar-h) + 6px);
-      right: 12px;
-      z-index: 999;
-      width: min(380px, calc(100% - 24px));
-      max-height: calc(100dvh - var(--topbar-h) - 18px);
-      overflow-y: auto;
-      padding: 8px;
-      visibility: hidden;
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(-8px) scale(.985);
-      transform-origin: top right;
-      background: rgba(255, 255, 255, .98);
-      border: 1px solid #DBEAFE;
-      border-radius: 18px;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, .18);
-      transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
-    }
-
-    .mobile-menu.is-open {
-      visibility: visible;
-      opacity: 1;
-      pointer-events: auto;
-      transform: none;
-    }
-
-    .mobile-menu-link,
-    .mobile-menu-competition-toggle {
-      width: 100%;
-      min-height: 50px;
-      padding: 9px 12px;
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      border: 0;
-      border-radius: 12px;
-      background: transparent;
-      color: #334155;
-      font-family: 'Kanit', sans-serif;
-      font-size: 15px;
-      font-weight: 700;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .mobile-menu-link:hover,
-    .mobile-menu-competition-toggle:hover {
-      color: var(--primary);
-      background: var(--primary-soft);
-    }
-
-    .mobile-menu-link>i,
-    .mobile-menu-competition-toggle>i:first-child {
-      width: 28px;
-      flex: 0 0 28px;
-      display: grid;
-      place-items: center;
-      color: var(--primary);
-      font-size: 19px;
-    }
-
-    .mobile-menu-link-text {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      line-height: 1.15;
-    }
-
-    .mobile-menu-link-text strong {
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    .mobile-menu-link-text small {
-      margin-top: 2px;
-      color: #64748B;
-      font-size: 11px;
-      font-weight: 500;
-    }
-
-    .mobile-chevron {
-      margin-left: auto;
-      color: #64748B;
-      font-size: 17px;
-      transition: transform .2s ease;
-    }
-
-    .mobile-menu-competition-toggle.is-open .mobile-chevron {
-      transform: rotate(180deg);
-    }
-
-    .mobile-submenu {
-      display: none;
-      margin: 0 8px 6px 51px;
-      padding: 5px;
-      background: #F8FAFC;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-    }
-
-    .mobile-submenu.is-open {
-      display: block;
-    }
-
-    .mobile-submenu a {
-      min-height: 42px;
-      padding: 8px 10px;
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      border-radius: 9px;
-      color: #475569;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .mobile-submenu a:hover {
-      color: var(--primary);
-      background: var(--primary-soft);
-    }
-
-    .mobile-menu-divider {
-      height: 1px;
-      margin: 6px 4px;
-      background: var(--line);
-    }
-
-    .mobile-login>i {
-      color: #475569 !important;
-    }
-
-    /* 05 — HERO */
     .hero {
       position: relative;
       overflow: hidden;
       min-height: 100vh;
       min-height: 100svh;
-      padding: 140px var(--gutter) 96px;
+      padding: 112px var(--gutter) 84px;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       text-align: center;
-      background: linear-gradient(rgba(255, 255, 255, .20), rgba(255, 255, 255, .90)), url('/images/hero-bg.png') center/cover no-repeat;
+      background-color: #EAF2FD;
+      background-image:
+        radial-gradient(ellipse 58% 52% at 50% 50%, rgba(255, 255, 255, .86), rgba(255, 255, 255, .45) 62%, rgba(255, 255, 255, 0) 100%),
+        linear-gradient(180deg, rgba(255, 255, 255, .25), rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, .15) 70%, #F3F7FC 100%),
+        url('/images/hero-bg.png');
+      background-image:
+        radial-gradient(ellipse 58% 52% at 50% 50%, rgba(255, 255, 255, .86), rgba(255, 255, 255, .45) 62%, rgba(255, 255, 255, 0) 100%),
+        linear-gradient(180deg, rgba(255, 255, 255, .25), rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, .15) 70%, #F3F7FC 100%),
+        image-set(url('/images/hero-bg.webp') type('image/webp'), url('/images/hero-bg.png') type('image/png'));
+      background-size: auto, auto, cover;
+      background-position: center, center, center 40%;
+      background-repeat: no-repeat;
     }
 
-    .hero::before {
-      content: '';
+    .sr-only {
       position: absolute;
-      top: -230px;
-      left: 50%;
-      width: 760px;
-      height: 760px;
-      transform: translateX(-50%);
-      border: 1px solid rgba(37, 99, 235, .10);
-      border-radius: 50%;
-      box-shadow: 0 0 0 70px rgba(37, 99, 235, .025), 0 0 0 150px rgba(37, 99, 235, .018);
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
     }
 
-    .hero::after {
-      content: '';
-      position: absolute;
-      inset: auto 0 0;
-      height: 190px;
-      background: linear-gradient(135deg, transparent 48%, rgba(37, 99, 235, .04) 49%, rgba(37, 99, 235, .04) 51%, transparent 52%) 0 0/42px 42px;
-      -webkit-mask-image: linear-gradient(to top, black, transparent);
-      mask-image: linear-gradient(to top, black, transparent);
-    }
-
-    .hero>* {
+    .hero-inner {
       position: relative;
       z-index: 1;
+      width: min(100%, 1040px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* สถานะงานตามช่วงเวลา */
+    .hero-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 10px;
+      padding: 7px 16px 7px 12px;
+      border: 1px solid rgba(191, 219, 254, .95);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .82);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, .10);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #1E3A8A;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .hero-status b {
+      color: #0F172A;
+      font-weight: 700;
+    }
+
+    .hero-status-dot {
+      position: relative;
+      width: 9px;
+      height: 9px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--st, #2563EB);
+    }
+
+    .hero-status.is-open { --st: #16A34A; }
+    .hero-status.is-upcoming { --st: #F59E0B; }
+    .hero-status.is-closed { --st: #64748B; }
+    .hero-status.is-live { --st: #DC2626; }
+    .hero-status.is-done { --st: #2563EB; }
+
+    .hero-status.is-open .hero-status-dot::after,
+    .hero-status.is-live .hero-status-dot::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: var(--st);
+      opacity: .35;
+      animation: heroPulse 1.6s ease-out infinite;
+    }
+
+    @keyframes heroPulse {
+      from { transform: scale(.6); opacity: .45; }
+      to { transform: scale(1.7); opacity: 0; }
     }
 
     .hero-logo {
-      width: min(1000px, 78vw);
-      height: auto;
-      margin-bottom: 6px;
+      display: block;
+      width: auto;
+      height: clamp(170px, 31vh, 330px);
+      max-width: 92vw;
       object-fit: contain;
-      filter: drop-shadow(0 24px 40px rgba(37, 99, 235, .25));
-      animation: floatLogo 4s ease-in-out infinite;
+      filter: drop-shadow(0 18px 32px rgba(37, 99, 235, .22));
+      animation: floatLogo 5s ease-in-out infinite;
+    }
+
+    .hero-logo-pic {
+      display: block;
     }
 
     .hero-desc {
-      width: min(920px, 100%);
-      margin: 16px auto 26px;
-      padding: 16px 22px;
-      background: radial-gradient(circle at 50% 0%, rgba(37, 99, 235, .08), transparent 80%), #fff;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, .06);
-      color: #334155;
-      font-size: 16px;
-      font-weight: 600;
-      line-height: 1.8;
+      max-width: 780px;
+      margin: 6px auto 24px;
+      color: #1E293B;
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1.75;
+      text-wrap: balance;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, .8);
     }
 
+    .hero-desc b {
+      color: #1D4ED8;
+      font-weight: 700;
+    }
+
+    /* ปุ่ม: หลัก 1 + รอง 2 เรียงแถวเดียว */
     .hero-actions {
-      width: min(100%, 680px);
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
       align-items: center;
+      justify-content: center;
       gap: 12px;
     }
 
     .hero-actions-bottom {
-      width: min(100%, 520px);
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      display: contents;
     }
 
     .hero-btn-register,
@@ -573,239 +312,350 @@
       align-items: center;
       justify-content: center;
       gap: 9px;
+      min-height: 56px;
+      border-radius: 16px;
       font-family: 'Kanit', sans-serif;
-      font-weight: 650;
-      transition: .22s ease;
+      line-height: 1;
+      white-space: nowrap;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease, border-color .2s ease;
     }
 
     .hero-btn-register {
-      width: min(100%, 520px);
-      min-height: 72px;
-      padding: 0 36px;
+      padding: 0 30px;
       border: 1px solid transparent;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #3478F6, #2563EB);
+      background: linear-gradient(135deg, #3B82F6, #1D4ED8);
       color: #fff;
-      font-size: 40px;
-      letter-spacing: 2px;
-      box-shadow: 0 14px 30px rgba(37, 99, 235, .26);
+      font-size: 21px;
+      font-weight: 600;
+      box-shadow: 0 14px 30px rgba(37, 99, 235, .30), inset 0 1px 0 rgba(255, 255, 255, .25);
     }
 
     .hero-btn-register i {
-      transition: transform .8s ease;
+      font-size: 24px;
+    }
+
+    .hero-btn-register .hero-btn-arrow {
+      margin-left: 2px;
+      font-size: 18px;
+      transition: transform .2s ease;
     }
 
     .hero-btn-register:hover {
-      color: #333;
-      transform: translateY(-3px);
-      background: linear-gradient(135deg, #f2d13d, #e6d405);
-      box-shadow: 0 18px 38px rgba(248, 215, 28, .34);
+      color: #1F2937;
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, #FDE047, #FACC15);
+      box-shadow: 0 16px 34px rgba(234, 179, 8, .34);
     }
 
-    .hero-btn-register:hover i {
-      transform: rotate(360deg);
+    .hero-btn-register:hover .hero-btn-arrow {
+      transform: translateX(4px);
     }
 
     .hero-btn-secondary {
-      width: 100%;
-      min-height: 56px;
-      padding: 0 16px;
-      border: 1px solid rgba(203, 213, 225, .9);
-      border-radius: 14px;
-      background: rgba(255, 255, 255, .84);
-      color: #334155;
-      font-size: 23px;
-      box-shadow: 0 8px 22px rgba(15, 23, 42, .06);
+      padding: 0 22px;
+      border: 1px solid rgba(203, 213, 225, .95);
+      background: rgba(255, 255, 255, .86);
+      color: #1E293B;
+      font-size: 17px;
+      font-weight: 500;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, .06);
       backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .hero-btn-secondary i {
+      color: var(--primary);
+      font-size: 20px;
     }
 
     .hero-btn-secondary:hover {
       color: var(--primary);
       border-color: #93C5FD;
-      transform: translateY(-3px);
+      background: #fff;
+      transform: translateY(-2px);
+    }
+
+    .hero-btn-register:focus-visible,
+    .hero-btn-secondary:focus-visible,
+    .hero-scroll:focus-visible,
+    .hero-info-link:focus-visible {
+      outline: 3px solid rgba(37, 99, 235, .45);
+      outline-offset: 3px;
+    }
+
+    /* แถบข้อมูลงาน: วันแข่ง · สถานที่ · สถานะ */
+    .hero-info {
+      width: min(100%, 980px);
+      margin-top: 30px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr) minmax(0, 1fr);
+      border: 1px solid rgba(191, 219, 254, .9);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, .88);
+      box-shadow: 0 18px 40px rgba(30, 64, 175, .12), 0 2px 8px rgba(15, 23, 42, .04);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      text-align: left;
+    }
+
+    .hero-info-item {
+      min-width: 0;
+      padding: 18px 22px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .hero-info-item + .hero-info-item {
+      border-left: 1px solid #E2E8F0;
+    }
+
+    .hero-info-icon {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: #EFF6FF;
+      color: #2563EB;
+      font-size: 22px;
+    }
+
+    .hero-info-item.is-venue .hero-info-icon { background: #FEF2F2; color: #DC2626; }
+    .hero-info-item.is-extra .hero-info-icon { background: #F0FDF4; color: #16A34A; }
+
+    .hero-info-label {
+      margin-bottom: 3px;
+      color: #64748B;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    .hero-info-value {
+      color: #0F172A;
+      font-family: 'Kanit', sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .hero-info-value.is-empty {
+      color: #94A3B8;
+      font-weight: 500;
+    }
+
+    .hero-info-sub {
+      margin-top: 2px;
+      color: #64748B;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .hero-info-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      color: #2563EB;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 6px;
+    }
+
+    .hero-info-link:hover {
+      text-decoration: underline;
     }
 
     .hero-scroll {
       position: absolute;
-      bottom: 22px;
+      z-index: 1;
+      bottom: 18px;
       left: 50%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      color: #94A3B8;
-      font-size: 12px;
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(203, 213, 225, .9);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .8);
+      color: #475569;
+      font-size: 20px;
       transform: translateX(-50%);
       animation: bounce 2s ease-in-out infinite;
+      transition: color .2s ease, border-color .2s ease;
     }
 
-    /* 06 — EVENT DATE CARD */
-    .event-date-card {
-      width: 100%;
-      min-height: 205px;
-      margin-top: 10px;
-      display: grid;
-      grid-template-columns: 285px minmax(0, 1fr);
-      background: rgba(255, 255, 255, .97);
-      border: 1px solid rgba(147, 197, 253, .65);
-      border-radius: 27px;
-      box-shadow: 0 20px 45px rgba(37, 99, 235, .15), 0 5px 16px rgba(15, 23, 42, .05);
-      text-align: left;
-    }
-
-    .event-date-main {
-      position: relative;
-      overflow: hidden;
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      text-align: center;
-      border-radius: 26px 0 0 26px;
-      background: radial-gradient(circle at 80% 15%, rgba(56, 189, 248, .28), transparent 38%), linear-gradient(145deg, #1554C7, #0B347F 55%, #08265E);
-    }
-
-    .event-date-main::before {
-      content: '';
-      position: absolute;
-      width: 240px;
-      height: 240px;
-      top: -95px;
-      right: -70px;
-      border: 1px solid rgba(255, 255, 255, .07);
-      border-radius: 50%;
-      box-shadow: 0 0 0 45px rgba(255, 255, 255, .025), 0 0 0 90px rgba(255, 255, 255, .015);
-    }
-
-    .event-date-main>* {
-      position: relative;
-      z-index: 1;
-    }
-
-    .event-date-icon {
-      width: 43px;
-      height: 43px;
-      margin-bottom: 5px;
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, .08);
-      border: 1px solid rgba(255, 255, 255, .20);
-      font-size: 22px;
-    }
-
-    .event-date-label {
-      margin-bottom: 2px;
-      font-size: 20px;
-      font-weight: 600;
-      line-height: 1.2;
-    }
-
-    .event-day-number {
-      font-size: 70px;
-      font-weight: 500;
-      line-height: .9;
-      letter-spacing: -3px;
-      white-space: nowrap;
-      text-shadow: 0 5px 15px rgba(0, 0, 0, .25);
-    }
-
-    .event-day-number.is-range {
-      font-size: 54px;
-      letter-spacing: -1px;
-    }
-
-    .event-day-number.is-empty {
-      font-size: 48px;
-      letter-spacing: 0;
-    }
-
-    .event-month {
-      margin-top: 6px;
-      font-size: 22px;
-      font-weight: 500;
-      line-height: 1;
-    }
-
-    .event-date-to {
-      margin-top: 4px;
-      color: rgba(255, 255, 255, .7);
-      font-size: 13px;
-    }
-
-    .event-date-range {
-      margin-top: 5px;
-      color: #ACD6FF;
-      font-size: 16px;
-      font-weight: 500;
-      line-height: 1.2;
-    }
-
-    .event-location-main {
-      position: relative;
-      overflow: hidden;
-      min-width: 0;
-      padding: 28px 28px 26px 40px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      border-radius: 0 26px 26px 0;
-      background: radial-gradient(circle at 100% 15%, rgba(56, 189, 248, .08), transparent 34%), linear-gradient(135deg, #fff, #F8FBFF);
-    }
-
-    .event-location-heading {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .event-location-icon {
-      flex: 0 0 auto;
-      width: 48px;
-      height: 48px;
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
+    .hero-scroll:hover {
       color: var(--primary);
-      background: linear-gradient(145deg, #F0F7FF, #E5F1FF);
-      border: 1px solid #D5E8FF;
-      font-size: 23px;
+      border-color: #93C5FD;
     }
 
-    .event-location-title {
-      color: #1452C5;
-      font-size: 22px;
-      font-weight: 600;
-      line-height: 1.2;
+    @media (prefers-reduced-motion: reduce) {
+      .hero-logo,
+      .hero-scroll,
+      .hero-status-dot::after {
+        animation: none !important;
+      }
     }
 
-    .event-location-line {
-      height: 1px;
-      margin: 12px 0 14px;
-      background: linear-gradient(90deg, #BFDBFE, #DCEBFA, transparent);
+    /* hero — responsive */
+    @media (max-height: 760px) and (min-width: 901px) {
+      .hero { padding-top: 100px; padding-bottom: 72px; }
+      .hero-logo { height: clamp(150px, 27vh, 260px); }
+      .hero-desc { margin-bottom: 18px; font-size: 16px; }
+      .hero-info { margin-top: 22px; }
+      .hero-info-item { padding: 14px 18px; }
     }
 
-    .event-location-name {
-      color: #102B5C;
-      font-size: 25px;
-      font-weight: 500;
-      line-height: 1.3;
-      overflow-wrap: anywhere;
+    @media (max-width: 900px) {
+      .hero {
+        min-height: auto;
+        padding: 104px 18px 56px;
+      }
+
+      .hero-logo {
+        height: auto;
+        width: min(600px, 88vw);
+      }
+
+      .hero-desc {
+        font-size: 16px;
+      }
+
+      .hero-scroll {
+        display: none;
+      }
+
+      .hero-info {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .hero-info-item.is-venue {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        border-left: 0;
+        border-top: 1px solid #E2E8F0;
+      }
+
+      .hero-info-item.is-extra {
+        border-left: 1px solid #E2E8F0;
+      }
     }
 
-    .event-location-name .is-empty {
-      color: #94A3B8;
-      font-size: 18px;
+    @media (max-width: 640px) {
+      .hero {
+        padding: 84px 14px 40px;
+        background-position: center, center, 60% 30%;
+      }
+
+      .hero-status {
+        margin-bottom: 6px;
+        padding: 6px 13px 6px 10px;
+        font-size: 12.5px;
+      }
+
+      .hero-logo {
+        width: min(94vw, 440px);
+      }
+
+      .hero-desc {
+        margin: 4px auto 18px;
+        font-size: 14.5px;
+        line-height: 1.7;
+      }
+
+      .hero-actions {
+        width: 100%;
+        max-width: 440px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .hero-btn-register {
+        grid-column: 1 / -1;
+        min-height: 56px;
+        font-size: 19px;
+      }
+
+      .hero-btn-secondary {
+        min-height: 48px;
+        padding: 0 10px;
+        border-radius: 14px;
+        font-size: 15px;
+      }
+
+      .hero-btn-secondary i {
+        font-size: 18px;
+      }
+
+      .hero-info {
+        max-width: 440px;
+        margin-top: 18px;
+        border-radius: 18px;
+      }
+
+      .hero-info-item {
+        padding: 13px 12px;
+        gap: 10px;
+      }
+
+      .hero-info-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
+        font-size: 18px;
+      }
+
+      .hero-info-label,
+      .hero-info-sub,
+      .hero-info-link {
+        font-size: 12px;
+      }
+
+      .hero-info-value {
+        font-size: 15px;
+      }
     }
 
-    /* 07 — ABOUT */
+    @media (max-width: 360px) {
+      .hero-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-info {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-info-item.is-venue {
+        grid-row: auto;
+      }
+
+      .hero-info-item.is-extra {
+        border-left: 0;
+        border-top: 1px solid #E2E8F0;
+      }
+    }
+
+    @media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
+      .hero {
+        padding-top: 82px;
+      }
+
+      .hero-logo {
+        width: min(48vw, 430px);
+      }
+    }
+
+    /* 07 — ABOUT
+       หัวข้อ → [วิดีโอ | รู้จัก RCL + ขั้นตอนการแข่ง] → แถบกติกาสำคัญ → 3 รุ่น */
     .about-section {
       position: relative;
       overflow: hidden;
-      background: radial-gradient(circle at 12% 18%, rgba(37, 99, 235, .10), transparent 24%), radial-gradient(circle at 88% 78%, rgba(14, 165, 233, .08), transparent 24%), linear-gradient(180deg, #F7FAFF, #F3F7FC);
-      border-top: 1px solid #EAF0F7;
+      background: transparent;
+      border-top: 1px solid #E6EDF6;
     }
 
     .about-section::before {
@@ -826,63 +676,58 @@
     }
 
     .about-heading {
-      max-width: 940px;
-      margin: 0 auto 42px;
+      max-width: 800px;
+      margin: 0 auto 40px;
       text-align: center;
     }
 
     .about-heading .section-sub {
       margin-bottom: 0;
+      text-wrap: pretty;
     }
 
-    .about-video-wrap {
-      max-width: 960px;
-      margin: 0 auto 48px;
-      padding: 12px;
-      background: rgba(255, 255, 255, .84);
-      border: 1px solid rgba(191, 219, 254, .8);
-      border-radius: 26px;
-      box-shadow: 0 24px 60px rgba(37, 99, 235, .11), 0 4px 14px rgba(15, 23, 42, .04);
-    }
-
-    .about-video-head {
-      padding: 7px 8px 15px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .about-video-icon {
-      width: 46px;
-      height: 46px;
-      display: grid;
-      place-items: center;
-      border-radius: 14px;
-      color: #fff;
-      background: linear-gradient(135deg, #2563EB, #38BDF8);
-      box-shadow: 0 8px 20px rgba(37, 99, 235, .25);
-      font-size: 21px;
-    }
-
-    .about-video-kicker {
-      margin-bottom: 2px;
-      color: var(--primary);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 1.8px;
-    }
-
-    .about-video-title {
+    .about-heading .section-sub strong {
       color: var(--navy);
-      font-size: 18px;
-      font-weight: 600;
+    }
+
+    /* วิดีโอ + รู้จัก RCL */
+    .about-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 20px;
+    }
+
+    .about-main.no-video {
+      grid-template-columns: minmax(0, 760px);
+      justify-content: center;
+    }
+
+    .about-video-wrap,
+    .about-intro,
+    .about-tiers,
+    .about-rules {
+      position: relative;
+      background: #fff;
+      border: 1px solid rgba(226, 232, 240, .95);
+      border-radius: 24px;
+      box-shadow: 0 18px 48px rgba(37, 99, 235, .08);
+    }
+
+    /* วิดีโอ: โหลดเฉพาะรูปปกก่อน กดแล้วค่อยโหลดตัวเล่น YouTube */
+    .about-video-wrap {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
     }
 
     .about-video {
+      position: relative;
       overflow: hidden;
       aspect-ratio: 16 / 9;
       background: var(--navy);
-      border-radius: 18px;
+      border-radius: 16px;
     }
 
     .about-video iframe {
@@ -892,383 +737,739 @@
       border: 0;
     }
 
-    .about-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 24px;
-      align-items: stretch;
-    }
-
-    .about-card {
-      position: relative;
-      overflow: hidden;
-      padding: 30px 30px 26px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      border: 1px solid rgba(226, 232, 240, .95);
-      border-radius: 28px;
-      box-shadow: 0 18px 48px rgba(37, 99, 235, .08);
-      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
-    }
-
-    .about-card::before {
-      content: '';
+    .about-video-poster {
       position: absolute;
-      inset: 0 0 auto;
-      height: 6px;
-    }
-
-    .about-card:hover {
-      transform: translateY(-7px);
-      border-color: #BFDBFE;
-      box-shadow: 0 24px 52px rgba(37, 99, 235, .12);
-    }
-
-    .about-card-robo {
-      background: radial-gradient(circle at 8% 55%, rgba(37, 99, 235, .10), transparent 25%), linear-gradient(135deg, #fff, #F7FAFF);
-    }
-
-    .about-card-robo::before {
-      background: linear-gradient(90deg, #2563EB, #60A5FA);
-    }
-
-    .about-card-tiers {
-      background: radial-gradient(circle at 92% 18%, rgba(74, 222, 128, .10), transparent 25%), linear-gradient(135deg, #fff, #FBFFF9);
-    }
-
-    .about-card-tiers::before {
-      background: linear-gradient(90deg, #16A34A, #86EFAC);
-    }
-
-    .about-card-content {
+      inset: 0;
       width: 100%;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      background: var(--navy);
+      cursor: pointer;
     }
 
-    .about-visual {
-      position: relative;
-      height: 225px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .about-video-poster img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .5s ease;
     }
 
-    .about-visual::before {
+    .about-video-poster::after {
       content: '';
       position: absolute;
-      width: 190px;
-      height: 190px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(37, 99, 235, .08), transparent 68%);
+      inset: 0;
+      background: linear-gradient(180deg, rgba(8, 38, 94, .05) 40%, rgba(8, 38, 94, .55));
     }
 
-    .about-visual-green::before {
-      background: radial-gradient(circle, rgba(34, 197, 94, .10), transparent 68%);
-    }
-
-    .about-visual img {
-      position: relative;
+    .about-video-play {
+      position: absolute;
       z-index: 1;
-      width: auto;
-      height: 205px;
-      object-fit: contain;
-      filter: drop-shadow(0 16px 18px rgba(15, 23, 42, .10));
-      transition: transform .25s ease;
-    }
-
-    .about-card:hover .about-visual img {
-      transform: translateY(-4px) scale(1.025);
-    }
-
-    .about-spark {
-      position: absolute;
-      width: 8px;
-      height: 8px;
-      border-radius: 2px;
-      background: #60A5FA;
-      opacity: .65;
-    }
-
-    .about-spark::after {
-      content: '';
-      position: absolute;
-      top: 18px;
-      left: 18px;
-      width: 4px;
-      height: 4px;
-      border-radius: 1px;
-      background: inherit;
-    }
-
-    .spark-1 {
-      left: 13%;
-      top: 27%;
-    }
-
-    .spark-2 {
-      right: 16%;
-      top: 20%;
-    }
-
-    .spark-3 {
-      left: 18%;
-      bottom: 19%;
-    }
-
-    .spark-4 {
-      right: 9%;
-      top: 22%;
-      background: #4ADE80;
-    }
-
-    .spark-5 {
-      right: 18%;
-      bottom: 18%;
-      background: #86EFAC;
-    }
-
-    .about-card-title {
-      margin-bottom: 10px;
-      font-size: 36px;
-      font-weight: 800;
-      line-height: 1.15;
-    }
-
-    .about-title-blue {
-      background: linear-gradient(90deg, #2563EB, #60A5FA);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .about-title-green {
-      background: linear-gradient(90deg, #15803D, #4ADE80);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .about-card-desc {
-      max-width: 560px;
-      margin: 0 auto;
-      color: var(--muted);
-      font-size: 15px;
-      line-height: 1.85;
-    }
-
-    .about-card-desc strong {
-      color: var(--primary);
-      font-weight: 800;
-    }
-
-    .about-feature-row {
-      margin-top: 22px;
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 9px;
-    }
-
-    .about-feature {
-      min-height: 112px;
-      padding: 12px 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      background: rgba(255, 255, 255, .78);
-      border: 1px solid #DCE8F8;
-      border-radius: 16px;
-    }
-
-    .about-feature i {
-      font-size: 28px;
-      color: var(--primary);
-    }
-
-    .about-feature:nth-child(2) i {
-      color: #F59E0B;
-    }
-
-    .about-feature:nth-child(3) i {
-      color: #16A34A;
-    }
-
-    .about-feature:nth-child(4) i {
-      color: #8B5CF6;
-    }
-
-    .about-feature span {
-      color: #334155;
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1.45;
-    }
-
-    .about-category-head {
-      min-height: 225px;
-      display: grid;
-      grid-template-columns: 1fr 210px;
-      align-items: center;
-      gap: 10px;
-      text-align: left;
-    }
-
-    .about-category-line {
-      width: 48px;
-      height: 4px;
-      margin-bottom: 16px;
-      border-radius: 99px;
-      background: linear-gradient(90deg, #16A34A, #4ADE80);
-    }
-
-    .about-category-intro {
-      color: #334155;
-      font-size: 15px;
-      font-weight: 500;
-      line-height: 1.7;
-    }
-
-    .about-category-head .about-visual {
-      height: 215px;
-    }
-
-    .about-category-head .about-visual img {
-      height: 200px;
-    }
-
-    .about-tier-summary {
-      margin-top: 30px;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .about-tier-item {
-      --c: var(--green);
-      min-width: 0;
-      min-height: 190px;
-      padding: 16px 10px 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      background: #fff;
-      border: 1px solid var(--line);
-      border-top: 4px solid var(--c);
-      border-radius: 18px;
-      text-align: center;
-      transition: transform .2s ease, box-shadow .2s ease;
-    }
-
-    .about-tier-item:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 24px rgba(15, 23, 42, .08);
-    }
-
-    .about-tier-beginner {
-      --c: #16A34A;
-      background: #F8FEFA;
-    }
-
-    .about-tier-intermediate {
-      --c: #2563EB;
-      background: #F8FAFF;
-    }
-
-    .about-tier-advance {
-      --c: #EA580C;
-      background: #FFFBF7;
-    }
-
-    .about-tier-icon {
-      width: 42px;
-      height: 42px;
-      margin: -37px auto 9px;
+      top: 50%;
+      left: 50%;
+      width: 76px;
+      height: 76px;
       display: grid;
       place-items: center;
       border-radius: 50%;
-      background: var(--c);
+      background: #fff;
+      color: var(--primary);
+      font-size: 30px;
+      box-shadow: 0 0 0 10px rgba(255, 255, 255, .25), 0 14px 30px rgba(8, 38, 94, .35);
+      transform: translate(-50%, -50%);
+      transition: transform .2s ease, background .2s ease, color .2s ease;
+    }
+
+    .about-video-play i {
+      margin-left: 4px;
+    }
+
+    .about-video-poster:hover img {
+      transform: scale(1.03);
+    }
+
+    .about-video-poster:hover .about-video-play {
+      background: var(--primary);
       color: #fff;
-      font-size: 20px;
-      box-shadow: 0 5px 12px rgba(15, 23, 42, .12);
+      transform: translate(-50%, -50%) scale(1.06);
     }
 
-    .about-tier-name {
-      margin-bottom: 7px;
-      color: var(--c);
-      font-size: 18px;
-      font-weight: 800;
+    .about-video-poster:focus-visible {
+      outline: 3px solid #93C5FD;
+      outline-offset: -3px;
     }
 
-    .about-tier-info {
-      color: #64748B;
-      font-size: 12px;
-      line-height: 1.55;
-    }
-
-    .about-tier-btn {
-      width: calc(100% - 10px);
-      min-height: 40px;
-      margin-top: auto;
+    .about-video-bar {
+      padding: 12px 6px 4px;
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .about-video-kicker {
+      margin-bottom: 1px;
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+    }
+
+    .about-video-title {
+      color: var(--navy);
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .about-video-yt {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 600;
+      transition: color .2s ease, border-color .2s ease;
+    }
+
+    .about-video-yt i {
+      color: #DC2626;
+      font-size: 18px;
+    }
+
+    .about-video-yt:hover {
+      color: #0F172A;
+      border-color: #CBD5E1;
+    }
+
+    .about-video-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+      padding: 10px 2px 2px;
+    }
+
+    .about-video-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px;
+      text-align: left;
+      font: inherit;
+      color: var(--navy);
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: border-color .2s ease, background .2s ease;
+    }
+
+    .about-video-item:hover {
+      border-color: #BFDBFE;
+      background: #fff;
+    }
+
+    .about-video-item:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .about-video-item[aria-current="true"] {
+      border-color: var(--primary);
+      background: #EFF6FF;
+    }
+
+    .about-video-thumb {
+      position: relative;
+      flex: 0 0 auto;
+      display: block;
+      overflow: hidden;
+      width: 76px;
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
+      background: #E2E8F0;
+    }
+
+    .about-video-thumb img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .about-video-thumb i {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: rgba(15, 23, 42, .55);
+      font-size: 11px;
+    }
+
+    .about-video-item[aria-current="true"] .about-video-thumb i {
+      background: var(--primary);
+    }
+
+    .about-video-name {
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* รู้จัก RCL */
+    .about-intro {
+      overflow: hidden;
+      padding: 26px 26px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: radial-gradient(circle at 100% 0%, rgba(37, 99, 235, .07), transparent 40%), #fff;
+    }
+
+    .about-intro::before,
+    .about-tiers::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      height: 5px;
+      background: linear-gradient(90deg, #2563EB, #60A5FA);
+    }
+
+    .about-tiers {
+      overflow: hidden;
+    }
+
+    .about-tiers::before {
+      background: linear-gradient(90deg, #16A34A, #2563EB, #EA580C);
+    }
+
+    .about-intro-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px dashed #DBE4F0;
+    }
+
+    .about-intro-top img {
+      flex: 0 0 auto;
+      width: 88px;
+      height: 88px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 14px rgba(15, 23, 42, .12));
+    }
+
+    .about-theme {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+    }
+
+    .about-theme-label {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .about-theme-name {
+      color: #0B3B8C;
+      font-family: 'Kanit', sans-serif;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      line-height: 1.05;
+    }
+
+    .about-theme-name em {
+      color: #F59E0B;
+      font-style: normal;
+    }
+
+    .about-theme-tag {
+      color: #475569;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .about-intro-title {
+      color: var(--primary);
+      font-family: 'Kanit', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .about-intro-desc {
+      color: #475569;
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .about-intro-desc strong {
+      color: var(--primary);
+    }
+
+    /* ขั้นตอนการแข่งขัน */
+    .about-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      counter-reset: step;
+    }
+
+    .about-step {
+      position: relative;
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr);
+      gap: 12px;
+      padding-bottom: 14px;
+    }
+
+    .about-step:last-child {
+      padding-bottom: 0;
+    }
+
+    .about-step::before {
+      counter-increment: step;
+      content: counter(step);
+      position: relative;
+      z-index: 1;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: var(--primary);
+      font-family: 'Kanit', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .about-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 36px;
+      bottom: 2px;
+      left: 16.5px;
+      width: 1px;
+      background: #BFDBFE;
+    }
+
+    .about-step:last-child::before {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .about-step-when {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .about-step strong {
+      display: block;
+      margin: 1px 0 2px;
+      color: var(--navy);
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .about-step p {
+      color: #475569;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    /* แถบกติกาสำคัญ */
+    .about-rules {
+      margin-bottom: 20px;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+      align-items: stretch;
+    }
+
+    .about-facts {
+      display: contents;
+      list-style: none;
+    }
+
+    .about-fact {
+      min-width: 0;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .about-fact + .about-fact {
+      border-left: 1px solid #EEF2F7;
+    }
+
+    .about-fact > i {
+      flex: 0 0 auto;
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 21px;
+    }
+
+    .about-fact:nth-child(2) > i { background: #FFFBEB; color: #D97706; }
+    .about-fact:nth-child(3) > i { background: #F0FDF4; color: #16A34A; }
+    .about-fact:nth-child(4) > i { background: #F5F3FF; color: #7C3AED; }
+
+    .about-fact span {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .about-fact strong {
+      color: var(--navy);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .about-fact small {
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    .about-rules-link {
+      margin: 4px;
+      padding: 0 18px;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      border: 1px solid var(--c);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, .72);
-      color: var(--c);
-      font-size: 12px;
+      border-radius: 16px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 14px;
       font-weight: 700;
-      transition: .2s ease;
+      white-space: nowrap;
+      transition: background .2s ease, color .2s ease;
     }
 
-    .about-tier-item .about-tier-info:last-of-type {
-      margin-bottom: 12px;
-    }
-
-    .about-tier-btn:hover {
-      background: var(--c);
+    .about-rules-link:hover {
+      background: var(--primary);
       color: #fff;
-      transform: translateY(-2px);
+    }
+
+    /* 3 tiers strip */
+    .about-tiers {
+      padding: 24px 26px;
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      gap: 22px;
+      align-items: center;
+    }
+
+    .about-tiers-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .about-tiers-head img {
+      flex: 0 0 auto;
+      width: 92px;
+      height: 92px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 14px rgba(15, 23, 42, .12));
+    }
+
+    .about-tiers-title {
+      margin-bottom: 4px;
+      color: var(--rcl-navy, #0B2A6B);
+      font-family: 'Kanit', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .about-tiers-intro {
+      color: #475569;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .about-tier-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .about-tier {
+      --c: #16A34A;
+      --soft: #F0FDF4;
+      min-width: 0;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid #E2E8F0;
+      border-top: 4px solid var(--c);
+      border-radius: 16px;
+      color: inherit;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+
+    .about-tier.is-i { --c: #2563EB; --soft: #EFF6FF; }
+    .about-tier.is-a { --c: #EA580C; --soft: #FFF7ED; }
+
+    .about-tier:hover {
+      transform: translateY(-3px);
+      border-color: var(--c);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, .08);
+    }
+
+    .about-tier-top {
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .about-tier-icon {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--soft);
+      color: var(--c);
+      font-size: 18px;
+    }
+
+    .about-tier-name {
+      flex: 1;
+      min-width: 0;
+      color: var(--c);
+      font-family: 'Kanit', sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .about-tier-go {
+      color: #94A3B8;
+      font-size: 18px;
+      transition: transform .2s ease, color .2s ease;
+    }
+
+    .about-tier:hover .about-tier-go {
+      color: var(--c);
+      transform: translateX(3px);
+    }
+
+    .about-tier-info {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      color: #475569;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .about-tier-info i {
+      flex: 0 0 auto;
+      margin-top: 1px;
+      color: #94A3B8;
+      font-size: 15px;
+    }
+
+    @media (max-width: 1100px) {
+      .about-main,
+      .about-tiers {
+        grid-template-columns: 1fr;
+      }
+
+      .about-rules {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .about-fact:nth-child(3) {
+        border-left: 0;
+      }
+
+      .about-fact:nth-child(n+3) {
+        border-top: 1px solid #EEF2F7;
+      }
+
+      .about-rules-link {
+        grid-column: 1 / -1;
+        min-height: 46px;
+        margin-top: 8px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .about-tier-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .about-heading {
+        margin-bottom: 24px;
+      }
+
+      .about-main {
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+
+      .about-video-wrap {
+        padding: 8px;
+        border-radius: 18px;
+      }
+
+      .about-video {
+        border-radius: 12px;
+      }
+
+      .about-video-play {
+        width: 60px;
+        height: 60px;
+        font-size: 24px;
+        box-shadow: 0 0 0 7px rgba(255, 255, 255, .25), 0 10px 22px rgba(8, 38, 94, .35);
+      }
+
+      .about-video-bar {
+        padding: 10px 4px 2px;
+      }
+
+      .about-video-title {
+        font-size: 15px;
+      }
+
+      .about-video-yt span {
+        display: none;
+      }
+
+      .about-video-yt {
+        padding: 8px 10px;
+      }
+
+      .about-video-list {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+
+      .about-intro,
+      .about-tiers {
+        padding: 22px 16px 18px;
+        border-radius: 20px;
+      }
+
+      .about-intro-top img {
+        width: 72px;
+        height: 72px;
+      }
+
+      .about-theme-name {
+        font-size: 25px;
+      }
+
+      .about-intro-title {
+        font-size: 21px;
+      }
+
+      .about-intro-desc {
+        font-size: 14px;
+      }
+
+      .about-step strong {
+        font-size: 15px;
+      }
+
+      .about-step p {
+        font-size: 13px;
+      }
+
+      .about-rules {
+        margin-bottom: 14px;
+        padding: 6px;
+        border-radius: 20px;
+      }
+
+      .about-fact {
+        padding: 12px 10px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .about-fact > i {
+        width: 36px;
+        height: 36px;
+        font-size: 18px;
+      }
+
+      .about-fact strong {
+        font-size: 14px;
+      }
+
+      .about-tiers-head img {
+        width: 64px;
+        height: 64px;
+      }
+
+      .about-tiers-title {
+        font-size: 21px;
+      }
+
+      .about-tier {
+        padding: 12px 14px;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+      }
+
+      .about-tier-top {
+        flex: 1 0 100%;
+        margin-bottom: 2px;
+      }
     }
 
     /* 08 — AWARDS */
     .awards-section {
-      background: linear-gradient(180deg, #F3F7FC, #F7FAFF);
-    }
-
-    .award-card {
-      position: relative;
-      overflow: hidden;
-      padding: 30px 34px;
-      display: grid;
-      grid-template-columns: 290px minmax(0, 1fr);
-      gap: 32px;
-      align-items: stretch;
-      background: radial-gradient(circle at 10% 50%, rgba(251, 191, 36, .12), transparent 32%), linear-gradient(135deg, #fff, #FFFDF7);
-      border: 1px solid rgba(226, 232, 240, .95);
-      border-radius: 28px;
-      box-shadow: 0 18px 48px rgba(154, 91, 0, .08);
-    }
-
-    .award-card::before {
-      content: '';
-      position: absolute;
-      inset: 0 0 auto;
-      height: 6px;
-      background: linear-gradient(90deg, #D97706, #FBBF24);
-    }
-
-    .award-intro {
-      padding-right: 30px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      border-right: 1px solid #F1E8D2;
+      background: rgba(255, 255, 255, .78);
+      border-block: 1px solid #E6EDF6;
     }
 
     .awards-heading {
@@ -1281,191 +1482,432 @@
       margin-bottom: 0;
     }
 
+    /* รางวัล = ใช้สีทองเป็นจุดเน้น (ป้าย) หัวข้อยังเป็นน้ำเงินเข้มเหมือนทุกส่วน */
     .awards-label {
-      color: #B45309;
-      background: #FFF7ED;
-      border-color: #FED7AA;
+      color: var(--rcl-gold-dark, #8A5A00);
+      background: var(--rcl-gold-soft, #FEF6DC);
+      border-color: var(--rcl-gold-line, #F5D78A);
     }
 
     .awards-title {
-      color: #B45309;
-      background: linear-gradient(90deg, #B45309, #D97706 45%, #F59E0B);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: var(--rcl-navy, #0B2A6B);
     }
 
-    .award-intro img {
-      width: 100%;
-      max-width: 240px;
-      height: auto;
-      max-height: 300px;
-      object-fit: contain;
-      filter: drop-shadow(0 18px 24px rgba(154, 91, 0, .18));
+    /* Podium */
+    .award-podium {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      align-items: end;
     }
 
-    .award-content {
-      min-width: 0;
+    .podium-card {
+      --c: #64748B;
+      --soft: #F8FAFC;
+      --ring: #CBD5E1;
+      position: relative;
+      padding: 30px 22px 22px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background: linear-gradient(180deg, var(--soft), #fff 55%);
+      border: 1px solid var(--ring);
+      border-radius: 24px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, .07);
+      transition: transform .22s ease, box-shadow .22s ease;
     }
 
-    .award-content-title {
-      margin-bottom: 14px;
+    .podium-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 22px 44px rgba(15, 23, 42, .1);
+    }
+
+    .podium-card.is-gold {
+      --c: #B45309;
+      --soft: #FFF7DB;
+      --ring: #FCD34D;
+      padding-top: 40px;
+      padding-bottom: 30px;
+      box-shadow: 0 22px 50px rgba(217, 119, 6, .18);
+    }
+
+    .podium-card.is-silver { --c: #475569; --soft: #F1F5F9; --ring: #CBD5E1; }
+    .podium-card.is-bronze { --c: #9A3412; --soft: #FFF1E6; --ring: #FDBA74; }
+
+    .podium-rank {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--ring);
+      color: var(--c);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .podium-card img {
+      width: auto;
+      height: 96px;
+      margin-bottom: 10px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 12px rgba(15, 23, 42, .14));
+    }
+
+    .podium-card.is-gold img {
+      height: 128px;
+    }
+
+    .podium-label {
+      color: #334155;
+      font-family: 'Kanit', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .podium-value {
+      margin: 2px 0 14px;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      color: var(--c);
+      font-family: 'Kanit', sans-serif;
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .podium-card.is-gold .podium-value {
+      font-size: 52px;
+    }
+
+    .podium-value small {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .podium-gets {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .podium-gets li {
+      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fff;
+      border: 1px solid #E2E8F0;
+      border-radius: 999px;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .podium-gets i {
+      color: var(--c);
+      font-size: 15px;
+    }
+
+    /* TOP 10 strip */
+    .award-top10 {
+      width: max-content;
+      max-width: 100%;
+      margin: 20px auto 0;
+      padding: 10px 22px 10px 12px;
       display: flex;
       align-items: center;
-      gap: 9px;
-      color: #9A5B00;
+      gap: 12px;
+      background: #fff;
+      border: 1px solid #BFDBFE;
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .award-top10 img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+    }
+
+    .award-top10 div {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 10px;
+    }
+
+    .award-top10 strong {
+      color: #1D4ED8;
+      font-family: 'Kanit', sans-serif;
       font-size: 20px;
       font-weight: 700;
     }
 
-    .award-content-title i {
-      color: var(--gold);
-      font-size: 23px;
+    .award-top10 span {
+      color: #475569;
+      font-size: 15px;
+      font-weight: 600;
     }
 
-    .award-grid {
+    /* Bonus prizes + certificate levels */
+    .award-panels {
+      margin-top: 28px;
       display: grid;
-      grid-template-columns: 1.18fr repeat(3, minmax(0, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
     }
 
-    .award-item {
-      min-width: 0;
-      padding: 15px 12px;
+    .award-panel {
+      padding: 22px 22px 20px;
+      background: #fff;
+      border: 1px solid #E2E8F0;
+      border-radius: 22px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, .05);
+    }
+
+    .award-bonus {
+      background: linear-gradient(180deg, #FFFBEB, #fff 60%);
+      border-color: #FDE68A;
+    }
+
+    .award-panel-title {
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #0F172A;
+      font-family: 'Kanit', sans-serif;
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .award-panel-title i {
+      flex: 0 0 auto;
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      background: #FEF3C7;
+      color: #B45309;
+      font-size: 20px;
+    }
+
+    .award-cert .award-panel-title i {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .award-bonus-list {
+      list-style: none;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      text-align: center;
-      background: #fff;
-      border: 1px solid #F1E8D2;
-      border-radius: 18px;
-      box-shadow: 0 7px 18px rgba(154, 91, 0, .06);
-      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+      gap: 10px;
     }
 
-    .award-item:hover {
-      transform: translateY(-3px);
-      border-color: #F6D98A;
-      box-shadow: 0 12px 24px rgba(154, 91, 0, .10);
+    .award-bonus-list li {
+      padding: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: rgba(255, 255, 255, .85);
+      border: 1px solid #FDE9B2;
+      border-radius: 14px;
     }
 
-    .award-item img {
-      width: auto;
-      height: 70px;
-      margin-bottom: 10px;
-      object-fit: contain;
-    }
-
-    .award-item.is-gold img {
-      height: 100px;
-    }
-
-    .award-item-label {
-      color: #64748B;
-      font-size: 18px;
-      font-weight: 700;
-      line-height: 1.4;
-    }
-
-    .award-item.is-gold .award-item-label {
+    .award-bonus-list li > i {
+      flex: 0 0 auto;
+      margin-top: 1px;
+      color: #D97706;
       font-size: 22px;
     }
 
-    .award-item-value {
-      margin-top: 5px;
-      color: #B77900;
-      font-size: 24px;
-      font-weight: 800;
+    .award-bonus-text {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: #475569;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .award-bonus-text strong {
+      color: #0F172A;
+    }
+
+    .award-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .award-chip {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid;
+    }
+
+    .award-chip.is-b { color: #15803D; background: #F0FDF4; border-color: #BBF7D0; }
+    .award-chip.is-i { color: #1D4ED8; background: #EFF6FF; border-color: #BFDBFE; }
+    .award-chip.is-a { color: #C2410C; background: #FFF7ED; border-color: #FED7AA; }
+
+    .award-cert-sub {
+      margin: -6px 0 18px;
+      color: #64748B;
+      font-size: 14px;
+    }
+
+    .cert-scale {
+      height: 14px;
+      display: flex;
+      gap: 2px;
+      overflow: hidden;
+      border-radius: 999px;
+    }
+
+    .cert-scale span { display: block; }
+    .cert-scale .is-join { background: #CBD5E1; }
+    .cert-scale .is-bronze { background: #C2410C; }
+    .cert-scale .is-silver { background: #94A3B8; }
+    .cert-scale .is-gold { background: #F59E0B; }
+
+    .cert-scale-ticks {
+      position: relative;
+      height: 20px;
+      margin: 4px 0 14px;
+      color: #94A3B8;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .cert-scale-ticks span {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+    }
+
+    .cert-scale-ticks span:first-child { transform: none; }
+    .cert-scale-ticks span:last-child { transform: translateX(-100%); }
+
+    .cert-legend {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .cert-legend li {
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 12px 1fr;
+      column-gap: 10px;
+      align-items: center;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+    }
+
+    .cert-dot {
+      grid-row: span 2;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #CBD5E1;
+    }
+
+    .cert-legend .is-bronze .cert-dot { background: #C2410C; }
+    .cert-legend .is-silver .cert-dot { background: #94A3B8; }
+    .cert-legend .is-gold .cert-dot { background: #F59E0B; }
+
+    .cert-legend strong {
+      color: #0F172A;
+      font-family: 'Kanit', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
       line-height: 1.2;
     }
 
-    .award-item.is-gold .award-item-value,
-    .award-item.is-silver .award-item-value,
-    .award-item.is-bronze .award-item-value {
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .award-item.is-gold .award-item-value {
-      font-size: 35px;
-      background-image: linear-gradient(180deg, #FFF8C5 0%, #F6D365 25%, #D4A017 50%, #B77900 75%, #8C5A00 100%);
-    }
-
-    .award-item.is-silver .award-item-value {
-      font-size: 32px;
-      background-image: linear-gradient(180deg, #FFFFFF 0%, #D9DDE2 20%, #8F969E 45%, #7D8184 60%, #959A9F 80%, #6B7280 100%);
-    }
-
-    .award-item.is-bronze .award-item-value {
-      font-size: 32px;
-      background-image: linear-gradient(180deg, #FFE0B2 0%, #CD7F32 25%, #A85D20 50%, #E6A15C 70%, #8C4A18 100%);
-    }
-
-    .award-item small {
-      margin-top: 4px;
-      color: #94A3B8;
-      font-size: 14px;
-      line-height: 1.4;
-    }
-
-    .award-note {
-      margin-top: 18px;
-      padding: 17px 18px 18px;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      background: #FFFBEB;
-      border: 1px solid #FDE68A;
-      border-radius: 18px;
+    .cert-legend small {
       color: #64748B;
+      font-size: 12px;
     }
 
-    .award-note-title {
-      grid-column: 1 / -1;
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      color: #9A5B00;
-      font-size: 18px;
-      font-weight: 700;
-      line-height: 1.45;
+    @media (max-width: 900px) {
+      .award-podium {
+        grid-template-columns: 1fr;
+        max-width: 440px;
+        margin: 0 auto;
+      }
+
+      .podium-card.is-gold { order: -1; }
+
+      .award-panels {
+        grid-template-columns: 1fr;
+      }
     }
 
-    .award-note-title i {
-      flex: 0 0 auto;
-      margin-top: 2px;
-      color: var(--gold);
-      font-size: 22px;
-    }
+    @media (max-width: 640px) {
+      .award-podium { gap: 14px; }
 
-    .award-note-item {
-      min-width: 0;
-      padding: 12px 13px;
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      background: rgba(255, 255, 255, .72);
-      border: 1px solid #FDE9B2;
-      border-radius: 14px;
-      font-size: 13px;
-      line-height: 1.65;
-    }
+      /* มือถือ: เหรียญซ้าย ข้อความขวา ให้การ์ดเตี้ยลง */
+      .podium-card,
+      .podium-card.is-gold {
+        padding: 16px 14px;
+        display: grid;
+        grid-template-columns: 76px minmax(0, 1fr);
+        column-gap: 14px;
+        align-items: center;
+        text-align: left;
+        border-radius: 20px;
+      }
 
-    .award-bullet {
-      flex: 0 0 auto;
-      margin-top: 6px;
-      color: var(--gold);
-      font-size: 10px;
+      .podium-rank {
+        top: 10px;
+        right: 10px;
+        left: auto;
+      }
+
+      .podium-card img,
+      .podium-card.is-gold img {
+        grid-row: 1 / span 3;
+        width: 76px;
+        height: 76px;
+        margin: 0;
+      }
+
+      .podium-label { font-size: 16px; padding-right: 64px; }
+      .podium-value { margin: 0 0 8px; font-size: 30px; }
+      .podium-card.is-gold .podium-value { font-size: 34px; }
+      .podium-value small { font-size: 15px; }
+      .podium-gets { justify-content: flex-start; gap: 4px; }
+      .podium-gets li { padding: 3px 8px; font-size: 12px; }
+
+      .award-top10 {
+        border-radius: 18px;
+      }
+
+      .award-panel {
+        padding: 18px 14px 16px;
+        border-radius: 18px;
+      }
+
+      .award-panel-title { font-size: 17px; }
     }
 
     /* 09 — COMPETITION */
     .tiers-section {
-      background: radial-gradient(circle at 12% 15%, rgba(37, 99, 235, .08), transparent 28%), radial-gradient(circle at 88% 70%, rgba(14, 165, 233, .06), transparent 25%), linear-gradient(180deg, #F7FAFF, #EEF4FB);
+      background: transparent;
     }
 
     .tiers-section .section-sub {
@@ -1712,7 +2154,7 @@
     .tiers-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 20px;
+      gap: 22px;
       align-items: stretch;
     }
 
@@ -1720,180 +2162,518 @@
       --tier: #16A34A;
       --tier-soft: #F0FDF4;
       --tier-border: #BBF7D0;
-      --tier-bg: #FBFFFC;
       position: relative;
       overflow: hidden;
-      padding: 28px 22px 24px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      text-align: center;
-      background: linear-gradient(180deg, #fff, var(--tier-bg));
+      background: #fff;
       border: 1px solid #DFE7F0;
-      border-radius: 22px;
+      border-radius: 24px;
       box-shadow: 0 12px 30px rgba(15, 23, 42, .065);
-      transition: transform .22s ease, box-shadow .22s ease;
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
     }
 
     .tier-card::before {
       content: '';
       position: absolute;
+      z-index: 2;
       inset: 0 0 auto;
-      height: 6px;
+      height: 5px;
       background: var(--tier);
     }
 
     .tier-card:hover {
-      transform: translateY(-7px);
+      transform: translateY(-6px);
+      border-color: var(--tier-border);
       box-shadow: 0 22px 48px rgba(15, 23, 42, .12);
     }
 
-    .tier-card.t-i {
-      --tier: #2563EB;
-      --tier-soft: #EFF6FF;
-      --tier-border: #BFDBFE;
-      --tier-bg: #FAFDFF;
-    }
+    .tier-card.t-i { --tier: #2563EB; --tier-soft: #EFF6FF; --tier-border: #BFDBFE; }
+    .tier-card.t-a { --tier: #EA580C; --tier-soft: #FFF7ED; --tier-border: #FED7AA; }
 
-    .tier-card.t-a {
-      --tier: #EA580C;
-      --tier-soft: #FFF7ED;
-      --tier-border: #FED7AA;
-      --tier-bg: #FFFAF7;
-    }
-
-    .tier-emoji {
-      width: 60px;
-      height: 60px;
-      margin-bottom: 12px;
+    /* Arena image (button → dialog) */
+    .tier-arena {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 1;
+      padding: 22px 18px 14px;
       display: grid;
       place-items: center;
-      border-radius: 18px;
-      background: var(--tier-soft);
-      font-size: 32px;
-    }
-
-    .tier-name {
-      margin-bottom: 8px;
-      color: var(--tier);
-      font-size: 30px;
-      font-weight: 800;
-      line-height: 1.2;
-    }
-
-    .tier-desc {
-      max-width: 300px;
-      min-height: 66px;
-      margin-bottom: 14px;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.7;
-    }
-
-    .tier-arena {
-      width: 100%;
-      margin-bottom: 12px;
-      padding: 10px;
-      background: radial-gradient(circle at 50% 0%, var(--tier-soft), transparent 80%), #fff;
-      border: 1px solid var(--tier-border);
-      border-radius: 18px;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, .06);
-    }
-
-    .tier-arena-title {
-      color: var(--tier);
-      font-size: 18px;
-      font-weight: 700;
+      border: 0;
+      border-bottom: 1px solid var(--tier-border);
+      background: radial-gradient(circle at 50% 100%, #fff, transparent 70%), var(--tier-soft);
+      cursor: zoom-in;
+      font: inherit;
     }
 
     .tier-arena img {
       display: block;
       width: 100%;
-      max-width: 250px;
-      height: 140px;
-      margin: 8px auto 0;
+      height: 100%;
       object-fit: contain;
+      filter: drop-shadow(0 10px 14px rgba(15, 23, 42, .16));
+      transition: transform .3s ease;
     }
 
-    .tier-meta {
-      width: 100%;
-      padding: 9px 6px;
-      border-top: 1px solid #EEF2F7;
-      color: var(--tier);
-      font-size: 17px;
-      font-weight: 600;
-      line-height: 1.45;
+    .tier-arena:hover img {
+      transform: scale(1.04);
     }
 
-    .tier-footer {
-      width: 100%;
-      margin-top: auto;
-      padding-top: 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .tier-badge {
-      min-height: 34px;
-      padding: 0 14px;
+    .tier-arena-zoom {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      padding: 4px 10px;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 4px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, .72);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: .9;
+      transition: opacity .2s ease, background .2s ease;
+    }
+
+    .tier-arena:hover .tier-arena-zoom,
+    .tier-arena:focus-visible .tier-arena-zoom {
+      opacity: 1;
+      background: var(--tier);
+    }
+
+    .tier-body {
+      flex: 1;
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tier-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .tier-emoji {
+      flex: 0 0 auto;
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: var(--tier-soft);
+      font-size: 28px;
+    }
+
+    .tier-name {
+      color: var(--tier);
+      font-family: 'Kanit', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .tier-age {
+      margin-top: 4px;
+      padding: 2px 10px;
+      display: inline-block;
       border-radius: 999px;
       background: var(--tier-soft);
+      border: 1px solid var(--tier-border);
       color: var(--tier);
-      font-size: 16px;
+      font-size: 13px;
       font-weight: 700;
     }
 
-    .tier-badge i {
-      font-size: 18px;
+    .tier-desc {
+      margin-bottom: 16px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .tier-specs {
+      margin: 0 0 18px;
+      border-top: 1px solid #EEF2F7;
+    }
+
+    .tier-specs > div {
+      padding: 10px 0;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #EEF2F7;
+    }
+
+    .tier-specs dt {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #64748B;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .tier-specs dt i {
+      color: var(--tier);
+      font-size: 17px;
+    }
+
+    .tier-specs dd {
+      margin: 0;
+      color: var(--navy);
+      font-size: 15px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .tier-footer {
+      margin-top: auto;
     }
 
     .tier-reg-btn {
-      width: min(100%, 210px);
-      min-height: 48px;
+      width: 100%;
+      min-height: 50px;
       padding: 0 18px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      border: 1px solid var(--tier-border);
-      border-radius: 12px;
-      background: var(--tier-soft);
-      color: var(--tier);
+      gap: 8px;
+      border: 1px solid var(--tier);
+      border-radius: 14px;
+      background: var(--tier);
+      color: #fff;
+      font-family: 'Kanit', sans-serif;
       font-size: 18px;
-      font-weight: 700;
+      font-weight: 600;
       transition: .2s ease;
     }
 
     a.tier-reg-btn:hover {
+      filter: brightness(1.08);
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(15, 23, 42, .14);
+    }
+
+    .tier-reg-btn.is-result {
+      background: var(--tier-soft);
+      border-color: var(--tier-border);
+      color: var(--tier);
+    }
+
+    a.tier-reg-btn.is-result:hover {
       background: var(--tier);
       border-color: var(--tier);
       color: #fff;
-      transform: translateY(-2px);
-      box-shadow: 0 8px 18px rgba(15, 23, 42, .09);
+      filter: none;
     }
 
     .tier-reg-btn.is-disabled {
-      opacity: .55;
+      background: #F1F5F9;
+      border-color: #E2E8F0;
+      color: #64748B;
       cursor: not-allowed;
-      font-size: 15px;
+      font-size: 16px;
     }
 
     .tier-reg-btn.is-closed {
-      background: #FEE2E2;
+      background: #FEF2F2;
       border-color: #FECACA;
       color: #DC2626;
     }
 
+    /* Arena lightbox */
+    .arena-dialog {
+      width: min(96vw, 1100px);
+      max-height: 92vh;
+      margin: auto;
+      padding: 0;
+      overflow: hidden;
+      border: 0;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 30px 80px rgba(15, 23, 42, .35);
+    }
+
+    .arena-dialog::backdrop {
+      background: rgba(15, 23, 42, .7);
+    }
+
+    .arena-dialog-head {
+      padding: 12px 14px 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #E2E8F0;
+      color: var(--navy);
+      font-family: 'Kanit', sans-serif;
+      font-size: 18px;
+    }
+
+    .arena-dialog-close {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      background: #fff;
+      color: #334155;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .arena-dialog-close:hover {
+      background: #F1F5F9;
+    }
+
+    .arena-dialog img {
+      display: block;
+      width: 100%;
+      max-height: calc(92vh - 66px);
+      padding: 16px;
+      object-fit: contain;
+      background: #F8FAFC;
+    }
+
+    .reg-closed-note {
+      width: max-content;
+      max-width: 100%;
+      margin: 0 auto 28px;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      background: #fff;
+      color: #475569;
+      font-size: 15px;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .reg-closed-note i {
+      flex: 0 0 auto;
+      color: var(--primary);
+      font-size: 20px;
+    }
+
+    .reg-closed-note strong {
+      color: var(--navy);
+    }
+
+    /* 09b — WINNERS (หลังจบงาน) */
+    .winners-section {
+      background: radial-gradient(circle at 85% 10%, rgba(242, 183, 5, .10), transparent 32%), transparent;
+    }
+
+    .winners-section .section-sub {
+      margin-bottom: 36px;
+      color: #64748B;
+      font-size: 15px;
+    }
+
+    .winners-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .winner-card {
+      --tier: #16A34A;
+      position: relative;
+      overflow: hidden;
+      padding: 22px 20px 14px;
+      background: #fff;
+      border: 1px solid #DFE7F0;
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, .065);
+    }
+
+    .winner-card::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      height: 5px;
+      background: var(--tier);
+    }
+
+    .winner-card.t-i { --tier: #2563EB; }
+    .winner-card.t-a { --tier: #EA580C; }
+
+    .winner-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .winner-tier {
+      color: var(--tier);
+      font-family: 'Kanit', sans-serif;
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .winner-more {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .winner-more:hover {
+      color: var(--primary);
+    }
+
+    .winner-list {
+      list-style: none;
+    }
+
+    .winner-row {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-top: 1px solid #EEF2F7;
+    }
+
+    .winner-row:first-child {
+      border-top: 0;
+    }
+
+    .winner-rank {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #F1F5F9;
+      color: #475569;
+      font-family: 'Kanit', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .winner-row.rank-1 .winner-rank { background: #FEF3C7; color: #92400E; box-shadow: inset 0 0 0 2px #F59E0B; }
+    .winner-row.rank-2 .winner-rank { background: #F1F5F9; color: #334155; box-shadow: inset 0 0 0 2px #94A3B8; }
+    .winner-row.rank-3 .winner-rank { background: #FFEDD5; color: #9A3412; box-shadow: inset 0 0 0 2px #FB923C; }
+
+    .winner-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .winner-name {
+      color: var(--navy);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .winner-school {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .winner-score {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      color: var(--navy);
+      font-family: 'Kanit', sans-serif;
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.1;
+    }
+
+    .winner-score small {
+      color: var(--muted);
+      font-family: 'Sarabun', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .winners-actions {
+      margin-top: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .winners-btn {
+      min-height: 52px;
+      padding: 0 24px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #CBD5E1;
+      border-radius: 14px;
+      background: #fff;
+      color: #334155;
+      font-family: 'Kanit', sans-serif;
+      font-size: 18px;
+      font-weight: 500;
+      transition: .2s ease;
+    }
+
+    .winners-btn:hover {
+      border-color: #93C5FD;
+      color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .winners-btn.is-primary {
+      border-color: transparent;
+      background: linear-gradient(135deg, #3478F6, #2563EB);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, .22);
+    }
+
+    .winners-btn.is-primary:hover {
+      color: #fff;
+    }
+
+    @media (max-width: 900px) {
+      .winners-grid {
+        grid-template-columns: 1fr;
+        max-width: 520px;
+        margin: 0 auto;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .winners-btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
     /* 10 — ORGANIZERS / PARTNERS / SPONSORS */
     .sponsor-section {
-      padding: 72px var(--gutter) 78px;
-      background: radial-gradient(circle at 10% 20%, rgba(37, 99, 235, .045), transparent 28%), radial-gradient(circle at 90% 80%, rgba(234, 88, 12, .035), transparent 25%), #F8FAFC;
-      border-top: 1px solid #E5EAF1;
+      padding: 72px var(--gutter) 76px;
+      background: #fff;
+      border-top: 1px solid #E6EDF6;
     }
 
     .sponsor-container {
@@ -1903,271 +2683,272 @@
     }
 
     .brand-heading {
-      margin-bottom: 28px;
+      margin-bottom: 30px;
       text-align: center;
     }
 
     .brand-eyebrow {
       display: inline-flex;
       margin-bottom: 10px;
-      padding: 5px 10px;
+      padding: 5px 12px;
       border-radius: 999px;
       color: var(--primary);
       background: var(--primary-soft);
       border: 1px solid #DBEAFE;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 800;
       letter-spacing: 1.6px;
     }
 
-    .brand-title {
-      font-weight: 700;
+    .brand-heading h2 {
+      color: var(--text);
+      font-size: clamp(28px, 3.4vw, 40px);
+      font-weight: 800;
       line-height: 1.2;
     }
 
-    .brand-title.organizer {
-      color: #D97706;
-      font-size: 46px;
+    .brand-heading p {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 16px;
     }
 
-    .brand-title.partner {
-      color: #EFBF04;
-      font-size: 42px;
+    /* ผู้จัด (ซ้าย) + พันธมิตร (ขวา) อยู่แถวเดียวกัน */
+    .brand-panels {
+      display: grid;
+      grid-template-columns: minmax(240px, 1fr) minmax(0, 2.4fr);
+      gap: 18px;
     }
 
-    .brand-title.sponsor {
-      color: #A8AEB6;
-      font-size: 38px;
+    .brand-panels.is-single {
+      grid-template-columns: 1fr;
+    }
+
+    .brand-panel {
+      min-width: 0;
+      padding: 20px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, .05);
+    }
+
+    .brand-group-title {
+      margin-bottom: 14px;
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+    }
+
+    .brand-group-title span {
+      color: var(--c, #D97706);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+    }
+
+    .brand-group-title small {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .brand-panel.is-organizer {
+      --c: #D97706;
+      background: linear-gradient(180deg, #FFFBEB, #fff 60%);
+      border-color: #FDE68A;
+    }
+
+    .brand-panel.is-partner {
+      --c: #2563EB;
+    }
+
+    /* ให้การ์ดพันธมิตรยืดเต็มความสูงเท่ากล่องผู้จัด ไม่เหลือช่องว่างด้านล่าง */
+    .brand-panels .brand-panel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-panels .brand-grid {
+      flex: 1;
+      grid-auto-rows: minmax(128px, 1fr);
+    }
+
+    .brand-panel.is-sponsor {
+      --c: #0F766E;
+      margin-top: 18px;
     }
 
     .brand-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 220px));
-      justify-content: center;
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .brand-panel.is-organizer .brand-grid {
+      grid-template-columns: 1fr;
     }
 
     .brand-card {
-      min-height: 120px;
-      padding: 16px 18px;
+      min-width: 0;
+      min-height: 128px;
+      padding: 14px 12px 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      background: rgba(255, 255, 255, .92);
-      border: 1px solid var(--line);
-      border-radius: 15px;
-      box-shadow: 0 3px 12px rgba(15, 23, 42, .035);
+      gap: 8px;
+      background: #fff;
+      border: 1px solid #EEF2F7;
+      border-radius: 14px;
+      text-align: center;
       transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
     }
 
-    .brand-card:hover {
+    a.brand-card:hover {
       transform: translateY(-3px);
       border-color: #CBD5E1;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, .08);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, .08);
     }
 
-    .brand-card img {
+    /* ความสูงกล่องโลโก้ = --logo-h (เปอร์เซ็นต์ใช้ไม่ได้ในกล่องแบบนี้ จึงกำหนดเป็น px) */
+    .brand-logo {
+      --logo-h: 72px;
+      width: 100%;
+      height: var(--logo-h);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .brand-logo img {
       display: block;
       width: auto;
+      height: auto;
       max-width: 100%;
-      max-height: 80px;
+      max-height: var(--logo-h);
       object-fit: contain;
     }
 
-    .organizer-grid .brand-card {
-      min-height: 140px;
+    .brand-name {
+      color: #64748B;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.3;
     }
 
-    .organizer-grid .brand-card img {
-      max-height: 110px;
+    .brand-panel.is-organizer .brand-card {
+      min-height: 100%;
+      border-color: #FDE68A;
     }
 
-    .brand-placeholder {
-      border-style: dashed;
-      background: linear-gradient(180deg, #fff, #F8FAFC);
-      color: #94A3B8;
-      font-size: 11px;
+    .brand-panel.is-organizer .brand-logo {
+      --logo-h: 110px;
+    }
+
+    .brand-panel.is-organizer .brand-name {
+      font-size: 14px;
+      color: #92400E;
+    }
+
+    /* ยังไม่มีผู้สนับสนุน → ชวนร่วมเป็นผู้สนับสนุน */
+    .sponsor-cta {
+      margin-top: 18px;
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px 24px;
+      background: linear-gradient(135deg, #0F172A, #1E3A8A);
+      border-radius: 20px;
+      color: #fff;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, .18);
+    }
+
+    .sponsor-cta-text {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .sponsor-cta-icon {
+      flex: 0 0 auto;
+      width: 50px;
+      height: 50px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .12);
+      color: #FCD34D;
+      font-size: 26px;
+    }
+
+    .sponsor-cta h3 {
+      font-size: 20px;
       font-weight: 700;
     }
 
-    .brand-placeholder:hover {
-      border-color: #93C5FD;
-      color: var(--primary);
+    .sponsor-cta p {
+      margin-top: 2px;
+      color: #CBD5E1;
+      font-size: 14.5px;
+      line-height: 1.5;
     }
 
-    .brand-add-icon {
-      width: 30px;
-      height: 30px;
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-      background: #F1F5F9;
-      font-size: 19px;
-      font-weight: 400;
-    }
-
-    .brand-divider {
-      position: relative;
-      height: 1px;
-      margin: 56px 0;
-      background: #E8EDF3;
-    }
-
-    .brand-divider::before {
-      content: '';
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 42px;
-      height: 3px;
-      transform: translate(-50%, -50%);
-      border-radius: 999px;
-      background: linear-gradient(90deg, #2563EB, #60A5FA);
-    }
-
-    /* 11 — CONTACT FOOTER */
-    .contact-section {
-      position: relative;
-      overflow: hidden;
-      padding: 72px var(--gutter) 28px;
-      background: radial-gradient(circle at 15% 20%, rgba(96, 165, 250, .18), transparent 28%), radial-gradient(circle at 85% 80%, rgba(37, 99, 235, .22), transparent 30%), linear-gradient(135deg, #0B1220 0%, #172554 58%, #1554C7 100%);
-      color: #fff;
-    }
-
-    .contact-inner {
-      width: 100%;
-      max-width: var(--content);
-      margin: 0 auto;
-    }
-
-    .contact-footer-grid {
-      display: grid;
-      grid-template-columns: 1.1fr 1fr 1.2fr 1.3fr;
-      gap: 44px;
-      align-items: start;
-    }
-
-    .contact-brand-logo {
-      display: inline-flex;
-      margin-bottom: 18px;
-      transition: transform .2s ease, filter .2s ease;
-    }
-
-    .contact-brand-logo:hover {
-      transform: translateY(-2px);
-      filter: drop-shadow(0 0 10px rgba(126, 194, 242, .5));
-    }
-
-    .contact-brand-logo img {
-      display: block;
-      width: auto;
-      height: 150px;
-      max-width: 190px;
-      object-fit: contain;
-    }
-
-    .contact-socials {
+    .sponsor-cta-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
     }
 
-    .contact-social {
-      width: 42px;
-      height: 42px;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(0, 136, 248, .55);
-      border-radius: 50%;
-      color: #8BC8FA;
-      background: rgba(42, 58, 122, .45);
-      font-size: 18px;
-      transition: .2s ease;
-    }
-
-    .contact-social:hover {
-      color: #fff;
-      background: rgba(58, 115, 237, .35);
-      border-color: #5C8DF6;
-      transform: translateY(-2px);
-    }
-
-    .contact-column-title {
-      margin: 2px 0 18px;
-      color: #A6C6FC;
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-    }
-
-    .contact-links,
-    .contact-details {
-      display: flex;
-      flex-direction: column;
-      gap: 13px;
-    }
-
-    .contact-link,
-    .contact-detail {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      color: #ACD6FF;
-      font-size: 16px;
-      line-height: 1.55;
-      transition: color .2s ease;
-    }
-
-    .contact-link:hover,
-    a.contact-detail:hover {
-      color: #fff;
-    }
-
-    .contact-link i,
-    .contact-detail i {
-      flex: 0 0 24px;
-      color: #70B9FF;
-      font-size: 22px;
-      text-align: center;
-    }
-
-    .contact-detail strong {
-      display: block;
-      margin-bottom: 2px;
-      color: #E9E4F5;
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .contact-detail .detail-value {
-      display: block;
-      overflow-wrap: anywhere;
-    }
-
-    .contact-footer-bottom {
-      margin-top: 52px;
-      padding-top: 22px;
-      display: flex;
+    .sponsor-cta-btn {
+      min-height: 46px;
+      padding: 0 18px;
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      border-top: 1px solid rgba(148, 163, 184, .12);
+      justify-content: center;
+      gap: 7px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: filter .15s ease, background .15s ease;
     }
 
-    .contact-copyright {
-      color: #817A98;
-      font-size: 11px;
-      line-height: 1.6;
+    .sponsor-cta-btn.is-line {
+      background: #06C755;
+      color: #fff;
     }
 
-    .contact-organizer {
-      color: #A99FC4;
-      font-size: 12px;
-      text-align: right;
+    .sponsor-cta-btn.is-line:hover {
+      filter: brightness(.95);
     }
+
+    .sponsor-cta-btn.is-ghost {
+      border: 1px solid rgba(255, 255, 255, .35);
+      color: #fff;
+    }
+
+    .sponsor-cta-btn.is-ghost:hover {
+      background: rgba(255, 255, 255, .1);
+    }
+
+    @media (max-width: 900px) {
+      .brand-panels {
+        grid-template-columns: 1fr;
+      }
+
+      .brand-panel.is-organizer .brand-grid {
+        grid-template-columns: minmax(0, 320px);
+        justify-content: center;
+      }
+    }
+
+    /* 11 — CONTACT FOOTER: see /css/public-footer.css (markup: partials/public-footer.ejs) */
 
     /* 12 — ANIMATION */
     @keyframes floatLogo {
@@ -2214,87 +2995,12 @@
       :root {
         --content: 1240px;
       }
-
-      .topbar {
-        padding-inline: 48px;
-      }
-
-      .topbar-nav {
-        margin-left: 22px;
-        gap: 4px;
-      }
-
-      .nav-link {
-        padding-inline: 16px;
-      }
     }
 
     /* Laptop */
     @media (max-width: 1199px) {
       :root {
         --gutter: 20px;
-      }
-
-      .topbar {
-        padding-inline: 20px;
-      }
-
-      .topbar-logo img {
-        height: 54px;
-        max-width: 136px;
-      }
-
-      .topbar-nav {
-        margin-left: 10px;
-        gap: 0;
-      }
-
-      .nav-link {
-        padding-inline: 9px;
-        letter-spacing: .5px;
-      }
-
-      .nav-link span:first-child {
-        font-size: 15px;
-      }
-
-      .nav-link span:last-child {
-        font-size: 10px;
-      }
-
-      .certificate-btn {
-        min-width: 126px;
-        padding-inline: 12px;
-      }
-
-      .btn-login {
-        padding-inline: 13px;
-        font-size: 14px;
-      }
-
-      .hero {
-        padding-top: 124px;
-      }
-
-      .hero-logo {
-        width: min(760px, 78vw);
-      }
-
-      .award-card {
-        grid-template-columns: 240px minmax(0, 1fr);
-        gap: 24px;
-      }
-
-      .award-intro {
-        padding-right: 24px;
-      }
-
-      .award-intro img {
-        max-width: 200px;
-      }
-
-      .award-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
       .registration-countdown {
@@ -2341,10 +3047,6 @@
       .registration-item-value {
         font-size: 18px;
       }
-
-      .contact-footer-grid {
-        gap: 32px;
-      }
     }
 
     /* Hamburger takes over (nav has 7 items + login, too wide below ~1100px) */
@@ -2352,89 +3054,12 @@
       :root {
         --topbar-h: 70px;
       }
-
-      .topbar-nav,
-      .topbar-actions {
-        display: none;
-      }
-
-      .mobile-menu-toggle {
-        display: flex;
-      }
-
-      .mobile-menu {
-        display: block;
-      }
-
-      .topbar-logo img {
-        height: 50px;
-        max-width: 124px;
-      }
     }
 
     /* Tablet */
     @media (max-width: 900px) {
       .section {
         padding-block: 72px;
-      }
-
-      .hero {
-        min-height: auto;
-        padding: 108px 18px 64px;
-      }
-
-      .hero-logo {
-        width: min(650px, 86vw);
-      }
-
-      .hero-desc {
-        font-size: 15px;
-      }
-
-      .hero-btn-register {
-        min-height: 64px;
-        font-size: 32px;
-      }
-
-      .hero-btn-secondary {
-        font-size: 19px;
-      }
-
-      .hero-scroll {
-        display: none;
-      }
-
-      .event-date-card {
-        grid-template-columns: 230px minmax(0, 1fr);
-      }
-
-      .event-location-title {
-        font-size: 20px;
-      }
-
-      .event-location-name {
-        font-size: 22px;
-      }
-
-      .about-grid {
-        grid-template-columns: 1fr;
-        gap: 18px;
-      }
-
-      .award-card {
-        grid-template-columns: 1fr;
-        gap: 22px;
-        padding: 28px 22px;
-      }
-
-      .award-intro {
-        padding: 0 0 18px;
-        border-right: 0;
-        border-bottom: 1px solid #F1E8D2;
-      }
-
-      .award-note {
-        grid-template-columns: 1fr;
       }
 
       .registration-countdown {
@@ -2483,11 +3108,6 @@
         width: min(100%, 440px);
         justify-self: center;
       }
-
-      .contact-footer-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 36px 28px;
-      }
     }
 
     /* Mobile */
@@ -2495,15 +3115,6 @@
       :root {
         --gutter: 14px;
         --topbar-h: 60px;
-      }
-
-      .topbar {
-        padding: 0 12px;
-      }
-
-      .topbar-logo img {
-        height: 42px;
-        max-width: 90px;
       }
 
       .section {
@@ -2530,278 +3141,13 @@
       }
 
       /* Hero */
-      .hero {
-        padding: 82px 14px 48px;
-      }
 
-      .hero-logo {
-        width: min(92vw, 430px);
-      }
-
-      .hero-desc {
-        max-width: 440px;
-        margin: 10px auto 18px;
-        padding: 14px;
-        border-radius: 16px;
-        font-size: 14px;
-        line-height: 1.75;
-      }
-
-      .hero-actions {
-        max-width: 440px;
-        gap: 10px;
-      }
-
-      .hero-actions-bottom {
-        gap: 10px;
-      }
-
-      .hero-btn-register {
-        min-height: 58px;
-        padding: 0 18px;
-        border-radius: 16px;
-        font-size: 26px;
-        letter-spacing: 1px;
-      }
-
-      .hero-btn-secondary {
-        min-height: 48px;
-        padding: 0 10px;
-        border-radius: 13px;
-        font-size: 15px;
-      }
-
-      /* Event card: side-by-side, compact */
-      .event-date-card {
-        min-height: 165px;
-        grid-template-columns: 42% 58%;
-        border-radius: 20px;
-      }
-
-      .event-date-main {
-        padding: 14px 8px;
-        border-radius: 19px 0 0 19px;
-      }
-
-      .event-date-icon {
-        width: 34px;
-        height: 34px;
-        font-size: 17px;
-      }
-
-      .event-date-label {
-        font-size: 12px;
-      }
-
-      .event-day-number {
-        font-size: 46px;
-        letter-spacing: -1px;
-      }
-
-      .event-day-number.is-range {
-        font-size: 32px;
-        letter-spacing: 0;
-      }
-
-      .event-day-number.is-empty {
-        font-size: 36px;
-      }
-
-      .event-month {
-        font-size: 16px;
-      }
-
-      .event-date-range {
-        font-size: 11px;
-      }
-
-      .event-location-main {
-        padding: 16px 12px 16px 18px;
-        border-radius: 0 19px 19px 0;
-      }
-
-      .event-location-heading {
-        gap: 8px;
-      }
-
-      .event-location-icon {
-        width: 36px;
-        height: 36px;
-        font-size: 17px;
-      }
-
-      .event-location-title {
-        font-size: 14px;
-      }
-
-      .event-location-line {
-        margin: 8px 0 10px;
-      }
-
-      .event-location-name {
-        font-size: 16px;
-      }
-
-      /* About */
-      .about-heading {
-        margin-bottom: 26px;
-      }
-
-      .about-video-wrap {
-        margin-bottom: 28px;
-        padding: 8px;
-        border-radius: 18px;
-      }
-
-      .about-video-icon {
-        width: 38px;
-        height: 38px;
-        border-radius: 11px;
-        font-size: 18px;
-      }
-
-      .about-video-title {
-        font-size: 15px;
-      }
-
-      .about-video {
-        border-radius: 13px;
-      }
-
-      .about-card {
-        padding: 24px 16px 20px;
-        border-radius: 20px;
-      }
-
-      .about-card-title {
-        font-size: 28px;
-      }
-
-      .about-card-desc {
-        font-size: 13px;
-        line-height: 1.75;
-      }
-
-      .about-visual {
-        height: 170px;
-      }
-
-      .about-visual img {
-        height: 155px;
-      }
-
-      .about-feature-row {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .about-feature {
-        min-height: 96px;
-      }
-
-      .about-category-head {
-        grid-template-columns: 1fr;
-        min-height: 0;
-        gap: 6px;
-        text-align: center;
-      }
-
-      .about-category-head .about-visual {
-        order: -1;
-        height: 160px;
-      }
-
-      .about-category-head .about-visual img {
-        height: 145px;
-      }
-
-      .about-category-line {
-        margin-inline: auto;
-      }
-
-      .about-tier-summary {
-        grid-template-columns: 1fr;
-        gap: 30px;
-      }
-
-      .about-tier-item {
-        min-height: 0;
-        padding: 16px 14px 14px;
-      }
-
-      .about-tier-btn {
-        max-width: 240px;
-      }
 
       /* Awards */
-      .award-card {
-        padding: 22px 14px;
-        border-radius: 20px;
-      }
 
-      .award-intro img {
-        max-width: 140px;
-      }
 
       .awards-heading {
         margin-bottom: 24px;
-      }
-
-      .award-content-title {
-        font-size: 17px;
-        justify-content: center;
-      }
-
-      .award-grid {
-        gap: 9px;
-      }
-
-      .award-item {
-        padding: 12px 7px;
-        border-radius: 14px;
-      }
-
-      .award-item img {
-        height: 50px;
-        margin-bottom: 6px;
-      }
-
-      .award-item.is-gold img {
-        height: 64px;
-      }
-
-      .award-item-label,
-      .award-item.is-gold .award-item-label {
-        font-size: 13px;
-      }
-
-      .award-item-value {
-        font-size: 17px;
-      }
-
-      .award-item.is-gold .award-item-value {
-        font-size: 24px;
-      }
-
-      .award-item.is-silver .award-item-value,
-      .award-item.is-bronze .award-item-value {
-        font-size: 22px;
-      }
-
-      .award-item small {
-        font-size: 11px;
-      }
-
-      .award-note {
-        padding: 12px;
-        gap: 8px;
-      }
-
-      .award-note-title {
-        font-size: 15px;
-      }
-
-      .award-note-item {
-        font-size: 12px;
       }
 
       /* Countdown */
@@ -2886,96 +3232,66 @@
       .tier-card:last-child {
         grid-column: auto;
         width: 100%;
-        padding: 24px 16px 22px;
         border-radius: 20px;
       }
 
+      .tier-body {
+        padding: 16px 16px 18px;
+      }
+
       .tier-name {
-        font-size: 26px;
+        font-size: 24px;
       }
 
-      .tier-desc {
-        min-height: 0;
-      }
-
-      .tier-meta {
-        font-size: 16px;
-      }
-
-      .tier-badge {
-        font-size: 14px;
+      .tier-arena {
+        padding: 18px 12px 12px;
       }
 
       /* Brands */
       .sponsor-section {
-        padding-block: 52px 58px;
+        padding-block: 52px 56px;
       }
 
       .brand-heading {
         margin-bottom: 20px;
       }
 
-      .brand-title.organizer,
-      .brand-title.partner,
-      .brand-title.sponsor {
-        font-size: 28px;
+      .brand-heading p {
+        font-size: 14px;
+      }
+
+      .brand-panel {
+        padding: 14px;
+        border-radius: 16px;
       }
 
       .brand-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-      }
-
-      .organizer-grid {
-        grid-template-columns: minmax(0, 260px);
-      }
-
-      .brand-card {
-        min-height: 92px;
-        padding: 12px;
-        border-radius: 12px;
-      }
-
-      .brand-card img {
-        max-height: 60px;
-      }
-
-      .organizer-grid .brand-card {
-        min-height: 110px;
-      }
-
-      .organizer-grid .brand-card img {
-        max-height: 84px;
-      }
-
-      .brand-divider {
-        margin: 40px 0;
-      }
-
-      /* Footer */
-      .contact-section {
-        padding: 56px 18px 22px;
-      }
-
-      .contact-footer-grid {
-        grid-template-columns: 1fr;
-        gap: 30px;
-      }
-
-      .contact-brand-logo img {
-        height: 120px;
-        max-width: 165px;
-      }
-
-      .contact-footer-bottom {
-        margin-top: 36px;
-        flex-direction: column;
-        align-items: flex-start;
         gap: 8px;
       }
 
-      .contact-organizer {
-        text-align: left;
+      .brand-card {
+        min-height: 104px;
+        padding: 10px 8px;
+        border-radius: 12px;
+      }
+
+      .brand-logo {
+        --logo-h: 56px;
+      }
+
+      .brand-panel.is-organizer .brand-logo {
+        --logo-h: 80px;
+      }
+
+      .sponsor-cta {
+        padding: 18px 16px;
+        border-radius: 16px;
+      }
+
+      .sponsor-cta-actions,
+      .sponsor-cta-btn {
+        width: 100%;
       }
     }
 
@@ -2988,44 +3304,6 @@
       .mobile-menu {
         right: 8px;
         width: calc(100% - 16px);
-      }
-
-      .hero {
-        padding-inline: 10px;
-      }
-
-      .hero-btn-register {
-        font-size: 22px;
-      }
-
-      .hero-btn-secondary {
-        font-size: 13px;
-        padding: 0 6px;
-      }
-
-      .event-date-card {
-        grid-template-columns: 40% 60%;
-        min-height: 150px;
-      }
-
-      .event-day-number {
-        font-size: 40px;
-      }
-
-      .event-day-number.is-range {
-        font-size: 26px;
-      }
-
-      .event-month {
-        font-size: 14px;
-      }
-
-      .event-location-title {
-        font-size: 13px;
-      }
-
-      .event-location-name {
-        font-size: 15px;
       }
 
       .reg-countdown-unit {
@@ -3044,245 +3322,210 @@
         font-size: 12px;
       }
 
-      .about-feature-row {
-        grid-template-columns: 1fr 1fr;
-        gap: 7px;
-      }
     }
 
-    @media (max-width: 340px) {
-      .hero-actions-bottom {
-        grid-template-columns: 1fr;
-      }
-    }
 
-    /* Landscape phones */
-    @media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
-      .hero {
-        padding-top: 82px;
-      }
-
-      .hero-logo {
-        width: min(48vw, 430px);
-      }
-    }
   </style>
 </head>
 
-<body>
+<body class="site-bg">
 
-  <!-- TOPBAR -->
-  <header class="topbar">
-    <a href="/" class="topbar-logo">
-      <img src="/RCL Logo.png" alt="RCL">
-    </a>
-
-    <button class="mobile-menu-toggle" type="button" aria-label="เปิดเมนู" aria-expanded="false">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
-
-    <nav class="topbar-nav">
-      <a href="/" class="nav-link">
-        <span>HOME</span>
-        <span>หน้าหลัก</span>
-      </a>
-
-      <a href="/#about" class="nav-link">
-        <span>ABOUT US</span>
-        <span>เกี่ยวกับเรา</span>
-      </a>
-
-      <a href="/#awards" class="nav-link">
-        <span>AWARDS</span>
-        <span>รางวัล</span>
-      </a>
-
-      <div class="dropdown">
-        <button class="nav-link" type="button">
-          <span>COMPETITION</span>
-          <span>การแข่งขัน <i class="ti ti-chevron-down"></i></span>
-        </button>
-
-        <div class="dropdown-menu">
-          <a href="/#tiers" class="dropdown-item"><i class="ti ti-pencil-plus"></i>สมัครแข่งขัน</a>
-          <a href="/competition?view=teams" class="dropdown-item"><i class="ti ti-users"></i>ทีมที่สมัคร</a>
-          <a href="/competition?view=board" class="dropdown-item"><i class="ti ti-chart-bar"></i>ผลสรุปคะแนน</a>
-        </div>
-      </div>
-
-      <a href="/docs" class="nav-link">
-        <span>DOCUMENT</span>
-        <span>เอกสาร</span>
-      </a>
-
-      <a href="/preorder" class="nav-link">
-        <span>PRE-ORDER MISSION</span>
-        <span>พรีออเดอร์สนามภารกิจ</span>
-      </a>
-
-      <a href="/certificate" class="nav-link certificate-btn">
-        <span>CERTIFICATE</span>
-        <span>เกียรติบัตร</span>
-      </a>
-    </nav>
-
-    <div class="topbar-actions">
-      <a href="/auth/login" class="btn-login">
-        <i class="ti ti-lock"></i>
-        <span>เข้าสู่ระบบ</span>
-      </a>
-    </div>
-
-    <!-- MOBILE / TABLET MENU -->
-    <div class="mobile-menu" aria-hidden="true">
-      <a href="/" class="mobile-menu-link">
-        <i class="ti ti-home"></i>
-        <span class="mobile-menu-link-text"><strong>HOME</strong><small>หน้าหลัก</small></span>
-      </a>
-
-      <a href="/#about" class="mobile-menu-link">
-        <i class="ti ti-info-circle"></i>
-        <span class="mobile-menu-link-text"><strong>ABOUT US</strong><small>เกี่ยวกับเรา</small></span>
-      </a>
-
-      <a href="/#awards" class="mobile-menu-link">
-        <i class="ti ti-award"></i>
-        <span class="mobile-menu-link-text"><strong>AWARDS</strong><small>รางวัล</small></span>
-      </a>
-
-      <button class="mobile-menu-competition-toggle" type="button" aria-expanded="false">
-        <i class="ti ti-trophy"></i>
-        <span class="mobile-menu-link-text"><strong>COMPETITION</strong><small>การแข่งขัน</small></span>
-        <i class="ti ti-chevron-down mobile-chevron"></i>
-      </button>
-
-      <div class="mobile-submenu">
-        <a href="/#tiers"><i class="ti ti-pencil-plus"></i>สมัครแข่งขัน</a>
-        <a href="/competition?view=teams"><i class="ti ti-users"></i>ทีมที่สมัคร</a>
-        <a href="/competition?view=board"><i class="ti ti-chart-bar"></i>ผลสรุปคะแนน</a>
-      </div>
-
-      <a href="/docs" class="mobile-menu-link">
-        <i class="ti ti-file-text"></i>
-        <span class="mobile-menu-link-text"><strong>DOCUMENT</strong><small>เอกสาร</small></span>
-      </a>
-
-      <a href="/preorder" class="mobile-menu-link">
-        <i class="ti ti-shopping-cart"></i>
-        <span class="mobile-menu-link-text"><strong>PRE-ORDER MISSION</strong><small>พรีออเดอร์สนามภารกิจ</small></span>
-      </a>
-
-      <a href="/certificate" class="mobile-menu-link" target="_blank">
-        <i class="ti ti-certificate"></i>
-        <span class="mobile-menu-link-text"><strong>CERTIFICATE</strong><small>เกียรติบัตร</small></span>
-      </a>
-
-      <div class="mobile-menu-divider"></div>
-
-      <a href="/auth/login" class="mobile-menu-link mobile-login">
-        <i class="ti ti-lock"></i>
-        <span class="mobile-menu-link-text"><strong>เข้าสู่ระบบ</strong><small>Login</small></span>
-      </a>
-    </div>
-  </header>
+  <%- include('../partials/public-topbar', { navActive: '' }) %>
 
   <!-- HERO -->
+  <%
+    // ปุ่ม/สถานะในส่วนบนสุดเปลี่ยนตามช่วงงาน (utils/event-phase.js)
+    var PH = typeof phase !== 'undefined' && phase ? phase : 'open';
+    var W = PH === 'done' && typeof winners !== 'undefined' && winners ? winners : null;
+    var TZ = 'Asia/Bangkok';
+    function heroParse(v) {
+      if (!v) return null;
+      var s = String(v);
+      var d = new Date(s.length === 10 ? s + 'T00:00:00+07:00' : (/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? s : s + '+07:00'));
+      return isNaN(d) ? null : d;
+    }
+    function heroFmt(d, o) { return d.toLocaleDateString('th-TH', Object.assign({ timeZone: TZ }, o)); }
+
+    var regOpenD = heroParse(registrationOpenDate);
+    var regCloseD = heroParse(typeof registrationCloseDate !== 'undefined' ? registrationCloseDate : null);
+    var regOpenLabel = regOpenD ? heroFmt(regOpenD, { day: 'numeric', month: 'short' }) : '';
+    var regCloseLabel = regCloseD ? heroFmt(regCloseD, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+
+    // วันแข่ง: "14–15 พฤศจิกายน 2569" / "30 ต.ค. – 1 พ.ย. 2569"
+    var evS = heroParse(eventDate), evE = heroParse(eventDateEnd);
+    var evLabel = '', evDays = 0;
+    if (evS) {
+      if (evE && heroFmt(evE, { day: 'numeric', month: 'numeric', year: 'numeric' }) !== heroFmt(evS, { day: 'numeric', month: 'numeric', year: 'numeric' })) {
+        evDays = Math.round((evE - evS) / 864e5) + 1;
+        var sameM = heroFmt(evS, { month: 'numeric', year: 'numeric' }) === heroFmt(evE, { month: 'numeric', year: 'numeric' });
+        evLabel = sameM
+          ? heroFmt(evS, { day: 'numeric' }) + '–' + heroFmt(evE, { day: 'numeric', month: 'long', year: 'numeric' })
+          : heroFmt(evS, { day: 'numeric', month: 'short' }) + ' – ' + heroFmt(evE, { day: 'numeric', month: 'short', year: 'numeric' });
+      } else {
+        evDays = 1;
+        evLabel = heroFmt(evS, { day: 'numeric', month: 'long', year: 'numeric' });
+      }
+    }
+    var evWeekday = evS ? heroFmt(evS, { weekday: 'long' }) + (evE && evDays > 1 ? '–' + heroFmt(evE, { weekday: 'long' }) : '') : '';
+
+    var heroStatus = {
+      upcoming: { html: regOpenLabel ? 'เปิดรับสมัคร <b>' + regOpenLabel + '</b>' : 'เปิดรับสมัคร <b>เร็วๆ นี้</b>' },
+      open:     { html: regCloseLabel ? '<b>เปิดรับสมัครแล้ว</b> · ถึง ' + regCloseLabel : '<b>เปิดรับสมัครแล้ว</b>' },
+      closed:   { html: '<b>ปิดรับสมัครแล้ว</b> · พบกันวันแข่งขัน' },
+      live:     { html: '<b>กำลังแข่งขัน</b> · ติดตามผลคะแนนสด' },
+      done:     { html: '<b>การแข่งขันจบแล้ว</b> · ขอบคุณทุกทีมที่ร่วมแข่งขัน' }
+    }[PH];
+
+    var heroMain = {
+      upcoming: { href: '/docs', icon: 'ti-file-text', text: 'อ่านกติกาการแข่งขัน' },
+      open:     { href: '#tiers', icon: 'ti-pencil-plus', text: 'สมัครแข่งขัน' },
+      closed:   { href: '/competition?view=teams', icon: 'ti-users', text: 'ดูทีมแข่งขัน' },
+      live:     { href: '/competition?view=board', icon: 'ti-trophy', text: 'ดูผลคะแนนสด' },
+      done:     { href: W ? '#winners' : '/competition?view=board', icon: 'ti-trophy', text: 'ดูผลการแข่งขัน' }
+    }[PH];
+    var heroSub = {
+      upcoming: [['#tiers', 'ti-category', 'รุ่นการแข่งขัน'], ['/competition?view=teams', 'ti-users', 'ทีมที่สมัคร']],
+      open:     [['/docs', 'ti-file-text', 'เอกสารการแข่งขัน'], ['/competition?view=teams', 'ti-users', 'ทีมที่สมัคร']],
+      closed:   [['/docs', 'ti-file-text', 'เอกสารการแข่งขัน'], ['/competition?view=board', 'ti-list-numbers', 'ผลคะแนน']],
+      live:     [['/competition?view=teams', 'ti-users', 'ทีมแข่งขัน'], ['/docs', 'ti-file-text', 'เอกสารการแข่งขัน']],
+      done:     [['/certificate', 'ti-certificate', 'รับเกียรติบัตร'], ['/competition?view=board', 'ti-list-numbers', 'ผลคะแนนทั้งหมด']]
+    }[PH];
+
+    // ช่องที่ 3 ของแถบข้อมูล
+    var tCount = typeof teamCount !== 'undefined' ? teamCount : 0;
+    var heroExtra = (PH === 'upcoming' || PH === 'open')
+      ? { icon: 'ti-clock-hour-4', label: PH === 'open' ? 'ปิดรับสมัคร' : 'เปิดรับสมัคร',
+          value: PH === 'open' ? (regCloseLabel || 'ติดตามประกาศ') : (regOpenD ? heroFmt(regOpenD, { day: 'numeric', month: 'long', year: 'numeric' }) : 'เร็วๆ นี้'),
+          sub: "เปิดรับสมัคร 3 รุ่นการแข่งขัน" }
+      : { icon: 'ti-users-group', label: 'ทีมที่เข้าแข่งขัน',
+          value: tCount > 0 ? tCount + ' ทีม' : '3 รุ่น',
+          sub: tCount > 0 ? "จาก 3 รุ่นการแข่งขัน" : "Beginner · Intermediate · Advance" };
+    var mapHref = eventDateLabel ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(eventDateLabel) : '';
+  %>
   <section class="hero" id="home">
-    <img src="/RCL home.png" alt="RCL Logo" class="hero-logo">
-
-    <p class="hero-desc">
-      การแข่งขันหุ่นยนต์และการเขียนโปรแกรมเชิงวิศวกรรม ที่มุ่งพัฒนาทักษะด้าน Coding, Robotics,
-      STEM และการแก้ปัญหา ผ่านภารกิจที่ท้าทายจากสถานการณ์จริง เพื่อส่งเสริมความคิดสร้างสรรค์ การทำงานเป็นทีม
-      และเตรียมความพร้อมสู่โลกแห่งเทคโนโลยีในอนาคต
-    </p>
-
-    <div class="hero-actions">
-      <a href="#tiers" class="hero-btn-register">
-        <i class="ti ti-pencil-plus"></i> สมัครแข่งขัน
-      </a>
-
-      <div class="hero-actions-bottom">
-        <a href="/competition?view=teams" class="hero-btn-secondary">
-          <i class="ti ti-users"></i> ดูทีมแข่งขัน
-        </a>
-        <a href="/competition?view=board" class="hero-btn-secondary">
-          <i class="ti ti-trophy"></i> ดูผลคะแนน
-        </a>
+    <div class="hero-inner">
+      <div class="hero-status is-<%= PH %>">
+        <span class="hero-status-dot" aria-hidden="true"></span>
+        <span><%- heroStatus.html %></span>
       </div>
 
-      <div class="event-date-card">
+      <h1 class="sr-only">Robo Challenge League 2026 — การแข่งขันหุ่นยนต์และการเขียนโปรแกรม</h1>
+      <picture class="hero-logo-pic">
+        <source srcset="/images/rcl-home.webp" type="image/webp">
+        <img src="/RCL home.png" alt="Robo Challenge League 2026 เวทีแข่งขันหุ่นยนต์ระดับภูมิภาค" class="hero-logo" width="3448" height="1417" fetchpriority="high">
+      </picture>
 
-        <!-- DATE -->
-        <div class="event-date-main">
-          <div class="event-date-icon"><i class="ti ti-calendar"></i></div>
-          <div class="event-date-label">วันแข่งขัน</div>
+      <p class="hero-desc">
+        การแข่งขันหุ่นยนต์และการเขียนโปรแกรมเชิงวิศวกรรม ที่มุ่งพัฒนาทักษะด้าน <b>Coding</b>, <b>Robotics</b>, <b>STEM</b>
+        และการแก้ปัญหา ผ่านภารกิจที่ท้าทายจากสถานการณ์จริง เพื่อส่งเสริมความคิดสร้างสรรค์ การทำงานเป็นทีม
+        และเตรียมความพร้อมสู่โลกแห่งเทคโนโลยีในอนาคต
+      </p>
 
-          <% if (eventDate) { const startDate=new Date(eventDate); const endDate=eventDateEnd ? new Date(eventDateEnd) :
-            null; const sameMonth=endDate && startDate.getMonth()===endDate.getMonth() &&
-            startDate.getFullYear()===endDate.getFullYear(); %>
+      <div class="hero-actions">
+        <a href="<%= heroMain.href %>" class="hero-btn-register">
+          <i class="ti <%= heroMain.icon %>"></i> <%= heroMain.text %>
+          <i class="ti ti-arrow-right hero-btn-arrow" aria-hidden="true"></i>
+        </a>
+        <div class="hero-actions-bottom">
+          <% heroSub.forEach(function (b) { %>
+            <a href="<%= b[0] %>" class="hero-btn-secondary">
+              <i class="ti <%= b[1] %>"></i> <%= b[2] %>
+            </a>
+          <% }) %>
+        </div>
+      </div>
 
-            <% if (sameMonth) { %>
-              <div class="event-day-number is-range">
-                <%=startDate.toLocaleDateString('th-TH', { day: 'numeric' }) %>-<%= endDate.toLocaleDateString('th-TH',
-                    { day: 'numeric' }) %>
-              </div>
-              <div class="event-month">
-                <%=startDate.toLocaleDateString('th-TH', { month: 'long' }) %>
-              </div>
-              <div class="event-date-range">
-                <%=startDate.toLocaleDateString('th-TH', { year: 'numeric' }) %>
-              </div>
-
-              <% } else { %>
-                <div class="event-day-number">
-                  <%=startDate.toLocaleDateString('th-TH', { day: 'numeric' }) %>
-                </div>
-                <div class="event-month">
-                  <%=startDate.toLocaleDateString('th-TH', { month: 'long' }) %>
-                </div>
-
-                <% if (endDate) { %>
-                  <div class="event-date-to">ถึง</div>
-                  <div class="event-date-range">
-                    <%=endDate.toLocaleDateString('th-TH', { day: 'numeric' , month: 'long' , year: 'numeric' }) %>
-                  </div>
-                  <% } else { %>
-                    <div class="event-date-range">
-                      <%=startDate.toLocaleDateString('th-TH', { year: 'numeric' }) %>
-                    </div>
-                    <% } %>
-                      <% } %>
-
-                        <% } else { %>
-                          <div class="event-day-number is-empty">---</div>
-                          <% } %>
+      <div class="hero-info">
+        <div class="hero-info-item is-date">
+          <div class="hero-info-icon"><i class="ti ti-calendar-event"></i></div>
+          <div>
+            <div class="hero-info-label"><%= PH === 'done' ? 'จัดการแข่งขันเมื่อ' : 'วันแข่งขัน' %></div>
+            <% if (evLabel) { %>
+              <div class="hero-info-value"><%= evLabel %></div>
+              <div class="hero-info-sub"><%= evWeekday %><%= evDays > 1 ? ' · ' + evDays + ' วัน' : '' %></div>
+            <% } else { %>
+              <div class="hero-info-value is-empty">ยังไม่กำหนด</div>
+            <% } %>
+          </div>
         </div>
 
-        <!-- LOCATION -->
-        <div class="event-location-main">
-          <div class="event-location-heading">
-            <div class="event-location-icon"><i class="ti ti-map-pin-filled"></i></div>
-            <div class="event-location-title">สถานที่จัดการแข่งขัน</div>
-          </div>
-          <div class="event-location-line"></div>
-          <div class="event-location-name">
+        <div class="hero-info-item is-venue">
+          <div class="hero-info-icon"><i class="ti ti-map-pin"></i></div>
+          <div>
+            <div class="hero-info-label">สถานที่จัดการแข่งขัน</div>
             <% if (eventDateLabel) { %>
-              <%= eventDateLabel %>
-                <% } else { %>
-                  <span class="is-empty">ยังไม่กำหนด</span>
-                  <% } %>
+              <div class="hero-info-value"><%= eventDateLabel %></div>
+              <a class="hero-info-link" href="<%= mapHref %>" target="_blank" rel="noopener">
+                <i class="ti ti-map-2"></i> ดูแผนที่
+              </a>
+            <% } else { %>
+              <div class="hero-info-value is-empty">ยังไม่กำหนด</div>
+            <% } %>
+          </div>
+        </div>
+
+        <div class="hero-info-item is-extra">
+          <div class="hero-info-icon"><i class="ti <%= heroExtra.icon %>"></i></div>
+          <div>
+            <div class="hero-info-label"><%= heroExtra.label %></div>
+            <div class="hero-info-value"><%= heroExtra.value %></div>
+            <div class="hero-info-sub"><%= heroExtra.sub %></div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="hero-scroll">
-      <span>เลื่อนลง</span>
-      <i class="ti ti-chevron-down" style="font-size:18px"></i>
-    </div>
+    <a class="hero-scroll" href="#<%= W ? 'winners' : 'about' %>" aria-label="เลื่อนลงไปส่วนถัดไป">
+      <i class="ti ti-chevron-down"></i>
+    </a>
   </section>
+
+  <!-- WINNERS (เฉพาะหลังจบงาน และมีคะแนนที่เผยแพร่แล้ว) -->
+  <% if (W) {
+    var winYear = eventDate ? String(eventDate).slice(0, 4) : '';
+    var winTiers = [
+      { key: 'beginner', cls: 't-b', name: 'Beginner' },
+      { key: 'intermediate', cls: 't-i', name: 'Intermediate' },
+      { key: 'advance', cls: 't-a', name: 'Advance' }
+    ].filter(function (t) { return (W[t.key] || []).length; });
+    var medal = { 1: 'อันดับ 1', 2: 'อันดับ 2', 3: 'อันดับ 3' };
+  %>
+    <section class="section winners-section" id="winners">
+      <div class="section-inner">
+        <div class="section-label">ผลการแข่งขัน</div>
+        <h2 class="section-title">ผู้ชนะ RCL <%= winYear %></h2>
+        <p class="section-sub">ขอแสดงความยินดีกับทุกทีม และขอบคุณทุกทีมที่ร่วมการแข่งขัน</p>
+
+        <div class="winners-grid">
+          <% winTiers.forEach(function (t) { %>
+            <div class="winner-card <%= t.cls %>">
+              <div class="winner-card-head">
+                <span class="winner-tier"><%= t.name %></span>
+                <a class="winner-more" href="/competition?view=board&amp;tier=<%= t.key %>">ดูทั้งหมด <i class="ti ti-chevron-right" aria-hidden="true"></i></a>
+              </div>
+              <ol class="winner-list">
+                <% W[t.key].forEach(function (w) { %>
+                  <li class="winner-row rank-<%= w.rank %>">
+                    <span class="winner-rank" aria-label="<%= medal[w.rank] %>"><%= w.rank %></span>
+                    <span class="winner-info">
+                      <span class="winner-name"><%= w.name %></span>
+                      <% if (w.institution) { %><span class="winner-school"><%= w.institution %></span><% } %>
+                    </span>
+                    <span class="winner-score"><%= w.score %><small>คะแนน</small></span>
+                  </li>
+                <% }) %>
+              </ol>
+            </div>
+          <% }) %>
+        </div>
+
+        <div class="winners-actions">
+          <a class="winners-btn is-primary" href="/certificate"><i class="ti ti-certificate" aria-hidden="true"></i> ดาวน์โหลดเกียรติบัตร</a>
+          <a class="winners-btn" href="/competition?view=board"><i class="ti ti-list-numbers" aria-hidden="true"></i> ดูผลคะแนนทุกทีม</a>
+        </div>
+      </div>
+    </section>
+  <% } %>
 
   <!-- ABOUT RCL -->
   <section class="section about-section" id="about">
@@ -3290,113 +3533,144 @@
 
       <div class="about-heading">
         <div class="section-label">เกี่ยวกับเรา</div>
-        <h2 class="section-title">What is ROBO CHALLENGE LEAGUE ?</h2>
+        <h2 class="section-title">What is ROBO CHALLENGE LEAGUE?</h2>
         <p class="section-sub">
-          ROBO Challenge League (RCL) คือการแข่งขันหุ่นยนต์เชิงวิศวกรรม
-          และการเขียนโปรแกรม ที่เปิดโอกาสให้นักเรียนได้พัฒนาทักษะด้าน
-          Coding, Robotics และการคิดแก้ปัญหา ผ่านภารกิจที่จำลองจากสถานการณ์จริง
-          ผู้เข้าแข่งขันจะต้องออกแบบ วางแผน และเขียนโปรแกรมควบคุมหุ่นยนต์
-          ให้สามารถทำภารกิจได้อย่างถูกต้อง แม่นยำ และมีประสิทธิภาพ
-          ภายใต้เวลาที่กำหนด
+          <strong>ROBO Challenge League (RCL)</strong> คือการแข่งขันหุ่นยนต์อัตโนมัติสำหรับนักเรียนทุกช่วงวัย
+          ทีมต้องออกแบบ สร้าง และเขียนโปรแกรมหุ่นยนต์เอง เพื่อทำภารกิจบนสนามที่ออกแบบใหม่ทุกปี
+          ฝึกทักษะ STEM ควบคู่กับการทำงานเป็นทีมและการคิดแก้ปัญหา
         </p>
       </div>
 
-      <!-- VIDEO -->
-      <div class="about-video-wrap">
-        <div class="about-video-head">
-          <div class="about-video-icon"><i class="ti ti-player-play-filled"></i></div>
-          <div>
-            <div class="about-video-kicker">DISCOVER RCL</div>
-            <div class="about-video-title">มารู้จัก ROBO Challenge League</div>
-          </div>
-        </div>
+      <% var VIDS = typeof aboutVideos !== 'undefined' && aboutVideos ? aboutVideos : []; %>
+      <div class="about-main<%= VIDS.length ? '' : ' no-video' %>">
 
-        <div class="about-video">
-          <iframe src="https://www.youtube.com/embed/UUzdcdVtMcw?si=yPW45dbPXKkHV-ye" title="ROBO Challenge League"
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen></iframe>
+        <!-- VIDEO — จัดการที่ /board/settings (utils/about-videos.js) ตัวแรก = วิดีโอหลัก
+             โหลดแค่รูปปกก่อน กดเล่นแล้วค่อยโหลดตัวเล่น YouTube (หน้าเว็บเบาขึ้น) -->
+        <% if (VIDS.length) { var V0 = VIDS[0]; var V0T = V0.title || 'ROBO Challenge League'; %>
+          <div class="about-video-wrap" id="aboutVideo" data-video="<%= V0.id %>">
+            <div class="about-video" id="aboutVideoBox">
+              <button type="button" class="about-video-poster" id="aboutVideoPlay" aria-label="เล่นวิดีโอ <%= V0T %>">
+                <img src="https://i.ytimg.com/vi/<%= V0.id %>/maxresdefault.jpg" alt="" loading="lazy" id="aboutVideoImg"
+                  onload="if(this.naturalWidth<=120&&!this.dataset.fb){this.dataset.fb=1;this.src=this.src.replace('maxresdefault','hqdefault')}"
+                  onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=this.src.replace('maxresdefault','hqdefault')}">
+                <span class="about-video-play" aria-hidden="true"><i class="ti ti-player-play-filled"></i></span>
+              </button>
+            </div>
+
+            <div class="about-video-bar">
+              <div>
+                <div class="about-video-kicker">DISCOVER RCL</div>
+                <div class="about-video-title" id="aboutVideoTitle"><%= V0T %></div>
+              </div>
+              <a class="about-video-yt" id="aboutVideoLink" href="https://www.youtube.com/watch?v=<%= V0.id %>" target="_blank" rel="noopener">
+                <i class="ti ti-brand-youtube-filled"></i><span>ดูบน YouTube</span>
+              </a>
+            </div>
+
+            <% if (VIDS.length > 1) { %>
+              <div class="about-video-list" role="list" aria-label="วิดีโออื่น ๆ">
+                <% VIDS.forEach(function (v, i) { %>
+                  <button type="button" class="about-video-item" role="listitem" data-video="<%= v.id %>"
+                    data-title="<%= v.title || 'ROBO Challenge League' %>" aria-current="<%= i === 0 ? 'true' : 'false' %>">
+                    <span class="about-video-thumb">
+                      <img src="https://i.ytimg.com/vi/<%= v.id %>/mqdefault.jpg" alt="" loading="lazy">
+                      <i class="ti ti-player-play-filled"></i>
+                    </span>
+                    <span class="about-video-name"><%= v.title || 'ROBO Challenge League' %></span>
+                  </button>
+                <% }) %>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+
+        <!-- GET TO KNOW US — ข้อมูลจากกติกาทั่วไป 2026 -->
+        <div class="about-intro">
+          <div class="about-intro-top">
+            <img src="/images/icon/what is rcl icon.png" alt="" loading="lazy">
+            <!-- ธีมประจำปี (จากคู่มือกติกา RCL 2026) — เปลี่ยนทุกปี -->
+            <div class="about-theme">
+              <span class="about-theme-label">ธีมปี 2026</span>
+              <span class="about-theme-name">SMART <em>CITY</em></span>
+              <span class="about-theme-tag">Building the Cities of Tomorrow</span>
+            </div>
+          </div>
+
+          <h3 class="about-intro-title">Get to Know Us</h3>
+          <p class="about-intro-desc">
+            ทุกปี <strong>RCL</strong> มีธีม สนาม และภารกิจใหม่ การแข่งขันแต่ละครั้งมี 3 ขั้นตอน
+          </p>
+
+          <ol class="about-steps">
+            <li class="about-step">
+              <div>
+                <span class="about-step-when">ก่อนวันแข่ง</span>
+                <strong>เตรียมหุ่นยนต์และโปรแกรม</strong>
+                <p>ทีมสร้างหุ่นยนต์และเขียนโปรแกรมมาล่วงหน้า ตามสนามและภารกิจของรุ่นที่สมัคร</p>
+              </div>
+            </li>
+            <li class="about-step">
+              <div>
+                <span class="about-step-when">วันที่ 1</span>
+                <strong>ซ้อมบนสนามจริง</strong>
+                <p>ปรับหุ่นยนต์และโปรแกรมให้เข้ากับสนามจริงในวันแข่ง</p>
+              </div>
+            </li>
+            <li class="about-step">
+              <div>
+                <span class="about-step-when">วันที่ 2</span>
+                <strong>แข่ง 2 รอบ</strong>
+                <p>ใช้คะแนนรอบที่ดีที่สุดจัดอันดับ พร้อมภารกิจพิเศษที่เปิดเผยในวันแข่ง</p>
+              </div>
+            </li>
+          </ol>
         </div>
+      </div><!-- /.about-main -->
+
+      <div class="about-rules">
+        <ul class="about-facts">
+          <li class="about-fact"><i class="ti ti-users" aria-hidden="true"></i><span><strong>ทีมละ 2–3 คน</strong><small>+ ครูผู้ควบคุม 1 คน</small></span></li>
+          <li class="about-fact"><i class="ti ti-robot" aria-hidden="true"></i><span><strong>หุ่นยนต์อัตโนมัติ</strong><small>ห้ามใช้รีโมต</small></span></li>
+          <li class="about-fact"><i class="ti ti-dimensions" aria-hidden="true"></i><span><strong>≤ 25×25×25 ซม.</strong><small>ขนาดก่อนเริ่มทำงาน</small></span></li>
+          <li class="about-fact"><i class="ti ti-calendar-event" aria-hidden="true"></i><span><strong>แข่ง 2 วัน</strong><small>ซ้อม 1 วัน แข่ง 2 รอบ</small></span></li>
+        </ul>
+        <a class="about-rules-link" href="/docs">อ่านกติกาฉบับเต็ม <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
       </div>
 
-      <!-- FEATURE CARDS -->
-      <div class="about-grid">
-
-        <div class="about-card about-card-robo">
-          <div class="about-card-content">
-            <div class="about-visual">
-              <span class="about-spark spark-1"></span>
-              <span class="about-spark spark-2"></span>
-              <span class="about-spark spark-3"></span>
-              <img src="/images/icon/what is rcl icon.png" alt="ROBO Challenge League">
-            </div>
-
-            <div class="about-card-title about-title-blue">Get to Know Us</div>
-
-            <div class="about-card-desc">
-              <strong>ROBO Challenge League (RCL)</strong> เป็นการแข่งขันหุ่นยนต์ที่ต้องเตรียมทีม
-              และฝึกซ้อมล่วงหน้า โดยแต่ละปีจะมีธีม สนาม และภารกิจใหม่
-              ทำให้ผู้เข้าแข่งขันต้องออกแบบหุ่นยนต์ เขียนโปรแกรม
-              และวางกลยุทธ์ให้เหมาะกับโจทย์ของปีนั้น
-            </div>
-
-            <div class="about-feature-row">
-              <div class="about-feature"><i class="ti ti-users"></i><span>พัฒนาทักษะ<br>รอบด้าน</span></div>
-              <div class="about-feature"><i class="ti ti-bulb"></i><span>จุดประกาย<br>ความคิดสร้างสรรค์</span></div>
-              <div class="about-feature"><i class="ti ti-puzzle"></i><span>เรียนรู้การทำงาน<br>เป็นทีม</span></div>
-              <div class="about-feature"><i class="ti ti-rocket"></i><span>ก้าวทัน<br>โลกอนาคต</span></div>
-            </div>
+      <%
+        // อายุ/หุ่นยนต์ดึงจากหลังบ้าน (utils/tier-info.js) ให้ตรงกับการ์ดรุ่นด้านล่าง
+        // เวลาต่อรอบมาจากกติกาทั่วไป 2026 ข้อ 7.1
+        var TIA = typeof tierInfo !== 'undefined' && tierInfo ? tierInfo : {};
+        var aboutTiers = [
+          { key: 'beginner', cls: 'is-b', icon: 'ti-leaf', name: 'Beginner', time: 240 },
+          { key: 'intermediate', cls: 'is-i', icon: 'ti-chart-bar', name: 'Intermediate', time: 150 },
+          { key: 'advance', cls: 'is-a', icon: 'ti-trophy', name: 'Advance', time: 150 }
+        ];
+      %>
+      <div class="about-tiers">
+        <div class="about-tiers-head">
+          <img src="/images/icon/categorie icon.png" alt="" loading="lazy">
+          <div>
+            <h3 class="about-tiers-title">Competition Categories</h3>
+            <p class="about-tiers-intro">แบ่งเป็น 3 รุ่นตามอายุ ทุกรุ่นมีสนามและภารกิจของตัวเอง</p>
           </div>
         </div>
 
-        <div class="about-card about-card-tiers">
-          <div class="about-card-content">
-            <div class="about-category-head">
-              <div>
-                <div class="about-card-title about-title-green">Competition<br>Categories</div>
-                <div class="about-category-line"></div>
-                <p class="about-category-intro">
-                  แบ่งการแข่งขันออกเป็น 3 ระดับ<br>
-                  ครอบคลุมทุกช่วงวัยและทักษะ
-                </p>
-              </div>
-
-              <div class="about-visual about-visual-green">
-                <span class="about-spark spark-4"></span>
-                <span class="about-spark spark-5"></span>
-                <img src="/images/icon/categorie icon.png" alt="Competition Categories">
-              </div>
-            </div>
-
-            <div class="about-tier-summary">
-              <div class="about-tier-item about-tier-beginner">
-                <div class="about-tier-icon"><i class="ti ti-leaf"></i></div>
-                <div class="about-tier-name">Beginner</div>
-                <div class="about-tier-info">อายุไม่เกิน 9 ปี</div>
-                <div class="about-tier-info">หุ่นยนต์ : Botzees</div>
-                <a href="#tiers" class="about-tier-btn">ดูรายละเอียด <i class="ti ti-arrow-right"></i></a>
-              </div>
-
-              <div class="about-tier-item about-tier-intermediate">
-                <div class="about-tier-icon"><i class="ti ti-chart-bar"></i></div>
-                <div class="about-tier-name">Intermediate</div>
-                <div class="about-tier-info">อายุไม่เกิน 12 ปี</div>
-                <div class="about-tier-info">หุ่นยนต์ : ไม่จำกัดประเภท</div>
-                <a href="#tiers" class="about-tier-btn">ดูรายละเอียด <i class="ti ti-arrow-right"></i></a>
-              </div>
-
-              <div class="about-tier-item about-tier-advance">
-                <div class="about-tier-icon"><i class="ti ti-trophy"></i></div>
-                <div class="about-tier-name">Advance</div>
-                <div class="about-tier-info">อายุไม่เกิน 18 ปี</div>
-                <div class="about-tier-info">หุ่นยนต์ : ไม่จำกัดประเภท</div>
-                <a href="#tiers" class="about-tier-btn">ดูรายละเอียด <i class="ti ti-arrow-right"></i></a>
-              </div>
-            </div>
-          </div>
+        <div class="about-tier-list">
+          <% aboutTiers.forEach(function (t) { var info = TIA[t.key] || {}; var robot = info.robot || ''; %>
+            <a class="about-tier <%= t.cls %>" href="#tiers">
+              <span class="about-tier-top">
+                <span class="about-tier-icon"><i class="ti <%= t.icon %>" aria-hidden="true"></i></span>
+                <span class="about-tier-name"><%= t.name %></span>
+                <i class="ti ti-arrow-right about-tier-go" aria-hidden="true"></i>
+              </span>
+              <% if (info.age) { %><span class="about-tier-info"><i class="ti ti-cake" aria-hidden="true"></i>อายุ<%= info.age %></span><% } %>
+              <% if (robot) { %><span class="about-tier-info"><i class="ti ti-robot" aria-hidden="true"></i><%= /หุ่นยนต์/.test(robot) ? robot : 'หุ่นยนต์ ' + robot %></span><% } %>
+              <span class="about-tier-info"><i class="ti ti-clock" aria-hidden="true"></i>แข่งรอบละ <%= t.time %> วินาที</span>
+            </a>
+          <% }) %>
         </div>
-
-      </div><!-- /.about-grid -->
+      </div>
     </div><!-- /.section-inner -->
   </section>
 
@@ -3409,69 +3683,89 @@
         <p class="section-sub">รางวัลสำหรับทีมที่ทำผลงานได้ดีที่สุดในแต่ละรุ่นการแข่งขัน</p>
       </div>
 
-      <div class="award-card">
-        <div class="award-intro">
-          <img src="/images/icon/trophie.png" alt="ถ้วยรางวัล ROBO Challenge League">
+      <%
+        var podium = [
+          { cls: 'is-silver', img: '/images/icon/second place.png', alt: 'Second Place', rank: 'อันดับ 2', label: 'รองชนะเลิศอันดับ 1', value: '2,000', gets: ['ถ้วยรางวัล', 'เหรียญรางวัล', 'เกียรติบัตร'] },
+          { cls: 'is-gold', img: '/images/icon/first place.png', alt: 'First Place', rank: 'อันดับ 1', label: 'รางวัลชนะเลิศ', value: '3,000', gets: ['ถ้วยรางวัล', 'เหรียญรางวัล', 'เกียรติบัตร'] },
+          { cls: 'is-bronze', img: '/images/icon/third place.png', alt: 'Third Place', rank: 'อันดับ 3', label: 'รองชนะเลิศอันดับ 2', value: '1,000', gets: ['เหรียญรางวัล', 'เกียรติบัตร'] }
+        ];
+        var getIcon = { 'ถ้วยรางวัล': 'ti-trophy', 'เหรียญรางวัล': 'ti-medal', 'เกียรติบัตร': 'ti-certificate' };
+        var tierChip = { B: ['is-b', 'Beginner'], I: ['is-i', 'Intermediate'], A: ['is-a', 'Advance'] };
+        var bonus = [
+          { icon: 'ti-color-swatch', html: 'ชุด <strong>Botzees Color Sensor Kit</strong>', tiers: ['B', 'I'] },
+          { icon: 'ti-cpu', html: 'ชุด <strong>Arduino Education Set</strong>', tiers: ['A'] },
+          { icon: 'ti-world', html: 'โอกาสได้รับการสนับสนุนเข้าร่วม <strong>WRO: WORLD ROBOT OLYMPIAD 2027</strong> ตามเงื่อนไขการแข่งขัน', tiers: ['I', 'A'] }
+        ];
+        // เกณฑ์เกียรติบัตร — กติกาทั่วไป 2026 ข้อ 6.3.8 (w = ความกว้างช่วงบนแถบ 0–100%)
+        var certs = [
+          { cls: 'is-join', name: 'เข้าร่วม', range: 'น้อยกว่า 30%', w: 30 },
+          { cls: 'is-bronze', name: 'ทองแดง', range: '30–50%', w: 20 },
+          { cls: 'is-silver', name: 'เงิน', range: '51–80%', w: 30 },
+          { cls: 'is-gold', name: 'ทอง', range: 'มากกว่า 80%', w: 20 }
+        ];
+      %>
+
+      <!-- Podium: 2 – 1 – 3 (มือถือเรียง 1 – 2 – 3) -->
+      <div class="award-podium">
+        <% podium.forEach(function (p) { %>
+          <div class="podium-card <%= p.cls %>">
+            <span class="podium-rank"><%= p.rank %></span>
+            <img src="<%= p.img %>" alt="<%= p.alt %>" loading="lazy">
+            <div class="podium-label"><%= p.label %></div>
+            <div class="podium-value"><%= p.value %><small>บาท</small></div>
+            <ul class="podium-gets">
+              <% p.gets.forEach(function (g) { %>
+                <li><i class="ti <%= getIcon[g] %>" aria-hidden="true"></i><%= g %></li>
+              <% }) %>
+            </ul>
+          </div>
+        <% }) %>
+      </div>
+
+      <div class="award-top10">
+        <img src="/images/icon/top ten.png" alt="" loading="lazy">
+        <div>
+          <strong>TOP 10</strong>
+          <span>เกียรติบัตรชมเชย พร้อมเหรียญรางวัล</span>
+        </div>
+      </div>
+
+      <div class="award-panels">
+        <div class="award-panel award-bonus">
+          <div class="award-panel-title">
+            <i class="ti ti-gift" aria-hidden="true"></i>
+            <span>รางวัลเพิ่มเติมสำหรับทีมชนะเลิศของแต่ละรุ่น</span>
+          </div>
+          <ul class="award-bonus-list">
+            <% bonus.forEach(function (x) { %>
+              <li>
+                <i class="ti <%= x.icon %>" aria-hidden="true"></i>
+                <span class="award-bonus-text">
+                  <span><%- x.html %></span>
+                  <span class="award-chips">
+                    <% x.tiers.forEach(function (t) { %><span class="award-chip <%= tierChip[t][0] %>"><%= tierChip[t][1] %></span><% }) %>
+                  </span>
+                </span>
+              </li>
+            <% }) %>
+          </ul>
         </div>
 
-        <div class="award-content">
-          <div class="award-content-title">
-            <i class="ti ti-award"></i>
-            รางวัลในการแข่งขัน
+        <div class="award-panel award-cert">
+          <div class="award-panel-title">
+            <i class="ti ti-certificate" aria-hidden="true"></i>
+            <span>เกียรติบัตรสำหรับผู้เข้าแข่งขันทุกคน</span>
           </div>
-
-          <div class="award-grid">
-            <div class="award-item is-gold">
-              <img src="/images/icon/first place.png" alt="First Place">
-              <div class="award-item-label">รางวัลชนะเลิศ</div>
-              <div class="award-item-value">3,000 บาท</div>
-              <small>พร้อมถ้วยรางวัล เหรียญรางวัล และเกียรติบัตรชนะเลิศ</small>
-            </div>
-
-            <div class="award-item is-silver">
-              <img src="/images/icon/second place.png" alt="Second Place">
-              <div class="award-item-label">รองชนะเลิศอันดับ 1</div>
-              <div class="award-item-value">2,000 บาท</div>
-              <small>พร้อมถ้วยรางวัล เหรียญรางวัล และเกียรติบัตรรองชนะเลิศอันดับ 1</small>
-            </div>
-
-            <div class="award-item is-bronze">
-              <img src="/images/icon/third place.png" alt="Third Place">
-              <div class="award-item-label">รองชนะเลิศอันดับ 2</div>
-              <div class="award-item-value">1,000 บาท</div>
-              <small>พร้อมเหรียญรางวัล และเกียรติบัตรรองชนะเลิศอันดับ 2</small>
-            </div>
-
-            <div class="award-item">
-              <img src="/images/icon/top ten.png" alt="Top 10">
-              <div class="award-item-label">TOP 10</div>
-              <div class="award-item-value">เกียรติบัตรชมเชย</div>
-              <small>พร้อมเหรียญรางวัล</small>
-            </div>
+          <p class="award-cert-sub">พิจารณาจากคะแนนรอบที่ดีที่สุด เทียบกับคะแนนเต็มของรุ่น</p>
+          <div class="cert-scale" aria-hidden="true">
+            <% certs.forEach(function (c) { %><span class="<%= c.cls %>" style="flex: <%= c.w %>"></span><% }) %>
           </div>
-
-          <div class="award-note">
-            <div class="award-note-title">
-              <i class="ti ti-gift"></i>
-              <span>รางวัลเพิ่มเติมสำหรับทีมที่ชนะเลิศของแต่ละรุ่น</span>
-            </div>
-
-            <div class="award-note-item">
-              <span class="award-bullet">◆</span>
-              <span>ชุด <strong>Botzees Color Sensor Kit</strong> สำหรับ Beginner และ Intermediate</span>
-            </div>
-
-            <div class="award-note-item">
-              <span class="award-bullet">◆</span>
-              <span>ชุด <strong>Arduino Education Set</strong> สำหรับ Advance</span>
-            </div>
-
-            <div class="award-note-item">
-              <span class="award-bullet">◆</span>
-              <span>โอกาสได้รับการสนับสนุนเข้าร่วม <strong>WRO: WORLD ROBOT OLYMPIAD 2027</strong>
-                ตามเงื่อนไขการแข่งขัน สำหรับ Advance กับ Intermediate</span>
-            </div>
-          </div>
+          <div class="cert-scale-ticks" aria-hidden="true"><span>0%</span><span style="left:30%">30%</span><span style="left:50%">50%</span><span style="left:80%">80%</span><span style="left:100%">100%</span></div>
+          <ul class="cert-legend">
+            <% certs.slice().reverse().forEach(function (c) { %>
+              <li class="<%= c.cls %>"><span class="cert-dot"></span><strong><%= c.name %></strong><small><%= c.range %></small></li>
+            <% }) %>
+          </ul>
         </div>
       </div>
     </div>
@@ -3483,21 +3777,24 @@
     regOpenDate=regOpen ? new Date(regOpen) : null; var regCloseDate=regClose ? new Date(regClose) : null; var
     regNotYet=!!(regOpenDate && nowServer < regOpenDate); var regClosed=!!(regCloseDate && nowServer>= regCloseDate);
 
+    var TI = typeof tierInfo !== 'undefined' && tierInfo ? tierInfo : null;
+    if (!TI) throw new Error('public/index: tierInfo is required (see utils/tier-info.js)');
+
     var tiers = [
     {
-    cls: 't-b', emoji: '🌱', name: 'Beginner', href: '/register/beginner',
+    cls: 't-b', emoji: '🌱', name: 'Beginner', key: 'beginner', href: '/register/beginner',
     desc: 'สำหรับผู้เริ่มต้น เหมาะกับนักเรียนที่เพิ่งเริ่มเรียนรู้การเขียนโปรแกรมและหุ่นยนต์',
-    img: '/images/beginner home.png', age: 'ไม่เกิน 9 ปี', robot: 'Botzees', score: 210
+    img: TI.beginner.img, age: TI.beginner.age, robot: TI.beginner.robot, score: TI.beginner.score, time: 240
     },
     {
-    cls: 't-i', emoji: '🔥', name: 'Intermediate', href: '/register/intermediate',
+    cls: 't-i', emoji: '🔥', name: 'Intermediate', key: 'intermediate', href: '/register/intermediate',
     desc: 'สำหรับระดับกลาง เหมาะกับนักเรียนที่มีประสบการณ์และต้องการความท้าทายมากขึ้น',
-    img: '/images/intermediate home.png', age: 'ไม่เกิน 12 ปี', robot: 'ไม่จำกัดประเภทหุ่นยนต์', score: 180
+    img: TI.intermediate.img, age: TI.intermediate.age, robot: TI.intermediate.robot, score: TI.intermediate.score, time: 150
     },
     {
-    cls: 't-a', emoji: '🚀', name: 'Advance', href: '/register/advance',
+    cls: 't-a', emoji: '🚀', name: 'Advance', key: 'advance', href: '/register/advance',
     desc: 'สำหรับระดับสูง เหมาะกับนักเรียนที่มีทักษะและประสบการณ์สูง พร้อมรับความท้าทาย',
-    img: '/images/advance home.png', age: 'ไม่เกิน 18 ปี', robot: 'ไม่จำกัดประเภทหุ่นยนต์', score: 180
+    img: TI.advance.img, age: TI.advance.age, robot: TI.advance.robot, score: TI.advance.score, time: 150
     }
     ];
     %>
@@ -3508,8 +3805,9 @@
         <h2 class="section-title">Competition Categories</h2>
         <p class="section-sub">3 รุ่นการแข่งขัน ออกแบบมาสำหรับทุกระดับความสามารถ</p>
 
-        <!-- Registration countdown -->
-        <% if (regOpen || regClose) { %>
+        <!-- Registration countdown: เฉพาะก่อนเปิดและระหว่างเปิดรับสมัคร -->
+        <% var showRegInfo = PH === 'upcoming' || PH === 'open'; %>
+        <% if ((regOpen || regClose) && showRegInfo) { %>
           <div class="registration-countdown" id="registration-countdown-card">
             <img src="/images/icon/announcement-robot.png" alt="announcement-robot">
             <div class="reg-body">
@@ -3599,7 +3897,15 @@
           </script>
           <% } %>
 
+            <% if (PH === 'closed' || PH === 'live') { %>
+              <div class="reg-closed-note" role="status">
+                <i class="ti ti-info-circle" aria-hidden="true"></i>
+                <span><strong>ปิดรับสมัครแล้ว</strong> ขอบคุณทุกทีมที่สมัครเข้าร่วมการแข่งขัน</span>
+              </div>
+            <% } %>
+
             <!-- Registration fee bar -->
+            <% if (showRegInfo) { %>
             <div class="registration-info">
               <div class="registration-label">
                 <div class="registration-label-icon"><i class="ti ti-ticket"></i></div>
@@ -3633,275 +3939,206 @@
                 </div>
               </div>
             </div>
+            <% } %>
 
-            <!-- Tier cards -->
+            <!-- Tier cards: รูปสนามเป็นจุดเด่น กดเพื่อดูภาพใหญ่ (#arenaDialog) -->
             <div class="tiers-grid">
               <% tiers.forEach(function (t) { %>
-                <div class="tier-card <%= t.cls %>">
-                  <span class="tier-emoji">
-                    <%= t.emoji %>
-                  </span>
-                  <div class="tier-name">
-                    <%= t.name %>
-                  </div>
-                  <div class="tier-desc">
-                    <%= t.desc %>
-                  </div>
+                <article class="tier-card <%= t.cls %>">
+                  <button type="button" class="tier-arena" data-arena-src="<%= t.img %>" data-arena-title="สนามแข่งขันรุ่น <%= t.name %>"
+                    aria-label="ดูรูปสนามแข่งขันรุ่น <%= t.name %> แบบขยาย">
+                    <img src="<%= t.img %>" alt="สนามแข่งขันรุ่น <%= t.name %>" loading="lazy">
+                    <span class="tier-arena-zoom"><i class="ti ti-zoom-in" aria-hidden="true"></i> ดูสนาม</span>
+                  </button>
 
-                  <div class="tier-arena">
-                    <div class="tier-arena-title">รูปสนามแข่งขัน</div>
-                    <img src="<%= t.img %>" alt="<%= t.name %> arena" loading="lazy">
-                  </div>
+                  <div class="tier-body">
+                    <div class="tier-head">
+                      <span class="tier-emoji" aria-hidden="true"><%= t.emoji %></span>
+                      <div>
+                        <h3 class="tier-name"><%= t.name %></h3>
+                        <span class="tier-age">อายุ<%= t.age %></span>
+                      </div>
+                    </div>
 
-                  <div class="tier-meta">รุ่นอายุ : <%= t.age %>
-                  </div>
-                  <div class="tier-meta">ประเภทหุ่นยนต์ : <%= t.robot %>
-                  </div>
+                    <p class="tier-desc"><%= t.desc %></p>
 
-                  <div class="tier-footer">
-                    <span class="tier-badge"><i class="ti ti-trophy" aria-hidden="true"></i>คะแนนรวม <%= t.score %>
-                        คะแนน</span>
+                    <dl class="tier-specs">
+                      <div><dt><i class="ti ti-robot" aria-hidden="true"></i>หุ่นยนต์</dt><dd><%= t.robot %></dd></div>
+                      <div><dt><i class="ti ti-clock" aria-hidden="true"></i>เวลาต่อรอบ</dt><dd><%= t.time %> วินาที</dd></div>
+                      <div><dt><i class="ti ti-trophy" aria-hidden="true"></i>คะแนนเต็ม</dt><dd><%= t.score %> คะแนน</dd></div>
+                    </dl>
 
-                    <% if (regNotYet) { %>
-                      <span class="tier-reg-btn is-disabled" aria-disabled="true">
-                        <i class="ti ti-clock"></i> เปิดรับสมัครเร็วๆ นี้
-                      </span>
+                    <div class="tier-footer">
+                      <% if (PH === 'done') { %>
+                        <a href="/competition?view=board&amp;tier=<%= t.key %>" class="tier-reg-btn is-result">
+                          <i class="ti ti-trophy"></i> ดูผลรุ่นนี้
+                        </a>
+                      <% } else if (PH === 'closed' || PH === 'live') { %>
+                        <a href="/competition?view=teams&amp;tier=<%= t.key %>" class="tier-reg-btn is-result">
+                          <i class="ti ti-users"></i> ดูทีมรุ่นนี้
+                        </a>
+                      <% } else if (regNotYet) { %>
+                        <span class="tier-reg-btn is-disabled" aria-disabled="true">
+                          <i class="ti ti-clock"></i> เปิดรับสมัครเร็วๆ นี้
+                        </span>
                       <% } else if (regClosed) { %>
                         <span class="tier-reg-btn is-disabled is-closed" aria-disabled="true">
                           <i class="ti ti-x"></i> หมดเขตการสมัคร
                         </span>
-                        <% } else { %>
-                          <a href="<%= t.href %>" class="tier-reg-btn">
-                            <i class="ti ti-pencil-plus"></i> สมัครรุ่นนี้
-                          </a>
-                          <% } %>
+                      <% } else { %>
+                        <a href="<%= t.href %>" class="tier-reg-btn">
+                          <i class="ti ti-pencil-plus"></i> สมัครรุ่นนี้
+                        </a>
+                      <% } %>
+                    </div>
                   </div>
-                </div>
-                <% }); %>
+                </article>
+              <% }); %>
             </div>
+
+            <dialog class="arena-dialog" id="arenaDialog" aria-labelledby="arenaDialogTitle">
+              <div class="arena-dialog-head">
+                <strong id="arenaDialogTitle">สนามแข่งขัน</strong>
+                <button type="button" class="arena-dialog-close" aria-label="ปิด"><i class="ti ti-x"></i></button>
+              </div>
+              <img id="arenaDialogImg" src="" alt="">
+            </dialog>
       </div>
     </section>
 
     <!-- ORGANIZERS / PARTNERS / SPONSORS -->
-    <section class="sponsor-section">
+    <section class="sponsor-section" id="partners" aria-labelledby="partnersTitle">
       <div class="sponsor-container">
 
-        <div class="brand-heading">
-          <div class="brand-eyebrow">ORGANIZERS PARTNERS AND SPONSORS</div>
-          <h2 class="brand-title organizer">ORGANIZED BY</h2>
-        </div>
-
-        <div class="brand-grid organizer-grid">
-          <div class="brand-card">
-            <img src="/images/growth-power-logo.png" alt="Growth Power">
-          </div>
-        </div>
-
-        <div class="brand-divider"></div>
-
-        <div class="brand-heading">
-          <h2 class="brand-title partner">OFFICIAL PARTNERS</h2>
-        </div>
-
-        <div class="brand-grid">
-          <div class="brand-card">
-            <img src="/images/islambachak-it-center-logo.png" alt="Islambachak IT Center">
-          </div>
-          <div class="brand-card">
-            <img src="/images/islambachak-school-logo.png" alt="Islambachak School">
-          </div>
-          <div class="brand-card">
-            <img src="/images/robochampion-logo.png" alt="RoboChampion">
-          </div>
-          <div class="brand-card">
-            <img src="/images/ftu-logo.png" alt="FTU">
-          </div>
-        </div>
-
-        <div class="brand-divider"></div>
+        <%
+          // โลโก้มาจาก /board/brands (routes/brands.js) — หมวดที่ไม่มีโลโก้จะถูกซ่อน
+          // ยกเว้น SPONSORS: ถ้ายังไม่มี จะแสดงกล่องชวนร่วมเป็นผู้สนับสนุนแทน
+          var B = typeof brands !== 'undefined' && brands ? brands : { organizer: [], partner: [], sponsor: [] };
+          var orgList = B.organizer || [], partnerList = B.partner || [], sponsorList = B.sponsor || [];
+          function brandCard(logo) {
+            var inner = '<span class="brand-logo"><img src="' + brandEsc(logo.image_url) + '" alt="' + brandEsc(logo.name) + '" loading="lazy"></span>' +
+              '<span class="brand-name">' + brandEsc(logo.name) + '</span>';
+            return logo.link_url
+              ? '<a class="brand-card" href="' + brandEsc(logo.link_url) + '" target="_blank" rel="noopener">' + inner + '</a>'
+              : '<div class="brand-card">' + inner + '</div>';
+          }
+          function brandEsc(v) {
+            return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+          }
+        %>
 
         <div class="brand-heading">
-          <h2 class="brand-title sponsor">SPONSORS</h2>
+          <div class="brand-eyebrow">ORGANIZERS · PARTNERS · SPONSORS</div>
+          <h2 id="partnersTitle">ผู้จัดและผู้สนับสนุน</h2>
+          <p>ขอบคุณทุกองค์กรที่ร่วมขับเคลื่อน Robo Challenge League 2026</p>
         </div>
 
-        <div class="brand-grid">
-          <div class="brand-card brand-placeholder"><span class="brand-add-icon">+</span><span>เพิ่มโลโก้</span></div>
-          <div class="brand-card brand-placeholder"><span class="brand-add-icon">+</span><span>เพิ่มโลโก้</span></div>
-          <div class="brand-card brand-placeholder"><span class="brand-add-icon">+</span><span>เพิ่มโลโก้</span></div>
-          <div class="brand-card brand-placeholder"><span class="brand-add-icon">+</span><span>เพิ่มโลโก้</span></div>
-        </div>
+        <% if (orgList.length || partnerList.length) { %>
+          <div class="brand-panels<%= orgList.length && partnerList.length ? '' : ' is-single' %>">
+            <% if (orgList.length) { %>
+              <div class="brand-panel is-organizer">
+                <h3 class="brand-group-title"><span>ORGANIZED BY</span><small>ผู้จัดการแข่งขัน</small></h3>
+                <div class="brand-grid">
+                  <% orgList.forEach(function (logo) { %><%- brandCard(logo) %><% }) %>
+                </div>
+              </div>
+            <% } %>
+            <% if (partnerList.length) { %>
+              <div class="brand-panel is-partner">
+                <h3 class="brand-group-title"><span>OFFICIAL PARTNERS</span><small>พันธมิตรร่วมจัด</small></h3>
+                <div class="brand-grid">
+                  <% partnerList.forEach(function (logo) { %><%- brandCard(logo) %><% }) %>
+                </div>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+
+        <% if (sponsorList.length) { %>
+          <div class="brand-panel is-sponsor">
+            <h3 class="brand-group-title"><span>SPONSORS</span><small>ผู้สนับสนุน</small></h3>
+            <div class="brand-grid">
+              <% sponsorList.forEach(function (logo) { %><%- brandCard(logo) %><% }) %>
+            </div>
+          </div>
+        <% } else { %>
+          <div class="sponsor-cta">
+            <div class="sponsor-cta-text">
+              <span class="sponsor-cta-icon"><i class="ti ti-heart-handshake" aria-hidden="true"></i></span>
+              <div>
+                <h3>ร่วมเป็นผู้สนับสนุน</h3>
+                <p>สนับสนุนเยาวชนด้านหุ่นยนต์และการเขียนโปรแกรม พร้อมโลโก้บนเว็บไซต์และในงานแข่งขัน</p>
+              </div>
+            </div>
+            <div class="sponsor-cta-actions">
+              <a class="sponsor-cta-btn is-line" href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener"><i class="ti ti-brand-line" aria-hidden="true"></i> LINE @rcl.robo</a>
+              <a class="sponsor-cta-btn is-ghost" href="tel:0818820502"><i class="ti ti-phone" aria-hidden="true"></i> 081-882-0502</a>
+            </div>
+          </div>
+        <% } %>
 
       </div>
     </section>
 
-    <!-- CONTACT + FOOTER -->
-    <footer class="contact-section" id="contact">
-      <div class="contact-inner">
-        <div class="contact-footer-grid">
-
-          <div class="contact-brand">
-            <a href="/" class="contact-brand-logo">
-              <img src="/RCL Logo.png" alt="ROBO Challenge League">
-            </a>
-            <div class="contact-socials">
-              <a class="contact-social" href="https://www.facebook.com/robo.challenge.league" target="_blank"
-                rel="noopener" aria-label="Facebook"><i class="ti ti-brand-facebook"></i></a>
-              <a class="contact-social" href="tel:0818820502" aria-label="โทรศัพท์"><i class="ti ti-phone"></i></a>
-              <a class="contact-social" href="https://www.youtube.com/channel/UCcJGMXm7mCM4-ZMJi5MWETg" target="_blank"
-                rel="noopener" aria-label="YouTube"><i class="ti ti-brand-youtube"></i></a>
-              <a class="contact-social" href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener"
-                aria-label="LINE"><i class="ti ti-brand-line"></i></a>
-            </div>
-          </div>
-
-          <div>
-            <div class="contact-column-title">Quick Links</div>
-            <nav class="contact-links" aria-label="Footer navigation">
-              <a class="contact-link" href="/"><i class="ti ti-home"></i><span>HOME</span></a>
-              <a class="contact-link" href="/#about"><i class="ti ti-info-circle"></i><span>ABOUT US</span></a>
-              <a class="contact-link" href="/#tiers"><i class="ti ti-trophy"></i><span>COMPETITION</span></a>
-              <a class="contact-link" href="/docs"><i class="ti ti-file-text"></i><span>DOCUMENT</span></a>
-              <a class="contact-link" href="/preorder"><i class="ti ti-shopping-bag"></i><span>PRE-ORDER</span></a>
-            </nav>
-          </div>
-
-          <div>
-            <div class="contact-column-title">Contact</div>
-            <div class="contact-details">
-              <a class="contact-detail" href="https://www.facebook.com/robo.challenge.league" target="_blank"
-                rel="noopener">
-                <i class="ti ti-brand-facebook"></i>
-                <span class="detail-value">RCL - ROBO Challenge League</span>
-              </a>
-              <a class="contact-detail" href="tel:0818820502">
-                <i class="ti ti-phone"></i>
-                <span class="detail-value">081-882-0502</span>
-              </a>
-              <div class="contact-detail">
-                <i class="ti ti-mail"></i>
-                <span class="detail-value">growth.power.th@gmail.com</span>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <div class="contact-column-title">Event Details</div>
-            <div class="contact-details">
-              <div class="contact-detail">
-                <i class="ti ti-calendar-event"></i>
-                <span>
-                  <strong>วันแข่งขัน</strong>
-                  <span class="detail-value">
-                    <% if (eventDate) { const fStart=new Date(eventDate); const fEnd=eventDateEnd ? new
-                      Date(eventDateEnd) : null; %>
-                      <%= fStart.toLocaleDateString('th-TH', { day: 'numeric' , month: 'long' , year: 'numeric' }) %>
-                        <% if (fEnd) { %>
-                          - <%= fEnd.toLocaleDateString('th-TH', { day: 'numeric' , month: 'long' , year: 'numeric' })
-                            %>
-                            <% } %>
-                              <% } else { %>
-                                ยังไม่กำหนด
-                                <% } %>
-                  </span>
-                </span>
-              </div>
-              <div class="contact-detail">
-                <i class="ti ti-map-2"></i>
-                <span>
-                  <strong>สถานที่จัดการแข่งขัน</strong>
-                  <span class="detail-value">
-                    <%= eventDateLabel ? eventDateLabel : 'ยังไม่กำหนด' %>
-                  </span>
-                </span>
-              </div>
-              <div class="contact-detail">
-                <i class="ti ti-building"></i>
-                <span>
-                  <strong>ที่อยู่สำนักงาน</strong>
-                  <span class="detail-value">ปัตตานี ประเทศไทย</span>
-                </span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        <div class="contact-footer-bottom">
-          <div class="contact-copyright">
-            © 2026 ROBO Challenge League. All rights reserved.<br>
-            Organized by Growth Power Co., Ltd.
-          </div>
-          <div class="contact-organizer">สร้างสรรค์นวัตกรรม พัฒนาทักษะ สู่อนาคต</div>
-        </div>
-      </div>
-    </footer>
+    <%- include('../partials/public-footer') %>
 
     <script>
-      /* Mobile / tablet hamburger menu */
+      /* Arena lightbox: click a field image on a tier card to see it large */
       (function () {
-        var toggle = document.querySelector('.mobile-menu-toggle');
-        var mobileMenu = document.querySelector('.mobile-menu');
-        var competitionToggle = document.querySelector('.mobile-menu-competition-toggle');
-        var subMenu = document.querySelector('.mobile-submenu');
-        if (!toggle || !mobileMenu) return;
-
-        function closeMobileMenu() {
-          toggle.classList.remove('is-open');
-          toggle.setAttribute('aria-expanded', 'false');
-          toggle.setAttribute('aria-label', 'เปิดเมนู');
-          mobileMenu.classList.remove('is-open');
-          mobileMenu.setAttribute('aria-hidden', 'true');
-        }
-
-        toggle.addEventListener('click', function (e) {
-          e.stopPropagation();
-          var isOpen = mobileMenu.classList.toggle('is-open');
-          toggle.classList.toggle('is-open', isOpen);
-          toggle.setAttribute('aria-expanded', String(isOpen));
-          toggle.setAttribute('aria-label', isOpen ? 'ปิดเมนู' : 'เปิดเมนู');
-          mobileMenu.setAttribute('aria-hidden', String(!isOpen));
-        });
-
-        if (competitionToggle && subMenu) {
-          competitionToggle.addEventListener('click', function () {
-            var isOpen = subMenu.classList.toggle('is-open');
-            competitionToggle.classList.toggle('is-open', isOpen);
-            competitionToggle.setAttribute('aria-expanded', String(isOpen));
+        var dlg = document.getElementById('arenaDialog');
+        if (!dlg || typeof dlg.showModal !== 'function') return; // เบราว์เซอร์เก่า: รูปยังแสดงในการ์ดตามปกติ
+        var img = document.getElementById('arenaDialogImg');
+        var title = document.getElementById('arenaDialogTitle');
+        document.querySelectorAll('.tier-arena').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            img.src = btn.getAttribute('data-arena-src');
+            img.alt = btn.getAttribute('data-arena-title');
+            title.textContent = btn.getAttribute('data-arena-title');
+            dlg.showModal();
           });
-        }
-
-        mobileMenu.querySelectorAll('a').forEach(function (link) {
-          link.addEventListener('click', closeMobileMenu);
         });
-
-        document.addEventListener('click', function (e) {
-          if (!mobileMenu.contains(e.target) && !toggle.contains(e.target)) closeMobileMenu();
-        });
-
-        document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape') closeMobileMenu();
-        });
-
-        window.addEventListener('resize', function () {
-          if (window.innerWidth > 1100) closeMobileMenu();
-        });
+        dlg.querySelector('.arena-dialog-close').addEventListener('click', function () { dlg.close(); });
+        dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
       })();
 
-      /* Desktop dropdown (hover with small delay) */
-      document.querySelectorAll('.dropdown').forEach(function (dd) {
-        var menu = dd.querySelector('.dropdown-menu');
-        var btn = dd.querySelector('button');
-        var timer;
+      /* About video: poster first, load the YouTube player only when asked */
+      (function () {
+        var wrap = document.getElementById('aboutVideo');
+        if (!wrap) return;
+        var box = document.getElementById('aboutVideoBox');
+        var title = document.getElementById('aboutVideoTitle');
+        var link = document.getElementById('aboutVideoLink');
+        var items = wrap.querySelectorAll('.about-video-item');
+        var valid = function (id) { return /^[A-Za-z0-9_-]{11}$/.test(id || ''); };
 
-        function show() { clearTimeout(timer); menu.style.display = 'block'; }
-        function hideSoon() { timer = setTimeout(function () { menu.style.display = 'none'; }, 200); }
+        function play(id, name) {
+          if (!valid(id)) return;
+          var frame = box.querySelector('iframe');
+          if (!frame) {
+            frame = document.createElement('iframe');
+            frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+            frame.allowFullscreen = true;
+            box.innerHTML = '';
+            box.appendChild(frame);
+          }
+          frame.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0';
+          frame.title = name;
+          wrap.setAttribute('data-video', id);
+          if (title) title.textContent = name;
+          if (link) link.href = 'https://www.youtube.com/watch?v=' + id;
+          items.forEach(function (b) { b.setAttribute('aria-current', String(b.getAttribute('data-video') === id)); });
+        }
 
-        dd.addEventListener('mouseenter', show);
-        dd.addEventListener('mouseleave', hideSoon);
-        btn.addEventListener('click', function () {
-          menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+        var poster = document.getElementById('aboutVideoPlay');
+        if (poster) poster.addEventListener('click', function () {
+          play(wrap.getAttribute('data-video'), title ? title.textContent : 'ROBO Challenge League');
         });
-      });
+        items.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            play(btn.getAttribute('data-video'), btn.getAttribute('data-title'));
+          });
+        });
+      })();
 
       /* Scrollspy: highlight HOME / ABOUT US / AWARDS / COMPETITION while scrolling */
       (function () {
@@ -3950,13 +4187,6 @@
         update();
       })();
 
-      /* Topbar background on scroll */
-      (function () {
-        var topbar = document.querySelector('.topbar');
-        function update() { topbar.classList.toggle('scrolled', window.scrollY > 10); }
-        window.addEventListener('scroll', update, { passive: true });
-        update();
-      })();
     </script>
 
 </body>

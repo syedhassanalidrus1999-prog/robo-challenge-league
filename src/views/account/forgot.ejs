@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <%- include('_head', { title: 'ลืมรหัสผ่าน' }) %>
+</head>
+<body class="site-bg">
+  <%- include('../partials/public-topbar', { navActive: 'account' }) %>
+
+  <main class="acc auth-wrap">
+    <div class="card auth-card">
+      <h1 class="auth-title">ลืมรหัสผ่าน</h1>
+
+      <% if (!mailEnabled) { %>
+        <p class="auth-sub">ตอนนี้ระบบยังส่งอีเมลไม่ได้</p>
+        <div class="alert alert-info"><i class="ti ti-brand-line"></i>
+          <span>กรุณาติดต่อทีมงานทาง LINE <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener">@rcl.robo</a> พร้อมแจ้งอีเมลที่ใช้สมัคร
+          <% if (lineEnabled) { %> หรือกลับไปเข้าสู่ระบบด้วย LINE<% } %></span>
+        </div>
+      <% } else if (sent) { %>
+        <div class="alert alert-ok"><i class="ti ti-mail-check"></i>
+          <span>ถ้าอีเมลนี้มีบัญชีอยู่ เราได้ส่งลิงก์ตั้งรหัสผ่านใหม่ไปแล้ว (ใช้ได้ 1 ชั่วโมง) กรุณาตรวจกล่องจดหมายและโฟลเดอร์สแปม</span>
+        </div>
+      <% } else { %>
+        <p class="auth-sub">กรอกอีเมลที่ใช้สมัคร เราจะส่งลิงก์ตั้งรหัสผ่านใหม่ให้</p>
+        <form method="POST" action="/account/forgot" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <div class="field">
+            <label for="email">อีเมล</label>
+            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit"><i class="ti ti-send"></i> ส่งลิงก์</button>
+        </form>
+      <% } %>
+
+      <div class="auth-links"><a href="/account/login"><i class="ti ti-arrow-left"></i> กลับไปหน้าเข้าสู่ระบบ</a></div>
+    </div>
+  </main>
+
+  <%- include('../partials/public-footer') %>
+</body>
+</html>

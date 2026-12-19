@@ -254,3 +254,253 @@
         </div>
     </form>
 </div>
+<!-- ข้อมูลการ์ดรุ่นการแข่งขัน (หน้าแรก) — POST /board/settings/tiers -->
+<style>
+    .tier-edit {
+        border: 1px solid #E2E8F0;
+        border-radius: 10px;
+        padding: 12px;
+        margin-bottom: 14px;
+    }
+
+    .tier-edit-hd {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .tier-edit-hd .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+    }
+
+    .tier-edit-img {
+        display: block;
+        width: 100%;
+        max-height: 160px;
+        object-fit: contain;
+        background: #F8FAFC;
+        border: 1px solid #F1F5F9;
+        border-radius: 8px;
+        margin-bottom: 8px;
+    }
+
+    .tier-edit-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .tier-edit-hint {
+        font-size: 11px;
+        color: #94A3B8;
+        margin-top: 4px;
+    }
+
+    @media (max-width:520px) {
+        .tier-edit-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="card" id="tier-info" style="max-width:500px;margin-top:16px">
+    <div class="card-hd">
+        <div class="card-title">ข้อมูลรุ่นการแข่งขัน (หน้าแรก)</div>
+    </div>
+    <form method="POST" action="/board/settings/tiers" enctype="multipart/form-data">
+        <div class="card-body">
+            <div
+                style="font-size:11px;color:#64748B;margin-bottom:14px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px">
+                แก้ข้อมูลบนการ์ด Beginner / Intermediate / Advance ในหน้าแรก<br>
+                ช่องที่เว้นว่างจะใช้ค่าเริ่มต้น (แสดงเป็นตัวจาง) · รูปสนาม: เลือกไฟล์ใหม่เพื่อเปลี่ยน (JPG / PNG / WEBP ไม่เกิน 10MB)
+            </div>
+
+            <% var tierMeta={ beginner: { label: 'Beginner' , color: '#16A34A' }, intermediate: { label: 'Intermediate' ,
+                color: '#2563EB' }, advance: { label: 'Advance' , color: '#EA580C' } }; %>
+            <% ['beginner', 'intermediate' , 'advance' ].forEach(function (t) { var cur=tierInfo[t]; var
+                def=tierDefaults[t]; function saved(f) { return settings['tier_' + t + '_' + f] || '' ; } %>
+                <div class="tier-edit">
+                    <div class="tier-edit-hd" style="color:<%= tierMeta[t].color %>">
+                        <span class="dot" style="background:<%= tierMeta[t].color %>"></span>
+                        <%= tierMeta[t].label %>
+                    </div>
+
+                    <div class="fg" style="margin-bottom:12px">
+                        <div class="fl">รูปสนามแข่งขัน</div>
+                        <img class="tier-edit-img" src="<%= cur.img %>" alt="<%= tierMeta[t].label %> arena">
+                        <input class="fi" type="file" name="img_<%= t %>" accept="image/png,image/jpeg,image/webp">
+                        <% if (saved('img')) { %>
+                            <label
+                                style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;margin-top:6px;color:#64748B">
+                                <input type="checkbox" name="reset_img_<%= t %>" value="1">
+                                กลับไปใช้รูปเริ่มต้น
+                            </label>
+                            <% } %>
+                    </div>
+
+                    <div class="tier-edit-grid">
+                        <div class="fg" style="margin-bottom:0">
+                            <div class="fl">รุ่นอายุ</div>
+                            <input class="fi" type="text" name="age_<%= t %>" maxlength="100"
+                                value="<%= saved('age') %>" placeholder="<%= def.age %>">
+                        </div>
+                        <div class="fg" style="margin-bottom:0">
+                            <div class="fl">คะแนนรวม</div>
+                            <input class="fi" type="number" name="score_<%= t %>" min="0" max="99999" step="1"
+                                value="<%= saved('score') %>" placeholder="<%= def.score %>">
+                        </div>
+                    </div>
+                    <div class="fg" style="margin:10px 0 0">
+                        <div class="fl">ประเภทหุ่นยนต์</div>
+                        <input class="fi" type="text" name="robot_<%= t %>" maxlength="100"
+                            value="<%= saved('robot') %>" placeholder="<%= def.robot %>">
+                    </div>
+                </div>
+                <% }); %>
+        </div>
+        <div class="modal-foot" style="padding:14px 16px">
+            <button type="submit" class="btn btn-primary">
+                <i class="ti ti-device-floppy"></i> บันทึก
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- วิดีโอ YouTube ในส่วน "เกี่ยวกับเรา" — POST /board/settings/videos -->
+<style>
+    .vid-row {
+        display: grid;
+        grid-template-columns: 96px 1fr auto;
+        gap: 10px;
+        align-items: start;
+        border: 1px solid #E2E8F0;
+        border-radius: 10px;
+        padding: 10px;
+        margin-bottom: 10px;
+        background: #fff;
+    }
+
+    .vid-thumb {
+        width: 96px;
+        aspect-ratio: 16 / 9;
+        border-radius: 6px;
+        background: #F1F5F9 center / cover no-repeat;
+        display: grid;
+        place-items: center;
+        color: #94A3B8;
+        font-size: 20px;
+    }
+
+    .vid-fields {
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .vid-fields .fi {
+        width: 100%;
+    }
+
+    .vid-tools {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .vid-main-tag {
+        font-size: 11px;
+        font-weight: 700;
+        color: #2563EB;
+        background: #EFF6FF;
+        border-radius: 999px;
+        padding: 1px 8px;
+        justify-self: start;
+    }
+
+    .vid-row:not(:first-child) .vid-main-tag {
+        display: none;
+    }
+</style>
+
+<div class="card" id="about-videos" style="max-width:640px;margin-top:16px">
+    <div class="card-hd">
+        <div class="card-title">วิดีโอในส่วน "เกี่ยวกับเรา" (หน้าแรก)</div>
+    </div>
+    <form method="POST" action="/board/settings/videos">
+        <div class="card-body">
+            <div
+                style="font-size:11px;color:#64748B;margin-bottom:14px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px">
+                วางลิงก์ YouTube ได้ทุกแบบ (youtube.com/watch?v=… · youtu.be/… · shorts) ·
+                <b>วิดีโอแถวแรก = วิดีโอหลัก</b> ที่แสดงใหญ่ ตัวอื่นแสดงเป็นรายการให้กดเลือกดู<br>
+                ใช้ลูกศรเรียงลำดับ · เว้นลิงก์ว่างเพื่อลบแถวนั้น · ลบทุกแถว = ซ่อนส่วนวิดีโอ · สูงสุด <%= maxVideos %> วิดีโอ
+            </div>
+
+            <div id="vidRows">
+                <% var vrows=aboutVideos.slice(); while (vrows.length < Math.min(maxVideos, aboutVideos.length + 2)) vrows.push({ id: '', title: '' }); %>
+                <% vrows.forEach(function (v) { %>
+                    <div class="vid-row">
+                        <div class="vid-thumb" <% if (v.id) { %>style="background-image:url('https://i.ytimg.com/vi/<%= v.id %>/mqdefault.jpg')"<% } %>>
+                            <% if (!v.id) { %><i class="ti ti-brand-youtube"></i><% } %>
+                        </div>
+                        <div class="vid-fields">
+                            <span class="vid-main-tag">วิดีโอหลัก</span>
+                            <input class="fi" type="text" name="video_title[]" maxlength="120" value="<%= v.title %>"
+                                placeholder="ชื่อวิดีโอ เช่น ไฮไลต์การแข่งขัน RCL 2026">
+                            <input class="fi" type="text" name="video_url[]" inputmode="url"
+                                value="<%= v.id ? 'https://www.youtube.com/watch?v=' + v.id : '' %>"
+                                placeholder="https://www.youtube.com/watch?v=...">
+                        </div>
+                        <div class="vid-tools">
+                            <button type="button" class="btn btn-sm" style="border-color:#E2E8F0" data-move="up"
+                                title="เลื่อนขึ้น" aria-label="เลื่อนขึ้น"><i class="ti ti-arrow-up"></i></button>
+                            <button type="button" class="btn btn-sm" style="border-color:#E2E8F0" data-move="down"
+                                title="เลื่อนลง" aria-label="เลื่อนลง"><i class="ti ti-arrow-down"></i></button>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+            <button type="button" class="btn btn-sm" id="vidAdd" style="border-color:#E2E8F0">
+                <i class="ti ti-plus"></i> เพิ่มแถว
+            </button>
+        </div>
+        <div class="modal-foot" style="padding:14px 16px">
+            <button type="submit" class="btn btn-primary">
+                <i class="ti ti-device-floppy"></i> บันทึก
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    (function () {
+        var box = document.getElementById('vidRows');
+        var addBtn = document.getElementById('vidAdd');
+        var MAX = <%= maxVideos %>;
+        if (!box) return;
+
+        box.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-move]');
+            if (!b) return;
+            var row = b.closest('.vid-row');
+            if (b.dataset.move === 'up' && row.previousElementSibling) box.insertBefore(row, row.previousElementSibling);
+            if (b.dataset.move === 'down' && row.nextElementSibling) box.insertBefore(row.nextElementSibling, row);
+        });
+
+        addBtn.addEventListener('click', function () {
+            if (box.children.length >= MAX) return;
+            var row = box.lastElementChild.cloneNode(true);
+            row.querySelectorAll('input').forEach(function (i) { i.value = ''; });
+            var th = row.querySelector('.vid-thumb');
+            th.style.backgroundImage = '';
+            th.innerHTML = '<i class="ti ti-brand-youtube"></i>';
+            box.appendChild(row);
+            addBtn.disabled = box.children.length >= MAX;
+        });
+        addBtn.disabled = box.children.length >= MAX;
+    })();
+</script>

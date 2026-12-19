@@ -12,6 +12,10 @@
         href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700;800;900&family=Sarabun:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
     <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
+    <link rel="stylesheet" href="/css/public-topbar.css?v=1">
+    <link rel="stylesheet" href="/css/public-footer.css?v=1">
+    <link rel="stylesheet" href="/css/public-bg.css?v=2">
+    <link rel="stylesheet" href="/css/public-theme.css?v=1">
     <style>
         /* =========================================================
        RCL 2026 — CERTIFICATE PAGE
@@ -71,368 +75,7 @@
             outline-offset: 2px;
         }
 
-        /* 02 — TOPBAR + DROPDOWN (solid on this page — no hero behind it) */
-        .topbar {
-            position: fixed;
-            inset: 0 0 auto;
-            z-index: 1000;
-            height: var(--topbar-h);
-            padding: 0 30px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: rgba(255, 255, 255, .92);
-            border-bottom: 1px solid rgba(226, 232, 240, .9);
-            box-shadow: 0 4px 18px rgba(15, 23, 42, .05);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-        }
-
-        .topbar-logo {
-            flex: 0 0 auto;
-            display: inline-flex;
-            align-items: center;
-        }
-
-        .topbar-logo img {
-            display: block;
-            width: auto;
-            height: 58px;
-            max-width: 150px;
-            object-fit: contain;
-        }
-
-        .topbar-nav {
-            flex: 1 1 auto;
-            min-width: 0;
-            margin-left: 18px;
-            display: flex;
-            align-items: center;
-            gap: 2px;
-        }
-
-        .nav-link {
-            min-height: 52px;
-            padding: 0 14px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 2px;
-            border: 0;
-            border-radius: 11px;
-            background: transparent;
-            color: #334155;
-            font-family: 'Kanit', sans-serif;
-            font-weight: 700;
-            letter-spacing: 1px;
-            line-height: 1.15;
-            white-space: nowrap;
-            cursor: pointer;
-            transition: color .2s ease, transform .2s ease;
-        }
-
-        .nav-link span:first-child {
-            font-size: 17px;
-            font-weight: 800;
-        }
-
-        .nav-link span:last-child {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            margin-top: 1px;
-            font-size: 12px;
-            font-weight: 600;
-            letter-spacing: .2px;
-        }
-
-        .nav-link:hover,
-        .nav-link.active {
-            color: var(--primary);
-            transform: translateY(-1px);
-        }
-
-        .certificate-btn {
-            min-width: 150px;
-            padding: 8px 16px;
-            border: 1px solid #F6D365;
-            border-radius: 999px;
-            background: linear-gradient(135deg, #FFF8D8, #FFF0B8);
-            color: #92400E;
-            box-shadow: 0 6px 16px rgba(180, 120, 20, .12);
-        }
-
-        .certificate-btn.active {
-            border-color: #F59E0B;
-            color: #78350F;
-            box-shadow: 0 0 0 2px rgba(245, 158, 11, .25), 0 6px 16px rgba(180, 120, 20, .12);
-        }
-
-        .certificate-btn:hover {
-            background: linear-gradient(135deg, #FDE68A, #FCD34D);
-            border-color: #F59E0B;
-            color: #78350F;
-        }
-
-        .topbar-actions {
-            flex: 0 0 auto;
-            margin-left: auto;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .btn-login {
-            min-height: 52px;
-            padding: 0 18px;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            border: 1px solid #E2E8F0;
-            border-radius: 11px;
-            background: #fff;
-            color: #334155;
-            white-space: nowrap;
-            transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
-        }
-
-        .btn-login:hover {
-            background: #F8FAFC;
-            transform: translateY(-1px);
-            box-shadow: 0 8px 24px rgba(15, 23, 42, .07);
-        }
-
-        .dropdown {
-            position: relative;
-        }
-
-        .dropdown-menu {
-            position: absolute;
-            top: calc(100% + 8px);
-            left: 0;
-            z-index: 1100;
-            display: none;
-            min-width: 205px;
-            padding: 8px;
-            background: rgba(255, 255, 255, .98);
-            border: 1px solid #E2E8F0;
-            border-radius: 14px;
-            box-shadow: 0 18px 44px rgba(15, 23, 42, .14);
-        }
-
-        .dropdown-item {
-            min-height: 42px;
-            padding: 0 12px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            border-radius: 10px;
-            color: #334155;
-            font-size: 14px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .dropdown-item i {
-            color: #64748B;
-            font-size: 17px;
-        }
-
-        .dropdown-item:hover,
-        .dropdown-item.active {
-            background: var(--primary-soft);
-            color: var(--primary);
-        }
-
-        .dropdown-item.active i {
-            color: var(--primary);
-        }
-
-        /* 03 — MOBILE MENU (shown ≤1100px) */
-        .mobile-menu-toggle,
-        .mobile-menu {
-            display: none;
-        }
-
-        .mobile-menu-toggle {
-            margin-left: auto;
-            width: 44px;
-            height: 44px;
-            flex: 0 0 44px;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            border: 1px solid rgba(148, 163, 184, .35);
-            border-radius: 12px;
-            background: rgba(255, 255, 255, .92);
-            color: #1E3A8A;
-            box-shadow: 0 5px 16px rgba(15, 23, 42, .08);
-            cursor: pointer;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        .mobile-menu-toggle span {
-            width: 21px;
-            height: 2px;
-            border-radius: 999px;
-            background: currentColor;
-            transition: transform .22s ease, opacity .18s ease;
-        }
-
-        .mobile-menu-toggle.is-open span:nth-child(1) {
-            transform: translateY(7px) rotate(45deg);
-        }
-
-        .mobile-menu-toggle.is-open span:nth-child(2) {
-            opacity: 0;
-        }
-
-        .mobile-menu-toggle.is-open span:nth-child(3) {
-            transform: translateY(-7px) rotate(-45deg);
-        }
-
-        .mobile-menu {
-            position: fixed;
-            top: calc(var(--topbar-h) + 6px);
-            right: 12px;
-            z-index: 999;
-            width: min(380px, calc(100% - 24px));
-            max-height: calc(100dvh - var(--topbar-h) - 18px);
-            overflow-y: auto;
-            padding: 8px;
-            visibility: hidden;
-            opacity: 0;
-            pointer-events: none;
-            transform: translateY(-8px) scale(.985);
-            transform-origin: top right;
-            background: rgba(255, 255, 255, .98);
-            border: 1px solid #DBEAFE;
-            border-radius: 18px;
-            box-shadow: 0 20px 50px rgba(15, 23, 42, .18);
-            transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
-        }
-
-        .mobile-menu.is-open {
-            visibility: visible;
-            opacity: 1;
-            pointer-events: auto;
-            transform: none;
-        }
-
-        .mobile-menu-link,
-        .mobile-menu-competition-toggle {
-            width: 100%;
-            min-height: 50px;
-            padding: 9px 12px;
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            border: 0;
-            border-radius: 12px;
-            background: transparent;
-            color: #334155;
-            font-family: 'Kanit', sans-serif;
-            font-size: 15px;
-            font-weight: 700;
-            text-align: left;
-            cursor: pointer;
-        }
-
-        .mobile-menu-link:hover,
-        .mobile-menu-link.active,
-        .mobile-menu-competition-toggle:hover,
-        .mobile-menu-competition-toggle.active {
-            color: var(--primary);
-            background: var(--primary-soft);
-        }
-
-        .mobile-menu-link>i,
-        .mobile-menu-competition-toggle>i:first-child {
-            width: 28px;
-            flex: 0 0 28px;
-            display: grid;
-            place-items: center;
-            color: var(--primary);
-            font-size: 19px;
-        }
-
-        .mobile-menu-link-text {
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            line-height: 1.15;
-        }
-
-        .mobile-menu-link-text strong {
-            font-size: 15px;
-            font-weight: 800;
-        }
-
-        .mobile-menu-link-text small {
-            margin-top: 2px;
-            color: #64748B;
-            font-size: 11px;
-            font-weight: 500;
-        }
-
-        .mobile-chevron {
-            margin-left: auto;
-            color: #64748B;
-            font-size: 17px;
-            transition: transform .2s ease;
-        }
-
-        .mobile-menu-competition-toggle.is-open .mobile-chevron {
-            transform: rotate(180deg);
-        }
-
-        .mobile-submenu {
-            display: none;
-            margin: 0 8px 6px 51px;
-            padding: 5px;
-            background: #F8FAFC;
-            border: 1px solid #E2E8F0;
-            border-radius: 12px;
-        }
-
-        .mobile-submenu.is-open {
-            display: block;
-        }
-
-        .mobile-submenu a {
-            min-height: 42px;
-            padding: 8px 10px;
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            border-radius: 9px;
-            color: #475569;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        .mobile-submenu a:hover,
-        .mobile-submenu a.active {
-            color: var(--primary);
-            background: var(--primary-soft);
-        }
-
-        .mobile-submenu a i {
-            color: #64748B;
-            font-size: 16px;
-        }
-
-        .mobile-menu-divider {
-            height: 1px;
-            margin: 6px 4px;
-            background: #E2E8F0;
-        }
-
-        .mobile-login>i {
-            color: #475569 !important;
-        }
+        /* 02–03 — TOPBAR + MOBILE MENU: see /css/public-topbar.css (markup: partials/public-topbar.ejs) */
 
         /* 04 — HERO + SEARCH */
         .wrap {
@@ -440,32 +83,32 @@
             width: 100%;
             max-width: calc(var(--content) + var(--gutter) * 2);
             margin: 0 auto;
-            padding: calc(var(--topbar-h) + 40px) var(--gutter) 72px;
+            padding: calc(var(--topbar-h) + 36px) var(--gutter) 72px;
         }
 
         .hero {
-            margin-bottom: 28px;
+            margin-bottom: 24px;
             text-align: center;
         }
 
         .hero-icon {
-            width: 64px;
-            height: 64px;
+            width: 60px;
+            height: 60px;
             margin: 0 auto 12px;
             display: grid;
             place-items: center;
-            border-radius: 20px;
+            border-radius: 18px;
             background: linear-gradient(135deg, #FFF8D8, #FDE68A);
             border: 1px solid #F6D365;
             color: #B45309;
-            font-size: 32px;
+            font-size: 30px;
             box-shadow: 0 10px 24px rgba(180, 120, 20, .16);
         }
 
         .hero-title {
             margin-bottom: 6px;
             color: var(--text);
-            font-size: 40px;
+            font-size: 38px;
             font-weight: 800;
             line-height: 1.2;
         }
@@ -476,12 +119,45 @@
 
         .hero-sub {
             color: var(--muted);
-            font-size: 17px;
+            font-size: 16px;
+        }
+
+        .steps {
+            margin-top: 16px;
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .steps li {
+            padding: 6px 12px 6px 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            color: #334155;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .steps b {
+            width: 22px;
+            height: 22px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 12px;
         }
 
         .search-card {
             margin-bottom: 22px;
-            padding: 16px;
+            padding: 14px;
             background: #fff;
             border: 1px solid var(--line);
             border-radius: 18px;
@@ -496,7 +172,7 @@
         .search-input-wrap {
             flex: 1;
             min-width: 0;
-            min-height: 50px;
+            min-height: 52px;
             padding: 0 14px;
             display: flex;
             align-items: center;
@@ -528,8 +204,8 @@
         }
 
         .btn-search {
-            min-height: 50px;
-            padding: 0 22px;
+            min-height: 52px;
+            padding: 0 24px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -555,7 +231,114 @@
             cursor: wait;
         }
 
-        /* 05 — RESULTS */
+        .search-hint {
+            margin-top: 10px;
+            padding: 0 4px;
+            color: #94A3B8;
+            font-size: 13px;
+        }
+
+        /* 05 — GUIDE (ก่อนค้นหา) */
+        .guide {
+            padding: 22px;
+            background: rgba(255, 255, 255, .9);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, .05);
+        }
+
+        .guide[hidden],
+        .result-count[hidden] {
+            display: none;
+        }
+
+        .guide h2 {
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text);
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .guide h2 i {
+            color: var(--primary);
+        }
+
+        .guide-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .guide-item {
+            padding: 14px;
+            display: flex;
+            gap: 12px;
+            background: #F8FAFC;
+            border: 1px solid #EEF2F7;
+            border-radius: 14px;
+        }
+
+        .guide-icon {
+            flex: 0 0 auto;
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            font-size: 20px;
+        }
+
+        .guide-item strong {
+            display: block;
+            color: var(--text);
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .guide-item p {
+            margin-top: 2px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .tiers-mini {
+            margin-top: 6px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .tiers-mini span {
+            padding: 1px 8px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .guide-note {
+            margin-top: 14px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .guide-note i {
+            margin-top: 2px;
+            color: #94A3B8;
+        }
+
+        .guide-note a {
+            color: var(--primary);
+        }
+
+        /* 06 — RESULTS */
         .loading {
             padding: 28px;
             display: none;
@@ -580,6 +363,16 @@
             }
         }
 
+        .result-count {
+            margin: 0 4px 12px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .result-count strong {
+            color: var(--text);
+        }
+
         .result-list {
             display: grid;
             gap: 16px;
@@ -590,7 +383,6 @@
             overflow: hidden;
             background: #fff;
             border: 1px solid var(--line);
-            border-top: 4px solid var(--tier);
             border-radius: 18px;
             box-shadow: 0 10px 28px rgba(15, 23, 42, .06);
         }
@@ -604,30 +396,36 @@
         }
 
         .team-header {
-            padding: 16px 20px;
+            padding: 18px 20px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 230px;
+            align-items: center;
+            gap: 14px 20px;
+            border-top: 4px solid var(--tier);
             border-bottom: 1px solid #F1F5F9;
+            background: linear-gradient(180deg, color-mix(in srgb, var(--tier) 6%, white), #fff);
         }
 
         .team-badges {
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             flex-wrap: wrap;
         }
 
         .badge {
-            padding: 3px 11px;
+            padding: 2px 10px;
             display: inline-flex;
             align-items: center;
             gap: 4px;
             border-radius: 999px;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 700;
         }
 
         .badge-tier {
-            background: color-mix(in srgb, var(--tier) 10%, white);
+            background: color-mix(in srgb, var(--tier) 12%, white);
             color: var(--tier);
         }
 
@@ -637,7 +435,7 @@
         }
 
         .team-name {
-            color: var(--tier);
+            color: var(--text);
             font-size: 22px;
             font-weight: 700;
             line-height: 1.3;
@@ -648,47 +446,147 @@
             margin-top: 2px;
             color: #94A3B8;
             font-size: 14px;
+            overflow-wrap: anywhere;
         }
 
-        .student-row {
-            padding: 16px 20px;
+        /* สรุปผลของทีม — แสดงครั้งเดียว ไม่ซ้ำทุกคน */
+        .team-score {
+            padding: 12px 14px;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+        }
+
+        .team-score-top {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .team-score-label {
+            color: var(--muted);
+            font-size: 12.5px;
+        }
+
+        .team-score-value {
+            color: var(--text);
+            font-size: 20px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .team-score-value small {
+            color: #94A3B8;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .score-bar {
+            height: 6px;
+            margin: 8px 0 6px;
+            overflow: hidden;
+            border-radius: 99px;
+            background: #EEF2F7;
+        }
+
+        .score-bar i {
+            display: block;
+            height: 100%;
+            border-radius: 99px;
+            background: #94A3B8;
+        }
+
+        .lv-gold .score-bar i {
+            background: #D97706;
+        }
+
+        .lv-silver .score-bar i {
+            background: #64748B;
+        }
+
+        .lv-bronze .score-bar i {
+            background: #B45309;
+        }
+
+        .team-score-level {
+            color: #475569;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .team-score.is-empty {
+            color: #94A3B8;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        /* แถวคน (นักเรียน / โค้ช) */
+        .person-row {
+            padding: 14px 20px;
             display: grid;
-            grid-template-columns: 32px minmax(0, 1fr) auto;
+            grid-template-columns: 36px minmax(0, 1fr) auto;
             align-items: center;
-            gap: 8px 14px;
+            gap: 10px 14px;
         }
 
-        .student-row+.student-row {
+        .person-row + .person-row {
             border-top: 1px solid #EDF2F7;
         }
 
-        .student-num {
-            width: 32px;
-            height: 32px;
+        .person-num {
+            width: 36px;
+            height: 36px;
             display: grid;
             place-items: center;
             border-radius: 50%;
             background: #F1F5F9;
             color: #64748B;
-            font-size: 13px;
+            font-size: 14px;
             font-weight: 700;
         }
 
-        .student-info {
+        .person-info {
             min-width: 0;
         }
 
-        .student-name {
+        .person-name {
             color: var(--text);
-            font-size: 17px;
+            font-size: 16.5px;
             font-weight: 600;
             overflow-wrap: anywhere;
         }
 
-        .student-sub {
+        .person-sub {
             margin-top: 1px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px 8px;
             color: #94A3B8;
-            font-size: 12px;
+            font-size: 12.5px;
+        }
+
+        .tag-in {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            color: #16A34A;
+            font-weight: 600;
+        }
+
+        .person-row.is-absent .person-name {
+            color: #94A3B8;
+        }
+
+        .coach-row {
+            background: #F8FBFF;
+        }
+
+        .coach-row .person-num {
+            background: #DBEAFE;
+            color: #2563EB;
+            font-size: 17px;
         }
 
         .empty-row,
@@ -705,6 +603,7 @@
         }
 
         .no-result {
+            margin-bottom: 16px;
             background: #fff;
             border: 1px solid var(--line);
             border-radius: 18px;
@@ -718,7 +617,13 @@
             opacity: .35;
         }
 
-        /* 06 — CERTIFICATE BUTTONS + MEDAL BOX */
+        .no-result small {
+            display: block;
+            margin-top: 4px;
+            font-size: 13px;
+        }
+
+        /* 07 — CERTIFICATE BUTTONS */
         .cert-btns {
             display: flex;
             flex-wrap: wrap;
@@ -728,54 +633,59 @@
 
         .btn-cert {
             min-height: 38px;
-            padding: 0 14px;
+            padding: 0 13px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
+            border: 1.5px solid;
             border-radius: 10px;
             font-size: 14px;
             font-weight: 600;
             white-space: nowrap;
-            transition: transform .15s ease, background .15s ease, opacity .15s ease;
+            transition: transform .15s ease, filter .15s ease;
         }
 
         .btn-cert:hover {
             transform: translateY(-1px);
+            filter: brightness(.96);
+        }
+
+        .btn-cert .ti {
+            font-size: 16px;
         }
 
         .btn-participation {
             background: #F0FDF4;
-            border: 1.5px solid #BBF7D0;
-            color: #16A34A;
+            border-color: #BBF7D0;
+            color: #15803D;
         }
 
-        .btn-participation:hover {
-            background: #DCFCE7;
+        .btn-coach {
+            background: #EFF6FF;
+            border-color: #BFDBFE;
+            color: #1D4ED8;
         }
 
-        .btn-1st {
+        .btn-1st,
+        .btn-gold {
             background: linear-gradient(135deg, #FEF9C3, #FDE68A);
-            border: 1.5px solid #F59E0B;
+            border-color: #F59E0B;
             color: #92400E;
         }
 
-        .btn-2nd {
-            background: linear-gradient(135deg, #F1F5F9, #E2E8F0);
-            border: 1.5px solid #94A3B8;
-            color: #475569;
+        .btn-2nd,
+        .btn-silver {
+            background: linear-gradient(135deg, #F8FAFC, #E2E8F0);
+            border-color: #94A3B8;
+            color: #334155;
         }
 
-        .btn-3rd {
-            background: linear-gradient(135deg, #FEF3E2, #FDE8C8);
-            border: 1.5px solid #CD7F32;
-            color: #92400E;
-        }
-
-        .btn-1st:hover,
-        .btn-2nd:hover,
-        .btn-3rd:hover {
-            opacity: .88;
+        .btn-3rd,
+        .btn-bronze {
+            background: linear-gradient(135deg, #FFF7ED, #FDE8C8);
+            border-color: #CD7F32;
+            color: #7C2D12;
         }
 
         /* สถานะกำลังสร้างไฟล์ */
@@ -798,111 +708,40 @@
             font-size: 14px;
         }
 
-        /* Medal box spans the full row under the name + buttons */
-        .medal-cert {
-            grid-column: 2 / -1;
-            padding: 10px 12px;
+        /* Toast แทน alert() */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            z-index: 2000;
+            max-width: calc(100% - 24px);
+            padding: 12px 16px;
             display: flex;
             align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-            border-radius: 11px;
-        }
-
-        .medal-cert-info {
-            flex: 1 1 220px;
-            min-width: 0;
-        }
-
-        .medal-cert-title {
-            font-size: 14px;
-            font-weight: 700;
-            line-height: 1.35;
-        }
-
-        .medal-cert-score {
-            margin-top: 2px;
-            color: #64748B;
-            font-size: 13px;
-        }
-
-        .btn-medal {
-            min-height: 38px;
-            padding: 0 14px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            border-radius: 9px;
+            gap: 8px;
+            border-radius: 12px;
+            background: #0F172A;
             color: #fff;
-            font-size: 14px;
-            font-weight: 600;
-            white-space: nowrap;
-            transition: transform .15s ease, opacity .15s ease;
+            font-size: 14.5px;
+            box-shadow: 0 14px 30px rgba(15, 23, 42, .25);
+            opacity: 0;
+            transform: translate(-50%, 12px);
+            pointer-events: none;
+            transition: opacity .2s ease, transform .2s ease;
         }
 
-        .btn-medal:hover {
-            transform: translateY(-1px);
-            opacity: .9;
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
         }
 
-        .medal-gold {
-            background: #FFFBEB;
-            border: 1.5px solid #F59E0B;
+        .toast.is-error {
+            background: #B91C1C;
         }
 
-        .medal-gold .medal-cert-title {
-            color: #92400E;
-        }
-
-        .medal-gold .btn-medal {
-            background: #D97706;
-        }
-
-        .medal-silver {
-            background: #F8FAFC;
-            border: 1.5px solid #94A3B8;
-        }
-
-        .medal-silver .medal-cert-title {
-            color: #334155;
-        }
-
-        .medal-silver .btn-medal {
-            background: #475569;
-        }
-
-        .medal-bronze {
-            background: #FFF7ED;
-            border: 1.5px solid #B45309;
-        }
-
-        .medal-bronze .medal-cert-title {
-            color: #7C2D12;
-        }
-
-        .medal-bronze .btn-medal {
-            background: #92400E;
-        }
-
-        .coach-row {
-            background: #F8FBFF;
-        }
-
-        .coach-row .student-num {
-            background: #DBEAFE;
-            color: #2563EB;
-            font-size: 16px;
-        }
-
-        .btn-coach {
-            background: #EFF6FF;
-            border: 1.5px solid #BFDBFE;
-            color: #2563EB;
-        }
-
-        .btn-coach:hover {
-            background: #DBEAFE;
+        .toast .ti {
+            flex: 0 0 auto;
+            font-size: 18px;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -915,62 +754,10 @@
             }
         }
 
-        /* 07 — RESPONSIVE */
-        @media (min-width: 1440px) {
-            .topbar {
-                padding-inline: 48px;
-            }
-
-            .topbar-nav {
-                margin-left: 22px;
-                gap: 4px;
-            }
-
-            .nav-link {
-                padding-inline: 16px;
-            }
-        }
-
+        /* 08 — RESPONSIVE */
         @media (max-width: 1199px) {
             :root {
                 --gutter: 20px;
-            }
-
-            .topbar {
-                padding-inline: 20px;
-            }
-
-            .topbar-logo img {
-                height: 54px;
-                max-width: 136px;
-            }
-
-            .topbar-nav {
-                margin-left: 10px;
-                gap: 0;
-            }
-
-            .nav-link {
-                padding-inline: 9px;
-                letter-spacing: .5px;
-            }
-
-            .nav-link span:first-child {
-                font-size: 15px;
-            }
-
-            .nav-link span:last-child {
-                font-size: 10px;
-            }
-
-            .certificate-btn {
-                min-width: 126px;
-                padding-inline: 12px;
-            }
-
-            .btn-login {
-                padding-inline: 13px;
-                font-size: 14px;
             }
         }
 
@@ -978,36 +765,26 @@
             :root {
                 --topbar-h: 70px;
             }
-
-            .topbar-nav,
-            .topbar-actions {
-                display: none;
-            }
-
-            .mobile-menu-toggle {
-                display: flex;
-            }
-
-            .mobile-menu {
-                display: block;
-            }
-
-            .topbar-logo img {
-                height: 50px;
-                max-width: 124px;
-            }
         }
 
-        @media (max-width: 700px) {
+        @media (max-width: 760px) {
+            .team-header {
+                grid-template-columns: 1fr;
+            }
 
-            /* Buttons move under the name */
-            .student-row {
-                grid-template-columns: 32px minmax(0, 1fr);
+            /* ปุ่มลงไปใต้ชื่อ */
+            .person-row {
+                grid-template-columns: 36px minmax(0, 1fr);
             }
 
             .cert-btns {
+                grid-column: 1 / -1;
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            }
+
+            .not-checked {
                 grid-column: 2 / -1;
-                justify-content: flex-start;
             }
         }
 
@@ -1017,29 +794,20 @@
                 --topbar-h: 60px;
             }
 
-            .topbar {
-                padding: 0 12px;
-            }
-
-            .topbar-logo img {
-                height: 42px;
-                max-width: 90px;
-            }
-
             .wrap {
-                padding-top: calc(var(--topbar-h) + 26px);
+                padding-top: calc(var(--topbar-h) + 24px);
                 padding-bottom: 48px;
             }
 
             .hero {
-                margin-bottom: 20px;
+                margin-bottom: 18px;
             }
 
             .hero-icon {
-                width: 54px;
-                height: 54px;
+                width: 52px;
+                height: 52px;
                 border-radius: 16px;
-                font-size: 27px;
+                font-size: 26px;
             }
 
             .hero-title {
@@ -1050,12 +818,24 @@
                 font-size: 14px;
             }
 
+            .steps li {
+                font-size: 13px;
+            }
+
             .search-card {
                 padding: 12px;
             }
 
             .search-row {
                 flex-direction: column;
+            }
+
+            .guide {
+                padding: 16px;
+            }
+
+            .guide-grid {
+                grid-template-columns: 1fr;
             }
 
             .team-header {
@@ -1066,14 +846,12 @@
                 font-size: 19px;
             }
 
-            .student-row {
+            .person-row {
                 padding: 14px 16px;
                 column-gap: 10px;
             }
 
-            .btn-cert,
-            .btn-medal {
-                flex: 1 1 100%;
+            .btn-cert {
                 white-space: normal;
                 text-align: center;
             }
@@ -1081,160 +859,101 @@
     </style>
 </head>
 
-<body>
+<body class="site-bg">
 
-    <!-- TOPBAR -->
-    <header class="topbar">
-        <a href="/" class="topbar-logo">
-            <img src="/RCL Logo.png" alt="RCL">
-        </a>
-
-        <button class="mobile-menu-toggle" type="button" aria-label="เปิดเมนู" aria-expanded="false">
-            <span></span>
-            <span></span>
-            <span></span>
-        </button>
-
-        <nav class="topbar-nav">
-            <a href="/" class="nav-link">
-                <span>HOME</span>
-                <span>หน้าหลัก</span>
-            </a>
-
-            <a href="/#about" class="nav-link">
-                <span>ABOUT US</span>
-                <span>เกี่ยวกับเรา</span>
-            </a>
-
-            <a href="/#awards" class="nav-link">
-                <span>AWARDS</span>
-                <span>รางวัล</span>
-            </a>
-
-            <div class="dropdown">
-                <button class="nav-link" type="button">
-                    <span>COMPETITION</span>
-                    <span>การแข่งขัน <i class="ti ti-chevron-down"></i></span>
-                </button>
-
-                <div class="dropdown-menu">
-                    <a href="/#tiers" class="dropdown-item"><i class="ti ti-pencil-plus"></i>สมัครแข่งขัน</a>
-                    <a href="/competition?view=teams" class="dropdown-item"><i class="ti ti-users"></i>ทีมที่สมัคร</a>
-                    <a href="/competition?view=board" class="dropdown-item"><i
-                            class="ti ti-chart-bar"></i>ผลสรุปคะแนน</a>
-                </div>
-            </div>
-
-            <a href="/docs" class="nav-link">
-                <span>DOCUMENT</span>
-                <span>เอกสาร</span>
-            </a>
-
-            <a href="/preorder" class="nav-link">
-                <span>PRE-ORDER MISSION</span>
-                <span>พรีออเดอร์สนามภารกิจ</span>
-            </a>
-
-            <a href="/certificate" class="nav-link certificate-btn active" aria-current="page">
-                <span>CERTIFICATE</span>
-                <span>เกียรติบัตร</span>
-            </a>
-        </nav>
-
-        <div class="topbar-actions">
-            <a href="/auth/login" class="btn-login">
-                <i class="ti ti-lock"></i>
-                <span>เข้าสู่ระบบ</span>
-            </a>
-        </div>
-
-        <!-- MOBILE / TABLET MENU -->
-        <div class="mobile-menu" aria-hidden="true">
-            <a href="/" class="mobile-menu-link">
-                <i class="ti ti-home"></i>
-                <span class="mobile-menu-link-text"><strong>HOME</strong><small>หน้าหลัก</small></span>
-            </a>
-
-            <a href="/#about" class="mobile-menu-link">
-                <i class="ti ti-info-circle"></i>
-                <span class="mobile-menu-link-text"><strong>ABOUT US</strong><small>เกี่ยวกับเรา</small></span>
-            </a>
-
-            <a href="/#awards" class="mobile-menu-link">
-                <i class="ti ti-award"></i>
-                <span class="mobile-menu-link-text"><strong>AWARDS</strong><small>รางวัล</small></span>
-            </a>
-
-            <button class="mobile-menu-competition-toggle" type="button" aria-expanded="false">
-                <i class="ti ti-trophy"></i>
-                <span class="mobile-menu-link-text"><strong>COMPETITION</strong><small>การแข่งขัน</small></span>
-                <i class="ti ti-chevron-down mobile-chevron"></i>
-            </button>
-
-            <div class="mobile-submenu">
-                <a href="/#tiers"><i class="ti ti-pencil-plus"></i>สมัครแข่งขัน</a>
-                <a href="/competition?view=teams"><i class="ti ti-users"></i>ทีมที่สมัคร</a>
-                <a href="/competition?view=board"><i class="ti ti-chart-bar"></i>ผลสรุปคะแนน</a>
-            </div>
-
-            <a href="/docs" class="mobile-menu-link">
-                <i class="ti ti-file-text"></i>
-                <span class="mobile-menu-link-text"><strong>DOCUMENT</strong><small>เอกสาร</small></span>
-            </a>
-
-            <a href="/preorder" class="mobile-menu-link">
-                <i class="ti ti-shopping-cart"></i>
-                <span class="mobile-menu-link-text"><strong>PRE-ORDER
-                        MISSION</strong><small>พรีออเดอร์สนามภารกิจ</small></span>
-            </a>
-
-            <a href="/certificate" class="mobile-menu-link active" aria-current="page">
-                <i class="ti ti-certificate"></i>
-                <span class="mobile-menu-link-text"><strong>CERTIFICATE</strong><small>เกียรติบัตร</small></span>
-            </a>
-
-            <div class="mobile-menu-divider"></div>
-
-            <a href="/auth/login" class="mobile-menu-link mobile-login">
-                <i class="ti ti-lock"></i>
-                <span class="mobile-menu-link-text"><strong>เข้าสู่ระบบ</strong><small>Login</small></span>
-            </a>
-        </div>
-    </header>
+    <%- include('../partials/public-topbar', { navActive: 'certificate' }) %>
 
     <main class="wrap">
         <div class="hero">
             <div class="hero-icon" aria-hidden="true"><i class="ti ti-certificate"></i></div>
             <h1 class="hero-title">ดาวน์โหลด<span>เกียรติบัตร</span></h1>
-            <div class="hero-sub">ค้นหาด้วย ID ทีม ชื่อทีม ชื่อโรงเรียน หรือชื่อโค้ช</div>
+            <p class="hero-sub">สำหรับนักเรียนและโค้ชที่เข้าร่วม Robo Challenge League 2026</p>
+            <ol class="steps" aria-label="ขั้นตอน">
+                <li><b>1</b> ค้นหาทีม</li>
+                <li><b>2</b> หาชื่อของคุณ</li>
+                <li><b>3</b> กดดาวน์โหลด PDF</li>
+            </ol>
         </div>
 
         <form class="search-card" id="searchForm" role="search">
             <div class="search-row">
                 <label class="search-input-wrap">
-                    <i class="ti ti-search"></i>
-                    <input type="search" id="searchInput" placeholder="พิมพ์ ID ทีม / ชื่อทีม / โรงเรียน / ชื่อโค้ช..."
-                        autocomplete="off" aria-label="ค้นหาทีม">
+                    <i class="ti ti-search" aria-hidden="true"></i>
+                    <input type="search" id="searchInput" placeholder="ชื่อทีม / โรงเรียน / ชื่อโค้ช / ID ทีม"
+                        autocomplete="off" enterkeyhint="search" aria-label="ค้นหาทีม">
                 </label>
                 <button type="submit" class="btn-search" id="searchBtn">
-                    <i class="ti ti-search"></i> ค้นหา
+                    <i class="ti ti-search" aria-hidden="true"></i> ค้นหา
                 </button>
             </div>
+            <p class="search-hint">พิมพ์แค่บางส่วนของชื่อก็ได้ เช่น ชื่อโรงเรียนแบบสั้น</p>
         </form>
 
         <div class="loading" id="loading" role="status">
-            <i class="ti ti-loader-2"></i>
+            <i class="ti ti-loader-2" aria-hidden="true"></i>
             กำลังค้นหา...
         </div>
 
+        <p class="result-count" id="resultCount" hidden></p>
         <div class="result-list" id="resultList" aria-live="polite"></div>
+
+        <section class="guide" id="certGuide" aria-labelledby="guideTitle">
+            <h2 id="guideTitle"><i class="ti ti-award" aria-hidden="true"></i> เกียรติบัตรที่ได้รับ</h2>
+            <div class="guide-grid">
+                <div class="guide-item">
+                    <div class="guide-icon" style="background:#F0FDF4;color:#16A34A"><i class="ti ti-user-check" aria-hidden="true"></i></div>
+                    <div><strong>เกียรติบัตรเข้าร่วม</strong>
+                        <p>นักเรียนทุกคนที่เช็คอินเข้างานแข่งขัน</p>
+                    </div>
+                </div>
+                <div class="guide-item">
+                    <div class="guide-icon" style="background:#FEF3C7;color:#B45309"><i class="ti ti-medal" aria-hidden="true"></i></div>
+                    <div><strong>เกียรติบัตรระดับคะแนน</strong>
+                        <p>วัดจากคะแนนสูงสุดของทีมเทียบกับคะแนนเต็ม</p>
+                        <div class="tiers-mini">
+                            <span style="background:#FEF3C7;color:#92400E">ทอง &gt;80%</span>
+                            <span style="background:#F1F5F9;color:#334155">เงิน 51–80%</span>
+                            <span style="background:#FFEDD5;color:#7C2D12">ทองแดง 30–50%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="guide-item">
+                    <div class="guide-icon" style="background:#FFF7ED;color:#EA580C"><i class="ti ti-trophy" aria-hidden="true"></i></div>
+                    <div><strong>เกียรติบัตรอันดับ 1–3</strong>
+                        <p>ทีมชนะเลิศและรองชนะเลิศของแต่ละรุ่น</p>
+                    </div>
+                </div>
+                <div class="guide-item">
+                    <div class="guide-icon" style="background:#EFF6FF;color:#2563EB"><i class="ti ti-school" aria-hidden="true"></i></div>
+                    <div><strong>เกียรติบัตรโค้ช</strong>
+                        <p>โค้ชของทีมที่เข้าร่วม รวมถึงอันดับและระดับคะแนนของทีม</p>
+                    </div>
+                </div>
+            </div>
+            <p class="guide-note"><i class="ti ti-info-circle" aria-hidden="true"></i>
+                <span>ไฟล์เป็น PDF ขนาด A4 พร้อมพิมพ์ · ชื่อสะกดผิดหรือไม่พบชื่อ ติดต่อ LINE <a
+                        href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener"><strong>@rcl.robo</strong></a></span>
+            </p>
+        </section>
     </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script>
         /* ================= CERTIFICATE DOWNLOAD (หน้าเดิม ไม่เปิดแท็บใหม่) ================= */
         // ลิงก์ทุกปุ่มชี้ไป /certificate/download (ใช้ได้แม้ JS ไม่ทำงาน)
         // เมื่อ JS ทำงาน จะ fetch จาก /certificate/generate โดยตรง
         // เพื่อให้ได้ข้อความ error จริงจาก server แทนการถูก redirect กลับมาเงียบ ๆ
+        var toastTimer;
+        function showToast(text, isError) {
+            var el = document.getElementById('toast');
+            el.className = 'toast show' + (isError ? ' is-error' : '');
+            el.innerHTML = '<i class="ti ' + (isError ? 'ti-alert-circle' : 'ti-circle-check') + '" aria-hidden="true"></i>';
+            el.appendChild(document.createTextNode(text));
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () { el.className = 'toast' + (isError ? ' is-error' : ''); }, isError ? 5000 : 2800);
+        }
+
         function downloadCert(url, btn) {
             if (btn && btn.classList.contains('is-downloading')) return;
 
@@ -1242,7 +961,7 @@
             if (btn) {
                 btn.classList.add('is-downloading');
                 btn.setAttribute('aria-busy', 'true');
-                btn.innerHTML = '<i class="ti ti-loader-2"></i> กำลังสร้างเกียรติบัตร…';
+                btn.innerHTML = '<i class="ti ti-loader-2"></i> กำลังสร้าง…';
             }
 
             function done() {
@@ -1279,11 +998,12 @@
                         a.click();
                         a.remove();
                         setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 1500);
+                        showToast('ดาวน์โหลดแล้ว: ' + filename);
                     });
                 })
                 .catch(function (err) {
                     console.error('Certificate download error:', err);
-                    alert(err.message || 'ไม่สามารถดาวน์โหลดเกียรติบัตรได้');
+                    showToast(err.message || 'ไม่สามารถดาวน์โหลดเกียรติบัตรได้', true);
                 })
                 .then(done);
         }
@@ -1296,21 +1016,24 @@
             var loading = document.getElementById('loading');
             var resultList = document.getElementById('resultList');
 
+            var guide = document.getElementById('certGuide');
+            var countEl = document.getElementById('resultCount');
+
             var TIERS = {
                 beginner: 'Beginner',
                 intermediate: 'Intermediate',
                 advance: 'Advance'
             };
-            var RANKS = { 1: '🥇 อันดับ 1', 2: '🥈 อันดับ 2', 3: '🥉 อันดับ 3' };
+            var RANKS = { 1: '🥇 ชนะเลิศ', 2: '🥈 รองชนะเลิศ อันดับ 1', 3: '🥉 รองชนะเลิศ อันดับ 2' };
             var RANK_CERTS = {
-                '1st': { backend: 'rank_1', cls: 'btn-1st', label: '🥇 เกียรติบัตรชนะเลิศ' },
-                '2nd': { backend: 'rank_2', cls: 'btn-2nd', label: '🥈 รองชนะเลิศ อันดับ 1' },
-                '3rd': { backend: 'rank_3', cls: 'btn-3rd', label: '🥉 รองชนะเลิศ อันดับ 2' }
+                '1st': { backend: 'rank_1', cls: 'btn-1st', label: 'ชนะเลิศ' },
+                '2nd': { backend: 'rank_2', cls: 'btn-2nd', label: 'รองชนะเลิศ 1' },
+                '3rd': { backend: 'rank_3', cls: 'btn-3rd', label: 'รองชนะเลิศ 2' }
             };
             var MEDALS = {
-                gold: { cls: 'medal-gold', title: '🥇 คุณได้รับเกียรติบัตรทอง', btn: 'ดาวน์โหลดเกียรติบัตรทอง' },
-                silver: { cls: 'medal-silver', title: '🥈 คุณได้รับเกียรติบัตรเงิน', btn: 'ดาวน์โหลดเกียรติบัตรเงิน' },
-                bronze: { cls: 'medal-bronze', title: '🥉 คุณได้รับเกียรติบัตรทองแดง', btn: 'ดาวน์โหลดเกียรติบัตรทองแดง' }
+                gold: { cls: 'btn-gold', name: 'ระดับทอง', emoji: '🥇' },
+                silver: { cls: 'btn-silver', name: 'ระดับเงิน', emoji: '🥈' },
+                bronze: { cls: 'btn-bronze', name: 'ระดับทองแดง', emoji: '🥉' }
             };
 
             /* Names come from public registration — always escape before putting into HTML */
@@ -1336,105 +1059,101 @@
                 return fallback;
             }
 
+            function medalKey(team) {
+                var k = pick(team, ['medal', 'medal_type', 'medalType'], '');
+                return MEDALS[k] ? k : '';
+            }
+
             // ดาวน์โหลดเป็น PDF (A4 พร้อมพิมพ์)
             function dlHref(params) {
                 return '/certificate/download?' + qs(Object.assign({ format: 'pdf' }, params));
             }
 
-            // เหรียญเป็นของนักเรียนแต่ละคน → ต้องส่งชื่อนักเรียนไปด้วย
-            // who = { studentName: ... } (นักเรียน) หรือ { student: 'coach' } (โค้ช)
-            function medalHtml(team, who) {
-                var medalKey = pick(team, ['medal', 'medal_type', 'medalType'], '');
-                var medal = MEDALS[medalKey];
-                if (!medal) return '';
+            function certBtn(cls, label, params, emoji) {
+                return '<a class="btn-cert ' + cls + ' js-cert-dl" href="' + dlHref(params) + '">' +
+                    (emoji ? '<span aria-hidden="true">' + emoji + '</span>' : '<i class="ti ti-download" aria-hidden="true"></i>') +
+                    ' ' + esc(label) + '</a>';
+            }
 
-                var best = Number(pick(team, ['bestScore', 'best_score', 'score'], 0)) || 0;
-                var max = Number(pick(team, ['maxScore', 'max_score'], 0)) || 0;
-                var label = pick(team, ['medalLabel', 'medal_label', 'medalName'], '');
-                var percent = max > 0 ? Math.round(best / max * 100) : 0;
-                var info = 'คะแนน ' + best + ' / ' + max + ' คะแนน (' + percent + '%)' + (label ? ' — ' + label : '');
+            // ปุ่มอันดับ + ระดับคะแนน — who = { studentName } (นักเรียน) หรือ { student: 'coach' } (โค้ช)
+            function awardBtns(team, who) {
+                var html = '';
+                (team.team_cert_types || []).forEach(function (ct) {
+                    var rc = RANK_CERTS[ct] || { backend: ct, cls: 'btn-3rd', label: ct };
+                    html += certBtn(rc.cls, rc.label, Object.assign({ teamId: team.id, certType: rc.backend }, who), '🏆');
+                });
+                var mk = medalKey(team);
+                if (mk) {
+                    var m = MEDALS[mk];
+                    html += certBtn(m.cls, m.name, Object.assign({ teamId: team.id, certType: mk }, who), m.emoji);
+                }
+                return html;
+            }
 
-                return '<div class="medal-cert ' + medal.cls + '">' +
-                    '<div class="medal-cert-info">' +
-                    '<div class="medal-cert-title">' + medal.title + '</div>' +
-                    '<div class="medal-cert-score">' + esc(info) + '</div>' +
-                    '</div>' +
-                    '<a class="btn-medal js-cert-dl" href="' +
-                    dlHref(Object.assign({ teamId: team.id, certType: medalKey }, who)) + '">' +
-                    '<i class="ti ti-download"></i> ' + medal.btn + '</a>' +
+            function personRow(o) {
+                return '<div class="person-row' + (o.cls ? ' ' + o.cls : '') + (o.present ? '' : ' is-absent') + '">' +
+                    '<div class="person-num">' + o.num + '</div>' +
+                    '<div class="person-info">' +
+                    '<div class="person-name">' + esc(o.name) + '</div>' +
+                    '<div class="person-sub"><span>' + o.role + '</span>' +
+                    (o.present ? '<span class="tag-in"><i class="ti ti-circle-check" aria-hidden="true"></i> เข้าร่วมแล้ว</span>' : '') +
+                    '</div></div>' +
+                    (o.present
+                        ? '<div class="cert-btns">' + o.buttons + '</div>'
+                        : '<span class="not-checked"><i class="ti ti-clock" aria-hidden="true"></i> ' + o.absentText + '</span>') +
                     '</div>';
             }
 
             function studentHtml(team, s, i) {
-                var html = '<div class="student-row">' +
-                    '<div class="student-num">' + (i + 1) + '</div>' +
-                    '<div class="student-info">' +
-                    '<div class="student-name">' + esc(s.name) + '</div>' +
-                    '<div class="student-sub">นักเรียนคนที่ ' + (i + 1) + '</div>' +
-                    '</div>' +
-                    '<div class="cert-btns">';
-
-                if (s.checked_in) {
-                    html += '<a class="btn-cert btn-participation js-cert-dl" href="' +
-                        dlHref({ teamId: team.id, studentName: s.name, certType: 'participation' }) + '">' +
-                        '<i class="ti ti-download"></i> เกียรติบัตรเข้าร่วม</a>';
-
-                    (team.team_cert_types || []).forEach(function (ct) {
-                        var rc = RANK_CERTS[ct] || { backend: ct, cls: 'btn-3rd', label: ct };
-                        html += '<a class="btn-cert ' + rc.cls + ' js-cert-dl" href="' +
-                            dlHref({ teamId: team.id, studentName: s.name, certType: rc.backend }) + '">' +
-                            '<i class="ti ti-download"></i> ' + esc(rc.label) + '</a>';
-                    });
-                } else {
-                    html += '<span class="not-checked"><i class="ti ti-clock"></i> ไม่ได้เข้าร่วมงานแข่งขัน</span>';
-                }
-
-                html += '</div>';
-
-                // แสดงเหรียญเฉพาะนักเรียนที่ Check-in แล้ว (เหมือนเกียรติบัตรอันดับ)
-                if (s.checked_in) html += medalHtml(team, { studentName: s.name });
-
-                return html + '</div>';
+                return personRow({
+                    num: i + 1,
+                    name: s.name,
+                    role: 'นักเรียนคนที่ ' + (i + 1),
+                    present: !!s.checked_in,
+                    absentText: 'ไม่ได้เช็คอินเข้างาน',
+                    buttons: certBtn('btn-participation', 'เข้าร่วม',
+                        { teamId: team.id, studentName: s.name, certType: 'participation' }) +
+                        awardBtns(team, { studentName: s.name })
+                });
             }
 
-            // โค้ช: เกียรติบัตรโค้ช + เกียรติบัตรอันดับ 1–3 / เหรียญ ชุดเดียวกับนักเรียนของทีม
+            // โค้ช: เกียรติบัตรโค้ช + อันดับ 1–3 / ระดับคะแนน ชุดเดียวกับนักเรียนของทีม
             function coachHtml(team) {
                 var coach = team.coach;
                 if (!coach) return '';
 
-                var ranks = team.team_cert_types || [];
-                var hasMedal = !!MEDALS[pick(team, ['medal', 'medal_type', 'medalType'], '')];
-                if (!coach.has_template && !ranks.length && !hasMedal) return '';
+                var hasAward = (team.team_cert_types || []).length || medalKey(team);
+                if (!coach.has_template && !hasAward) return '';
 
-                var html = '<div class="student-row coach-row">' +
-                    '<div class="student-num"><i class="ti ti-user"></i></div>' +
-                    '<div class="student-info">' +
-                    '<div class="student-name">' + esc(coach.name) + '</div>' +
-                    '<div class="student-sub">โค้ช</div>' +
-                    '</div>' +
-                    '<div class="cert-btns">';
+                return personRow({
+                    cls: 'coach-row',
+                    num: '<i class="ti ti-school" aria-hidden="true"></i>',
+                    name: coach.name,
+                    role: 'โค้ช',
+                    present: !!coach.checked_in,
+                    absentText: 'ทีมไม่ได้เช็คอินเข้างาน',
+                    buttons: (coach.has_template
+                        ? certBtn('btn-coach', 'โค้ช', { teamId: team.id, certType: 'coach' })
+                        : '') + awardBtns(team, { student: 'coach' })
+                });
+            }
 
-                if (coach.checked_in) {
-                    if (coach.has_template) {
-                        html += '<a class="btn-cert btn-coach js-cert-dl" href="' +
-                            dlHref({ teamId: team.id, certType: 'coach' }) + '">' +
-                            '<i class="ti ti-download"></i> เกียรติบัตรโค้ช</a>';
-                    }
-                    ranks.forEach(function (ct) {
-                        var rc = RANK_CERTS[ct] || { backend: ct, cls: 'btn-3rd', label: ct };
-                        html += '<a class="btn-cert ' + rc.cls + ' js-cert-dl" href="' +
-                            dlHref({ teamId: team.id, student: 'coach', certType: rc.backend }) + '">' +
-                            '<i class="ti ti-download"></i> ' + esc(rc.label) + '</a>';
-                    });
-                } else {
-                    html += '<span class="not-checked"><i class="ti ti-clock"></i> ทีมยังไม่ได้เข้าร่วมงานแข่งขัน</span>';
-                }
+            // สรุปคะแนนของทีม — แสดงครั้งเดียวที่หัวการ์ด
+            function scoreHtml(team) {
+                var best = Number(pick(team, ['bestScore', 'best_score', 'score'], 0)) || 0;
+                var max = Number(pick(team, ['maxScore', 'max_score'], 0)) || 0;
+                if (!best || !max) return '<div class="team-score is-empty">ยังไม่มีคะแนน</div>';
 
-                html += '</div>';
+                var pct = Math.min(100, Math.round(best / max * 100));
+                var mk = medalKey(team);
+                var level = mk ? MEDALS[mk].emoji + ' ' + MEDALS[mk].name : 'ต่ำกว่าเกณฑ์ระดับคะแนน';
 
-                if (coach.checked_in) html += medalHtml(team, { student: 'coach' });
-
-                return html + '</div>';
+                return '<div class="team-score' + (mk ? ' lv-' + mk : '') + '">' +
+                    '<div class="team-score-top"><span class="team-score-label">คะแนนสูงสุด</span>' +
+                    '<span class="team-score-value">' + best + ' <small>/ ' + max + '</small></span></div>' +
+                    '<div class="score-bar" role="img" aria-label="' + pct + '% ของคะแนนเต็ม"><i style="width:' + pct + '%"></i></div>' +
+                    '<div class="team-score-level">' + level + ' · ' + pct + '%</div>' +
+                    '</div>';
             }
 
             function teamHtml(team) {
@@ -1443,14 +1162,14 @@
                 var sub = [team.institution, team.id].filter(Boolean).map(esc).join(' · ');
 
                 var html = '<article class="team-card tier-' + tierKey + '">' +
-                    '<div class="team-header">' +
+                    '<div class="team-header"><div>' +
                     '<div class="team-badges">' +
                     '<span class="badge badge-tier">' + TIERS[tierKey] + '</span>' +
                     (RANKS[team.rank] ? '<span class="badge badge-rank">' + RANKS[team.rank] + '</span>' : '') +
                     '</div>' +
                     '<div class="team-name">' + esc(team.name) + '</div>' +
                     '<div class="team-sub">' + sub + '</div>' +
-                    '</div>';
+                    '</div>' + scoreHtml(team) + '</div>';
 
                 if (students.length === 0) {
                     html += '<div class="empty-row">ไม่มีรายชื่อนักเรียน</div>';
@@ -1463,8 +1182,17 @@
                 return html + '</article>';
             }
 
-            function showMessage(icon, text) {
-                resultList.innerHTML = '<div class="no-result"><i class="ti ' + icon + '"></i>' + text + '</div>';
+            function setCount(n) {
+                countEl.hidden = !n;
+                countEl.innerHTML = n
+                    ? 'พบ <strong>' + n + '</strong> ทีม' + (n >= 50 ? ' · แสดง 50 ทีมแรก ลองพิมพ์ให้เจาะจงขึ้น' : '')
+                    : '';
+            }
+
+            function showMessage(icon, text, sub) {
+                setCount(0);
+                resultList.innerHTML = '<div class="no-result"><i class="ti ' + icon + '" aria-hidden="true"></i>' + text +
+                    (sub ? '<small>' + sub + '</small>' : '') + '</div>';
             }
 
             function searchTeam() {
@@ -1474,6 +1202,8 @@
                 loading.classList.add('show');
                 btn.disabled = true;
                 resultList.innerHTML = '';
+                setCount(0);
+                guide.hidden = true;
 
                 fetch('/certificate/search?q=' + encodeURIComponent(q))
                     .then(function (r) {
@@ -1482,11 +1212,16 @@
                     })
                     .then(function (data) {
                         var teams = (data && data.teams) || [];
-                        if (teams.length === 0) return showMessage('ti-search-off', 'ไม่พบทีมที่ค้นหา');
+                        if (teams.length === 0) {
+                            guide.hidden = false;
+                            return showMessage('ti-search-off', 'ไม่พบทีมที่ค้นหา', 'ลองพิมพ์ให้สั้นลง หรือค้นด้วยชื่อโรงเรียน / ชื่อโค้ช');
+                        }
+                        setCount(teams.length);
                         resultList.innerHTML = teams.map(teamHtml).join('');
                     })
                     .catch(function (error) {
                         console.error('Certificate search error:', error);
+                        guide.hidden = false;
                         showMessage('ti-alert-circle', 'เกิดข้อผิดพลาด กรุณาลองใหม่');
                     })
                     .then(function () {
@@ -1521,72 +1256,9 @@
             }
         })();
 
-        /* Mobile / tablet hamburger menu */
-        (function () {
-            var toggle = document.querySelector('.mobile-menu-toggle');
-            var mobileMenu = document.querySelector('.mobile-menu');
-            var competitionToggle = document.querySelector('.mobile-menu-competition-toggle');
-            var subMenu = document.querySelector('.mobile-submenu');
-            if (!toggle || !mobileMenu) return;
-
-            function closeMobileMenu() {
-                toggle.classList.remove('is-open');
-                toggle.setAttribute('aria-expanded', 'false');
-                toggle.setAttribute('aria-label', 'เปิดเมนู');
-                mobileMenu.classList.remove('is-open');
-                mobileMenu.setAttribute('aria-hidden', 'true');
-            }
-
-            toggle.addEventListener('click', function (e) {
-                e.stopPropagation();
-                var isOpen = mobileMenu.classList.toggle('is-open');
-                toggle.classList.toggle('is-open', isOpen);
-                toggle.setAttribute('aria-expanded', String(isOpen));
-                toggle.setAttribute('aria-label', isOpen ? 'ปิดเมนู' : 'เปิดเมนู');
-                mobileMenu.setAttribute('aria-hidden', String(!isOpen));
-            });
-
-            if (competitionToggle && subMenu) {
-                competitionToggle.addEventListener('click', function () {
-                    var isOpen = subMenu.classList.toggle('is-open');
-                    competitionToggle.classList.toggle('is-open', isOpen);
-                    competitionToggle.setAttribute('aria-expanded', String(isOpen));
-                });
-            }
-
-            mobileMenu.querySelectorAll('a').forEach(function (link) {
-                link.addEventListener('click', closeMobileMenu);
-            });
-
-            document.addEventListener('click', function (e) {
-                if (!mobileMenu.contains(e.target) && !toggle.contains(e.target)) closeMobileMenu();
-            });
-
-            document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape') closeMobileMenu();
-            });
-
-            window.addEventListener('resize', function () {
-                if (window.innerWidth > 1100) closeMobileMenu();
-            });
-        })();
-
-        /* Desktop dropdown (hover with small delay, click also works) */
-        document.querySelectorAll('.dropdown').forEach(function (dd) {
-            var menu = dd.querySelector('.dropdown-menu');
-            var btn = dd.querySelector('button');
-            var timer;
-
-            function show() { clearTimeout(timer); menu.style.display = 'block'; }
-            function hideSoon() { timer = setTimeout(function () { menu.style.display = 'none'; }, 200); }
-
-            dd.addEventListener('mouseenter', show);
-            dd.addEventListener('mouseleave', hideSoon);
-            btn.addEventListener('click', function () {
-                menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
-            });
-        });
     </script>
+
+<%- include('../partials/public-footer') %>
 
 </body>
 

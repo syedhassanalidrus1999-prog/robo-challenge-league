@@ -1,0 +1,70 @@
+/* =========================================================
+   Shared background for public pages (except the home hero)
+   Usage: <body class="site-bg"> + <link href="/css/public-bg.css">
+   - top: faded city image (same family as the home hero)
+   - whole page: soft blue glows + faint technical grid
+   ========================================================= */
+
+body.site-bg {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  background-color: var(--rcl-bg, #F3F7FC) !important;
+  background-image:
+    radial-gradient(900px 520px at 8% 22%, rgba(37, 99, 235, .07), transparent 70%),
+    radial-gradient(760px 480px at 94% 58%, rgba(242, 183, 5, .07), transparent 70%),
+    radial-gradient(820px 520px at 20% 96%, rgba(11, 42, 107, .05), transparent 70%),
+    linear-gradient(rgba(11, 42, 107, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(11, 42, 107, .035) 1px, transparent 1px) !important;
+  background-size: auto, auto, auto, 44px 44px, 44px 44px !important;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat !important;
+  background-position: 0 0 !important;
+}
+
+/* faded city image at the top of the page */
+body.site-bg::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 620px;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(243, 247, 252, .55) 0%, rgba(243, 247, 252, .78) 45%, #F3F7FC 100%),
+    url('/images/page-bg.jpg') center 38% / cover no-repeat;
+  background:
+    linear-gradient(180deg, rgba(243, 247, 252, .55) 0%, rgba(243, 247, 252, .78) 45%, #F3F7FC 100%),
+    image-set(url('/images/page-bg.webp') type('image/webp'), url('/images/page-bg.jpg') type('image/jpeg')) center 38% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
+  mask-image: linear-gradient(180deg, #000 55%, transparent);
+}
+
+/* wrappers that paint their own solid page color get out of the way */
+body.site-bg .page,
+body.site-bg .bg-page,
+body.site-bg main.reg-page {
+  background: transparent;
+}
+
+@media (max-width: 640px) {
+  body.site-bg::before {
+    height: 420px;
+    background-position: 62% 30%;
+  }
+
+  body.site-bg {
+    background-size: auto, auto, auto, 32px 32px, 32px 32px !important;
+  }
+}
+
+@media print {
+  body.site-bg {
+    background: #fff !important;
+  }
+
+  body.site-bg::before {
+    display: none;
+  }
+}

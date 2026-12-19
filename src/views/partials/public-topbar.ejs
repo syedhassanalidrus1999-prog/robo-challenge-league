@@ -1,0 +1,146 @@
+<%#
+  Public-site topbar (desktop nav + mobile/tablet menu).
+  Styles: /css/public-topbar.css (link it in the page <head>, before the page's own <style>)
+  Script: /js/public-topbar.js (loaded below)
+
+  Usage (in an EJS output tag):  include('../partials/public-topbar', { navActive: 'docs' })
+  navActive: '' (none) | 'register' | 'teams' | 'board' | 'docs' | 'preorder' | 'certificate'
+%>
+<%
+  var nav = (typeof navActive !== 'undefined' && navActive) ? navActive : '';
+  var compActive = nav === 'register' || nav === 'teams' || nav === 'board';
+  function on(key) { return nav === key ? ' active' : ''; }
+  function current(key) { return nav === key ? ' aria-current="page"' : ''; }
+%>
+<!-- TOPBAR -->
+<header class="topbar">
+  <a href="/" class="topbar-logo">
+    <img src="/RCL Logo.png" alt="RCL">
+  </a>
+
+  <button class="mobile-menu-toggle" type="button" aria-label="เปิดเมนู" aria-expanded="false">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <nav class="topbar-nav">
+    <a href="/" class="nav-link">
+      <span>HOME</span>
+      <span>หน้าหลัก</span>
+    </a>
+
+    <a href="/#about" class="nav-link">
+      <span>ABOUT US</span>
+      <span>เกี่ยวกับเรา</span>
+    </a>
+
+    <a href="/#awards" class="nav-link">
+      <span>AWARDS</span>
+      <span>รางวัล</span>
+    </a>
+
+    <div class="dropdown">
+      <button class="nav-link<%= compActive ? ' active' : '' %>" type="button">
+        <span>COMPETITION</span>
+        <span>การแข่งขัน <i class="ti ti-chevron-down"></i></span>
+      </button>
+
+      <div class="dropdown-menu">
+        <a href="/#tiers" class="dropdown-item<%= on('register') %>"><i class="ti ti-pencil-plus"></i>สมัครแข่งขัน</a>
+        <a href="/competition?view=teams" class="dropdown-item<%= on('teams') %>"><i class="ti ti-users"></i>ทีมที่สมัคร</a>
+        <a href="/competition?view=board" class="dropdown-item<%= on('board') %>"><i class="ti ti-chart-bar"></i>ผลสรุปคะแนน</a>
+      </div>
+    </div>
+
+    <a href="/docs" class="nav-link<%= on('docs') %>"<%- current('docs') %>>
+      <span>DOCUMENT</span>
+      <span>เอกสาร</span>
+    </a>
+
+    <a href="/preorder" class="nav-link<%= on('preorder') %>"<%- current('preorder') %>>
+      <span>PRE-ORDER MISSION</span>
+      <span>พรีออเดอร์สนามภารกิจ</span>
+    </a>
+
+    <a href="/certificate" class="nav-link certificate-btn<%= on('certificate') %>"<%- current('certificate') %>>
+      <span>CERTIFICATE</span>
+      <span>เกียรติบัตร</span>
+    </a>
+  </nav>
+
+  <div class="topbar-actions">
+    <% var ACC = typeof account !== 'undefined' && account ? account : null; %>
+    <% if (ACC) { %>
+      <a href="/my" class="btn-login is-account" title="บัญชีของฉัน">
+        <i class="ti ti-user-circle"></i>
+        <span><%= String(ACC.name || 'บัญชีของฉัน').split(' ')[0].slice(0, 14) %></span>
+      </a>
+    <% } else { %>
+      <a href="/account/login" class="btn-login">
+        <i class="ti ti-lock"></i>
+        <span>เข้าสู่ระบบ</span>
+      </a>
+    <% } %>
+  </div>
+
+  <!-- MOBILE / TABLET MENU -->
+  <div class="mobile-menu" aria-hidden="true">
+    <a href="/" class="mobile-menu-link">
+      <i class="ti ti-home"></i>
+      <span class="mobile-menu-link-text"><strong>HOME</strong><small>หน้าหลัก</small></span>
+    </a>
+
+    <a href="/#about" class="mobile-menu-link">
+      <i class="ti ti-info-circle"></i>
+      <span class="mobile-menu-link-text"><strong>ABOUT US</strong><small>เกี่ยวกับเรา</small></span>
+    </a>
+
+    <a href="/#awards" class="mobile-menu-link">
+      <i class="ti ti-award"></i>
+      <span class="mobile-menu-link-text"><strong>AWARDS</strong><small>รางวัล</small></span>
+    </a>
+
+    <button class="mobile-menu-competition-toggle<%= compActive ? ' active' : '' %>" type="button" aria-expanded="false">
+      <i class="ti ti-trophy"></i>
+      <span class="mobile-menu-link-text"><strong>COMPETITION</strong><small>การแข่งขัน</small></span>
+      <i class="ti ti-chevron-down mobile-chevron"></i>
+    </button>
+
+    <div class="mobile-submenu">
+      <a href="/#tiers"<%- nav === 'register' ? ' class="active"' : '' %>><i class="ti ti-pencil-plus"></i>สมัครแข่งขัน</a>
+      <a href="/competition?view=teams"<%- nav === 'teams' ? ' class="active"' : '' %>><i class="ti ti-users"></i>ทีมที่สมัคร</a>
+      <a href="/competition?view=board"<%- nav === 'board' ? ' class="active"' : '' %>><i class="ti ti-chart-bar"></i>ผลสรุปคะแนน</a>
+    </div>
+
+    <a href="/docs" class="mobile-menu-link<%= on('docs') %>"<%- current('docs') %>>
+      <i class="ti ti-file-text"></i>
+      <span class="mobile-menu-link-text"><strong>DOCUMENT</strong><small>เอกสาร</small></span>
+    </a>
+
+    <a href="/preorder" class="mobile-menu-link<%= on('preorder') %>"<%- current('preorder') %>>
+      <i class="ti ti-shopping-cart"></i>
+      <span class="mobile-menu-link-text"><strong>PRE-ORDER MISSION</strong><small>พรีออเดอร์สนามภารกิจ</small></span>
+    </a>
+
+    <a href="/certificate" class="mobile-menu-link<%= on('certificate') %>"<%- nav === 'certificate' ? current('certificate') : ' target="_blank"' %>>
+      <i class="ti ti-certificate"></i>
+      <span class="mobile-menu-link-text"><strong>CERTIFICATE</strong><small>เกียรติบัตร</small></span>
+    </a>
+
+    <div class="mobile-menu-divider"></div>
+
+    <% if (ACC) { %>
+      <a href="/my" class="mobile-menu-link mobile-login">
+        <i class="ti ti-user-circle"></i>
+        <span class="mobile-menu-link-text"><strong>บัญชีของฉัน</strong><small><%= ACC.name %></small></span>
+      </a>
+    <% } else { %>
+      <a href="/account/login" class="mobile-menu-link mobile-login">
+        <i class="ti ti-lock"></i>
+        <span class="mobile-menu-link-text"><strong>เข้าสู่ระบบ</strong><small>สมัครทีม · ชำระเงิน · ติดตามสถานะ</small></span>
+      </a>
+    <% } %>
+  </div>
+</header>
+<script src="/js/public-topbar.js?v=1" defer></script>

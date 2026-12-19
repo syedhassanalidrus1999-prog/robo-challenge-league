@@ -1,0 +1,63 @@
+/* =========================================================
+   RCL theme — the public site's central colours (from the RCL logo)
+   Change the theme's colours here, in one place.
+
+   Proportions: white/light-blue background 60% · blue 30% · gold 10%
+   Tier colours (green/blue/orange) are for tiers only, not decoration.
+
+   Uses html:root so it wins over each page's :root without editing every page.
+   ========================================================= */
+
+html:root {
+  /* brand */
+  --rcl-blue: #2563EB;        /* main: buttons, links, active items */
+  --rcl-blue-dark: #1D4ED8;
+  --rcl-blue-soft: #EFF6FF;
+  --rcl-navy: #0B2A6B;        /* dark: headings, dark bands */
+  --rcl-gold: #F2B705;        /* accent: awards, things to highlight */
+  --rcl-gold-dark: #8A5A00;   /* gold text on a light background (readable) */
+  --rcl-gold-soft: #FEF6DC;
+  --rcl-gold-line: #F5D78A;
+
+  /* surfaces & text */
+  --rcl-bg: #F3F7FC;          /* page background */
+  --rcl-surface: #FFFFFF;
+  --rcl-ink: #0F172A;
+  --rcl-text: #334155;
+  --rcl-muted: #64748B;
+  --rcl-line: #E2E8F0;
+
+  /* tiers */
+  --rcl-beginner: #16A34A;
+  --rcl-intermediate: #2563EB;
+  --rcl-advance: #EA580C;
+
+  /* maps onto the variable names each page already uses */
+  --primary: var(--rcl-blue);
+  --primary-dark: var(--rcl-blue-dark);
+  --primary-soft: var(--rcl-blue-soft);
+  --page: var(--rcl-bg);
+  --bg: var(--rcl-bg);
+  --muted: var(--rcl-muted);
+  --line: var(--rcl-line);
+}
+
+/* main page titles: dark navy on every page */
+body.site-bg .docs-hero h1,
+body.site-bg .page-title,
+body.site-bg .hero-title,
+body.site-bg .reg-hero-title,
+body.site-bg .section-title,
+body.site-bg .brand-heading h2 {
+  color: var(--rcl-navy);
+}
+
+/* the short line in front of a title uses the gold accent */
+body.site-bg .page-title::before {
+  background: var(--rcl-gold);
+}
+
+::selection {
+  background: rgba(242, 183, 5, .35);
+  color: var(--rcl-ink);
+}

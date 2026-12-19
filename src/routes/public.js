@@ -3,6 +3,14 @@ const querystring = require("querystring");
 const express = require("express");
 const router = express.Router();
 const { query } = require("../config/database");
+const { buildTierInfo } = require("../utils/tier-info");
+const { getPublicBrands } = require("./brands");
+const { getAboutVideos } = require("../utils/about-videos");
+const { getEventPhase, parseLocal } = require("../utils/event-phase");
+const { getTopWinners, getPublicRanking } = require("../utils/winners");
+const { requireAccount } = require("../middleware/account");
+const { ensureAccountTables } = require("../utils/accounts");
+
 
 // ─── Default prices (fallback) ────────────────────────────────────────────────
 var DEFAULT_PRICES = {
@@ -207,18 +215,30 @@ async function getPromoSettings() {
 // ─── GET / ───────────────────────────────────────────────────────────────────
 router.get("/", async (req, res) => {
   try {
-    const [teamsAll, scoresAll, settingsResult] = await Promise.all([
-      query("SELECT COUNT(*) as cnt FROM teams", []),
+    const [teamsAll, scoresAll, settingsResult, brands] = await Promise.all([
+      query("SELECT COUNT(*) as cnt FROM teams WHERE status = 'approved'", []),
       query("SELECT COUNT(DISTINCT team_id) as cnt FROM scores", []),
       query("SELECT * FROM settings", []),
+      getPublicBrands(),
     ]);
     const settings = {};
     settingsResult.rows.forEach(function (r) {
       settings[r.key] = r.value;
     });
+    const phase = getEventPhase(settings);
+    let winners = null;
+    if (phase === "done") {
+      try {
+        winners = await getTopWinners();
+      } catch (e) {
+        console.error(e); // ไม่มีผู้ชนะก็แสดงหน้าแรกได้ตามปกติ
+      }
+    }
     return res.render("public/index", {
       layout: "layouts/public",
       title: "หน้าหลัก",
+      phase,
+      winners,
       teamCount: parseInt(teamsAll.rows[0].cnt),
       scoredCount: parseInt(scoresAll.rows[0].cnt),
       eventDate: settings.event_date || null,
@@ -226,12 +246,17 @@ router.get("/", async (req, res) => {
       eventDateLabel: settings.event_date_label || null,
       registrationOpenDate: settings.registration_open_date || null,
       registrationCloseDate: settings.registration_close_date || null,
+      tierInfo: buildTierInfo(settings),
+      brands,
+      aboutVideos: getAboutVideos(settings),
     });
   } catch (err) {
     console.error(err);
     return res.render("public/index", {
       layout: "layouts/public",
       title: "หน้าหลัก",
+      phase: "open",
+      winners: null,
       teamCount: 0,
       scoredCount: 0,
       eventDate: null,
@@ -239,86 +264,92 @@ router.get("/", async (req, res) => {
       eventDateLabel: null,
       registrationOpenDate: null,
       registrationCloseDate: null,
+      tierInfo: buildTierInfo({}),
+      aboutVideos: getAboutVideos({}),
+      brands: await getPublicBrands(), // ไม่ throw — ถ้าโหลดไม่ได้จะคืนโลโก้ชุดเริ่มต้น
     });
   }
 });
 
-// ─── GET /register ────────────────────────────────────────────────────────────
-router.get("/register", async (req, res) => {
+// ─── Register page helper ─────────────────────────────────────────────────────
+// ทุกหน้าของ /register ใช้ข้อมูลชุดเดียวกัน: ข้อมูลรุ่นจากหลังบ้าน + สถานะการรับสมัคร
+// regState: open | upcoming | closed (ตามวันเปิด-ปิดรับสมัคร หรือปิดเองด้วย registration_open = "false")
+function thaiDateLabel(value, withTime) {
+  var d = parseLocal(value);
+  if (!d) return null;
+  var opts = { day: "numeric", month: "short", year: "2-digit", timeZone: "Asia/Bangkok" };
+  if (withTime && /T\d{2}:\d{2}/.test(String(value))) {
+    opts.hour = "2-digit";
+    opts.minute = "2-digit";
+  }
+  return d.toLocaleString("th-TH", opts) + (opts.hour ? " น." : "");
+}
+
+async function renderRegister(res, data) {
+  var settings = {};
   try {
-    const settingsResult = await query("SELECT * FROM settings", []);
-    const settings = {};
-    settingsResult.rows.forEach(function (r) {
+    var result = await query("SELECT key, value FROM settings", []);
+    result.rows.forEach(function (r) {
       settings[r.key] = r.value;
     });
-    return res.render("register/index", {
-      layout: false,
-      title: "สมัครแข่งขัน",
-      success: false,
-      teamId: null,
-      teamName: null,
-      tier: null,
-      formData: {},
-      errorMsg: null,
-      registrationOpen: settings.registration_open !== "false",
-    });
   } catch (err) {
-    console.error(err);
-    return res.render("register/index", {
-      layout: false,
-      title: "สมัครแข่งขัน",
-      success: false,
-      teamId: null,
-      teamName: null,
-      tier: null,
-      formData: {},
-      errorMsg: null,
-      registrationOpen: true,
-    });
+    console.error("Register settings error:", err);
   }
+
+  var phase = getEventPhase(settings);
+  var regState =
+    settings.registration_open === "false"
+      ? "closed"
+      : phase === "open" || phase === "upcoming"
+        ? phase
+        : "closed";
+
+  return res.render(
+    "register/index",
+    Object.assign(
+      {
+        layout: false,
+        title: "สมัครแข่งขัน",
+        success: false,
+        teamId: null,
+        teamName: null,
+        tier: null,
+        formData: {},
+        errorMsg: null,
+      },
+      data,
+      {
+        tierInfo: buildTierInfo(settings),
+        regState: regState,
+        registrationOpen: regState === "open",
+        regOpenLabel: thaiDateLabel(settings.registration_open_date, true),
+        regCloseLabel: thaiDateLabel(settings.registration_close_date, true),
+        eventDate: settings.event_date || null,
+        regFee: parseFloat(settings.registration_fee) || 2000,
+      },
+    ),
+  );
+}
+
+// ─── GET /register ────────────────────────────────────────────────────────────
+router.get("/register", function (req, res) {
+  return renderRegister(res, {});
 });
 
 // ─── GET /register/:tier ──────────────────────────────────────────────────────
-router.get("/register/:tier", async (req, res) => {
-  const validTiers = ["beginner", "intermediate", "advance"];
-  const tier = req.params.tier;
+// filling in the form needs login (an applicant account) → the team is linked to the account automatically
+router.get("/register/:tier", requireAccount, function (req, res) {
+  var validTiers = ["beginner", "intermediate", "advance"];
+  var tier = req.params.tier;
   if (!validTiers.includes(tier)) return res.redirect("/register");
-  try {
-    const settingsResult = await query("SELECT * FROM settings", []);
-    const settings = {};
-    settingsResult.rows.forEach(function (r) {
-      settings[r.key] = r.value;
-    });
-    return res.render("register/index", {
-      layout: false,
-      title: "สมัครแข่งขัน",
-      success: false,
-      teamId: null,
-      teamName: null,
-      tier,
-      formData: {},
-      errorMsg: null,
-      registrationOpen: settings.registration_open !== "false",
-    });
-  } catch (err) {
-    console.error(err);
-    return res.render("register/index", {
-      layout: false,
-      title: "สมัครแข่งขัน",
-      success: false,
-      teamId: null,
-      teamName: null,
-      tier,
-      formData: {},
-      errorMsg: null,
-      registrationOpen: true,
-    });
-  }
+  return renderRegister(res, {
+    tier: tier,
+    formData: { phone: req.account.phone || "", coach_email: req.account.email || "" },
+  });
 });
 
 // ─── POST /register ───────────────────────────────────────────────────────────
-router.post("/register", async (req, res) => {
-  console.log(req.body);
+router.post("/register", requireAccount, async (req, res) => {
   const {
     tier,
     name,
@@ -335,16 +366,13 @@ router.post("/register", async (req, res) => {
   } = req.body;
 
   if (!tier || !name || !institution || !phone) {
-    return res.render("register/index", {
-      layout: false,
-      title: "สมัครแข่งขัน",
+    return renderRegister(res, {
       success: false,
       teamId: null,
       teamName: null,
       tier: tier || null,
       formData: req.body,
       errorMsg: "กรุณากรอกข้อมูลให้ครบถ้วน",
-      registrationOpen: true,
     });
   }
   try {
@@ -357,8 +385,8 @@ router.post("/register", async (req, res) => {
       tier === "beginner" ? "B" : tier === "intermediate" ? "I" : "A";
     const id = "T" + String(num).padStart(3, "0") + "_" + prefix;
     await query(
-      `INSERT INTO teams (id, name, institution, phone, coach, coach_email, tier, student_1, student_1_dob, student_2, student_2_dob, student_3, student_3_dob, status)
-   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
+      `INSERT INTO teams (id, name, institution, phone, coach, coach_email, tier, student_1, student_1_dob, student_2, student_2_dob, student_3, student_3_dob, status, account_id)
+   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
       [
         id,
         name.trim(),
@@ -374,6 +402,7 @@ router.post("/register", async (req, res) => {
         student_3 ? student_3.trim() : null,
         student_3_dob || null,
         "pending",
+        req.account.id,
       ],
     );
     // หลัง await query INSERT teams ...
@@ -385,16 +414,13 @@ router.post("/register", async (req, res) => {
         `เบอร์: ${phone}`,
     ).catch((err) => console.error("LINE Notify error:", err));
 
-    return res.render("register/index", {
-      layout: false,
-      title: "สมัครแข่งขัน",
+    return renderRegister(res, {
       success: true,
       teamId: id,
       teamName: name,
       tier,
       formData: req.body,
       errorMsg: null,
-      registrationOpen: true,
     });
   } catch (err) {
     console.error(err);
@@ -403,83 +429,13 @@ router.post("/register", async (req, res) => {
     if (err.constraint === "unique_team_name_institution_tier") {
       errorMsg = "ชื่อทีมนี้ได้สมัครในรุ่นนี้ไปแล้ว กรุณาตรวจสอบข้อมูลอีกครั้ง";
     }
-    return res.render("register/index", {
-      layout: false,
-      title: "สมัครแข่งขัน",
+    return renderRegister(res, {
       success: false,
       teamId: null,
       teamName: null,
       tier: tier || null,
       formData: req.body,
       errorMsg,
-      registrationOpen: true,
-    });
-  }
-});
-
-// ─── GET /teams-list ──────────────────────────────────────────────────────────
-router.get("/teams-list", async (req, res) => {
-  const tier = req.query.tier || "beginner";
-  try {
-    const result = await query(
-      "SELECT * FROM teams WHERE status = 'approved' AND tier = $1 ORDER BY created_at ASC",
-      [tier],
-    );
-    return res.render("public/teams", {
-      layout: "layouts/public",
-      title: "ทีมแข่งขัน",
-      teams: result.rows,
-      activeTier: tier,
-    });
-  } catch (err) {
-    console.error(err);
-    return res.render("public/teams", {
-      layout: "layouts/public",
-      title: "ทีมแข่งขัน",
-      teams: [],
-      activeTier: tier,
-    });
-  }
-});
-
-// ─── GET /scoreboard ──────────────────────────────────────────────────────────
-router.get("/scoreboard", async (req, res) => {
-  const tier = req.query.tier || "beginner";
-  try {
-    const [ranked, maxScoreResult] = await Promise.all([
-      query(
-        `SELECT t.id, t.name, t.institution, t.tier,
-          s1.total_score as r1_score, s1.time_seconds as r1_time,
-          s2.total_score as r2_score, s2.time_seconds as r2_time,
-          GREATEST(COALESCE(s1.total_score,0), COALESCE(s2.total_score,0)) as best_score,
-          LEAST(COALESCE(s1.time_seconds, 999999), COALESCE(s2.time_seconds, 999999)) as best_time
-        FROM teams t
-        LEFT JOIN scores s1 ON s1.team_id = t.id AND s1.round = 1
-        LEFT JOIN scores s2 ON s2.team_id = t.id AND s2.round = 2
-        WHERE t.tier = $1 AND t.status = 'approved'
-        ORDER BY best_score DESC, best_time ASC`,
-        [tier],
-      ),
-      query("SELECT SUM(max_score) as total FROM criteria WHERE tier = $1", [
-        tier,
-      ]),
-    ]);
-    const maxScore = parseFloat(maxScoreResult.rows[0].total) || 0;
-    return res.render("public/scoreboard", {
-      layout: "layouts/public",
-      title: "ผลคะแนน",
-      teams: ranked.rows,
-      activeTier: tier,
-      maxScore,
-    });
-  } catch (err) {
-    console.error(err);
-    return res.render("public/scoreboard", {
-      layout: "layouts/public",
-      title: "ผลคะแนน",
-      teams: [],
-      activeTier: tier,
-      maxScore: 0,
     });
   }
 });
@@ -489,10 +445,32 @@ router.get("/competition", async (req, res) => {
   const view = req.query.view || "board";
   const activeTier = req.query.tier || "beginner";
   const timeStr = new Date().toLocaleTimeString("th-TH");
+
+  // จำนวนทีมที่อนุมัติแล้วของแต่ละรุ่น (แสดงบนแท็บ) — ถ้าโหลดไม่ได้ก็แค่ไม่แสดงตัวเลข
+  let tierCounts = {};
+  try {
+    const c = await query(
+      "SELECT tier, COUNT(*)::int AS n FROM teams WHERE status = 'approved' GROUP BY tier",
+      [],
+    );
+    c.rows.forEach(function (r) {
+      tierCounts[r.tier] = r.n;
+    });
+  } catch (err) {
+    console.error("Tier counts error:", err);
+  }
+
   try {
     if (view === "teams") {
+      // ดึงเฉพาะคอลัมน์ที่แสดงบนหน้า (ไม่ส่งเบอร์โทร / อีเมล / วันเกิด เข้า view)
       const result = await query(
-        "SELECT * FROM teams WHERE status = 'approved' AND tier = $1 ORDER BY created_at ASC",
+        `SELECT id, name, institution, tier,
+            (CASE WHEN COALESCE(TRIM(student_1), '') <> '' THEN 1 ELSE 0 END
+           + CASE WHEN COALESCE(TRIM(student_2), '') <> '' THEN 1 ELSE 0 END
+           + CASE WHEN COALESCE(TRIM(student_3), '') <> '' THEN 1 ELSE 0 END) AS members
+         FROM teams
+         WHERE status = 'approved' AND tier = $1
+         ORDER BY created_at ASC`,
         [activeTier],
       );
       return res.render("public/competition", {
@@ -501,34 +479,15 @@ router.get("/competition", async (req, res) => {
         view,
         activeTier,
         timeStr,
+        tierCounts,
         teams: result.rows,
         ranked: null,
         maxScore: 0,
       });
     } else {
       const [ranked, maxScoreResult] = await Promise.all([
-        query(
-          `SELECT t.id, t.name, t.institution, t.tier,
-            CASE WHEN s1.is_published = true THEN s1.total_score ELSE NULL END as r1_score,
-            CASE WHEN s1.is_published = true THEN s1.time_seconds ELSE NULL END as r1_time,
-            CASE WHEN s2.is_published = true THEN s2.total_score ELSE NULL END as r2_score,
-            CASE WHEN s2.is_published = true THEN s2.time_seconds ELSE NULL END as r2_time,
-            GREATEST(
-              CASE WHEN s1.is_published = true THEN COALESCE(s1.total_score,0) ELSE 0 END,
-              CASE WHEN s2.is_published = true THEN COALESCE(s2.total_score,0) ELSE 0 END
-            ) as best_score,
-            LEAST(
-              CASE WHEN s1.is_published = true THEN COALESCE(s1.time_seconds,999999) ELSE 999999 END,
-              CASE WHEN s2.is_published = true THEN COALESCE(s2.time_seconds,999999) ELSE 999999 END
-            ) as best_time
-          FROM teams t
-          LEFT JOIN scores s1 ON s1.team_id = t.id AND s1.round = 1
-          LEFT JOIN scores s2 ON s2.team_id = t.id AND s2.round = 2
-          WHERE t.tier = $1 AND t.status = 'approved'
-          ORDER BY best_score DESC, best_time ASC`,
-          [activeTier],
-        ),
-        query("SELECT SUM(max_score) as total FROM criteria WHERE tier = $1", [
+        getPublicRanking(activeTier), // กติกาเดียวกับหลังบ้าน / เกียรติบัตร (utils/winners.js)
+        query("SELECT SUM(COALESCE(max_score, 0) * COALESCE(max_pieces, 1)) as total FROM criteria WHERE tier = $1", [ // คะแนนเต็มจริง (คิดจำนวนชิ้นด้วย) — ตรงกับ getMaxScore ใน certificate.js
           activeTier,
         ]),
       ]);
@@ -538,8 +497,9 @@ router.get("/competition", async (req, res) => {
         view,
         activeTier,
         timeStr,
+        tierCounts,
         teams: null,
-        ranked: ranked.rows,
+        ranked: ranked,
         maxScore: parseFloat(maxScoreResult.rows[0].total) || 0,
       });
     }
@@ -551,6 +511,7 @@ router.get("/competition", async (req, res) => {
       view,
       activeTier,
       timeStr,
+      tierCounts,
       teams: [],
       ranked: [],
       maxScore: 0,
@@ -579,6 +540,19 @@ router.get("/docs", async (req, res) => {
     console.error(err);
   }
 
+  // ขนาดไฟล์ / วันที่อัปเดต — ให้ผู้ใช้รู้ว่าเป็นไฟล์ล่าสุดและใหญ่แค่ไหนก่อนโหลด
+  function fileSize(bytes) {
+    var n = Number(bytes);
+    if (!n) return null;
+    return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+  }
+  function thaiDate(d) {
+    if (!d) return null;
+    var dt = new Date(d);
+    if (isNaN(dt)) return null;
+    return dt.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "2-digit", timeZone: "Asia/Bangkok" });
+  }
+
   function makeDoc(key, fbTitle, fbDesc, icon, color, accent) {
     var row = rows[key];
     var title = (row && row.title) || fbTitle;
@@ -597,6 +571,9 @@ router.get("/docs", async (req, res) => {
       icon: icon,
       color: color,
       accent: accent,
+      size: row && row.file_url ? fileSize(row.file_size) : null,
+      updated: row && row.file_url ? thaiDate(row.updated_at) : null,
+      mustRead: key === "general_rules",
     };
   }
 
@@ -634,12 +611,23 @@ router.get("/docs", async (req, res) => {
 router.get("/preorder", async (req, res) => {
   const promo = await getPromoSettings();
   const tiers = buildTiers(promo.prices, promo.discounts, promo.soldOut);
+  // logged in → prefill the buyer's details from the account
+  let formData = {};
+  if (req.session.account) {
+    try {
+      await ensureAccountTables();
+      const a = (await query("SELECT display_name, phone, email FROM accounts WHERE id = $1", [req.session.account.id])).rows[0];
+      if (a) formData = { contact_name: a.display_name || "", phone: a.phone || "", email: a.email || "" };
+    } catch (e) {
+      console.error("preorder prefill:", e.message);
+    }
+  }
   return res.render("preorder/index", {
     layout: false,
     success: false,
     errorMsg: null,
     orderId: null,
-    formData: {},
+    formData,
     promoActive: promo.promoActive,
     promoEndDate: promo.promoEndDate,
     maxDiscount: promo.maxDiscount,
@@ -648,7 +636,7 @@ router.get("/preorder", async (req, res) => {
 });
 
 // ─── POST /preorder ───────────────────────────────────────────────────────────
-router.post("/preorder", async (req, res) => {
+router.post("/preorder", requireAccount, async (req, res) => {
   const promo = await getPromoSettings();
     const tiers = buildTiers(promo.prices, promo.discounts, promo.soldOut);
 
@@ -741,9 +729,9 @@ router.post("/preorder", async (req, res) => {
   totalPrice += shippingFee;
 
   try {
-    await query(
-      `INSERT INTO preorders (school_name, contact_name, phone, email, address, district, province, zipcode, note, items_json, total_price, shipping_method, receipt, receipt_name, receipt_address, receipt_zipcode, receipt_tax_id)
- VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
+    const inserted = await query(
+      `INSERT INTO preorders (school_name, contact_name, phone, email, address, district, province, zipcode, note, items_json, total_price, shipping_method, receipt, receipt_name, receipt_address, receipt_zipcode, receipt_tax_id, account_id)
+ VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) RETURNING id`,
       [
         school_name.trim(),
         contact_name.trim(),
@@ -762,8 +750,10 @@ router.post("/preorder", async (req, res) => {
         receipt_address ? receipt_address.trim() : null,
         receipt_zipcode ? receipt_zipcode.trim() : null,
         receipt_tax_id ? receipt_tax_id.trim() : null,
+        req.account.id,
       ],
     );
+    const insertedId = inserted.rows[0].id;
     // หลัง await query INSERT preorders ...
     const itemsParsed = JSON.parse(items_json || "{}");
     const itemsList = Object.entries(itemsParsed)
@@ -777,11 +767,7 @@ router.post("/preorder", async (req, res) => {
         `สินค้า:\n${itemsList}\n` +
         `ยอดรวม: ${totalPrice.toLocaleString()} บาท`,
     ).catch((err) => console.error("LINE Notify error:", err));
-    const newOrder = await query(
-      "SELECT id FROM preorders ORDER BY id DESC LIMIT 1",
-      [],
-    );
-    const orderId = newOrder.rows[0].id;
+    const orderId = insertedId; // id from RETURNING (the old way picked the newest row — wrong when 2 people order at once)
     return res.render("preorder/index", {
       layout: false,
       success: true,

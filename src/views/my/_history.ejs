@@ -1,0 +1,35 @@
+<%# Payment history table · locals: list, showItem (show the "item" column) %>
+<% if (!list.length) { %>
+  <div class="empty"><i class="ti ti-receipt-off"></i>ยังไม่มีประวัติการชำระเงิน</div>
+<% } else { %>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>วันที่ส่ง</th>
+          <% if (showItem) { %><th>รายการ</th><% } %>
+          <th class="num">ยอด (บาท)</th>
+          <th>สถานะ</th>
+          <th>สลิป</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% list.forEach(function (p) {
+             var L = { pending: PAY_LABEL.reviewing, approved: PAY_LABEL.paid, rejected: PAY_LABEL.rejected }[p.status]; %>
+          <tr>
+            <td><%= fmtDate(p.created_at, true) %><% if (p.transfer_at) { %><div class="row-sub" style="margin:0">โอน <%= fmtDate(p.transfer_at, true) %></div><% } %></td>
+            <% if (showItem) { %>
+              <td><%= p.kind === 'team' ? 'ค่าสมัครทีม ' + p.team_id : 'Pre-order #' + p.preorder_id %></td>
+            <% } %>
+            <td class="num"><%= fmtMoney(p.amount) %></td>
+            <td>
+              <span class="chip <%= L.cls %>"><i class="ti <%= L.icon %>"></i><%= p.status === 'approved' ? 'ตรวจแล้ว' : L.text %></span>
+              <% if (p.status === 'rejected' && p.reject_reason) { %><div class="reason">เหตุผล: <%= p.reject_reason %></div><% } %>
+            </td>
+            <td><a class="slip-thumb" href="<%= slipUrl(p.slip_public_id, p.slip_format) %>" target="_blank" rel="noopener" title="ดูสลิป"><img src="<%= slipUrl(p.slip_public_id, p.slip_format) %>" alt="สลิป" loading="lazy"></a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>

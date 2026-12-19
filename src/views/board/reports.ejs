@@ -1,0 +1,233 @@
+<%
+  var T = R.totals;
+  var TIER_COLOR = { beginner: '#16A34A', intermediate: '#2563EB', advance: '#EA580C' };
+  function fmt(n, d) {
+    if (n === null || n === undefined) return '—';
+    return Number(n).toLocaleString('th-TH', { maximumFractionDigits: d === undefined ? 2 : d });
+  }
+%>
+<style>
+  .rp { max-width: 1180px; }
+  .rp-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+  .rp-actions .rp-stamp { color: var(--slate3); font-size: 12px; margin-left: auto; }
+  .rp-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .rp-tile { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .rp-tile-lbl { color: var(--slate3); font-size: 12px; }
+  .rp-tile-val { font-size: 28px; font-weight: 700; line-height: 1.2; margin-top: 4px; color: var(--slate); }
+  .rp-tile-sub { color: var(--slate3); font-size: 12px; margin-top: 2px; }
+  .rp-hero .rp-tile-val { font-size: 48px; }
+  .rp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .rp-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px; min-width: 0; }
+  .rp-card h3 { font-size: 15px; font-weight: 700; margin: 0; color: var(--slate); }
+  .rp-card .rp-sub { color: var(--slate3); font-size: 12px; margin: 2px 0 12px; }
+  .rp-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--slate2); margin-top: 10px; }
+  .rp-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .rp-legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .rp-seg { display: flex; gap: 2px; height: 28px; }
+  .rp-seg div { border-radius: 4px; color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; padding-left: 8px; white-space: nowrap; overflow: visible; outline: none; }
+  .rp-seg div:hover, .rp-seg div:focus-visible { filter: brightness(1.08); box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--slate4); }
+  .rp-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .rp-chart text { font-family: 'Sarabun', sans-serif; fill: var(--slate3); font-size: 11px; }
+  .rp-chart .rp-strong { fill: var(--slate); font-weight: 700; }
+  .rp-mark { cursor: default; outline: none; }
+  .rp-mark:hover, .rp-mark:focus-visible { opacity: .82; }
+  .rp-tip { position: fixed; z-index: 2000; pointer-events: none; background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-md); padding: 8px 10px; font-size: 12px; color: var(--slate2); max-width: 280px; display: none; }
+  .rp-tip b { display: block; font-size: 15px; color: var(--slate); }
+  .rp-tip .k { display: inline-block; width: 12px; height: 2px; vertical-align: middle; margin-right: 6px; }
+  details.rp-table { margin-top: 10px; font-size: 12px; }
+  details.rp-table summary { cursor: pointer; color: var(--blue); font-weight: 600; }
+  .rp-t { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+  .rp-t th { text-align: left; background: #F8FAFC; color: var(--slate2); font-weight: 700; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+  .rp-t td { padding: 7px 8px; border-bottom: 1px solid #F1F5F9; vertical-align: top; }
+  .rp-t .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .rp-t tr.top td { background: #FFFBEB; }
+  .rp-tabs { display: flex; gap: 6px; margin: 0 0 10px; flex-wrap: wrap; }
+  .rp-tab { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 5px 14px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--slate2); display: inline-flex; align-items: center; gap: 6px; }
+  .rp-tab i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .rp-tab[aria-selected="true"] { background: var(--slate); color: #fff; border-color: var(--slate); }
+  .rp-panel[hidden] { display: none; }
+  .rp-scroll { overflow-x: auto; }
+  @media (max-width: 1000px) { .rp-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rp-hero { grid-column: 1 / -1; } .rp-grid { grid-template-columns: 1fr; } }
+</style>
+
+<div class="page-hd">
+  <div class="page-title"><span>รายงาน</span>สรุป</div>
+</div>
+
+<div class="rp">
+  <div class="rp-actions">
+    <a class="btn btn-primary" href="/board/reports/excel"><i class="ti ti-file-spreadsheet"></i> ดาวน์โหลด Excel (ฉบับเต็ม)</a>
+    <a class="btn btn-secondary" href="/board/reports/pdf"><i class="ti ti-file-type-pdf"></i> ดาวน์โหลด PDF</a>
+    <span class="rp-stamp">ข้อมูล ณ <%= R.generatedText %> · Excel มีข้อมูลติดต่อ/วันเกิด · PDF ไม่มี (ส่งต่อได้)</span>
+  </div>
+
+  <!-- ตัวเลขหลัก -->
+  <div class="rp-tiles">
+    <div class="rp-tile rp-hero">
+      <div class="rp-tile-lbl">ทีมที่สมัคร</div>
+      <div class="rp-tile-val"><%= fmt(T.teams) %></div>
+      <div class="rp-tile-sub">อนุมัติแล้ว <%= T.approved %> · รอพิจารณา <%= T.pending %> · ไม่อนุมัติ <%= T.rejected %></div>
+    </div>
+    <div class="rp-tile">
+      <div class="rp-tile-lbl">นักเรียน</div>
+      <div class="rp-tile-val"><%= fmt(T.students) %></div>
+      <div class="rp-tile-sub">เช็คอินแล้ว <%= fmt(T.checkedIn) %></div>
+    </div>
+    <div class="rp-tile">
+      <div class="rp-tile-lbl">โรงเรียน / สังกัด</div>
+      <div class="rp-tile-val"><%= fmt(T.institutions) %></div>
+      <div class="rp-tile-sub">ครูผู้ควบคุมทีม <%= fmt(T.coaches) %></div>
+    </div>
+    <div class="rp-tile">
+      <div class="rp-tile-lbl">ทีมที่มีคะแนนแล้ว</div>
+      <div class="rp-tile-val"><%= fmt(T.scoredTeams) %> / <%= fmt(T.teams) %></div>
+      <div class="rp-tile-sub">รอบ 1: <%= T.round1 %> · รอบ 2: <%= T.round2 %></div>
+    </div>
+    <div class="rp-tile">
+      <div class="rp-tile-lbl">รอบที่ยังไม่เผยแพร่</div>
+      <div class="rp-tile-val"><%= fmt(T.unpublishedRounds) %></div>
+      <div class="rp-tile-sub">จากทั้งหมด <%= T.round1 + T.round2 %> รอบที่บันทึก</div>
+    </div>
+  </div>
+
+  <div class="rp-grid">
+    <!-- ทีมแยกรุ่น -->
+    <div class="rp-card">
+      <h3>ทีมที่สมัครแยกรุ่น</h3>
+      <div class="rp-sub">สัดส่วนจากทั้งหมด <%= T.teams %> ทีม</div>
+      <div class="rp-seg" id="chartTiers" role="img" aria-label="ทีมที่สมัครแยกรุ่น"></div>
+      <div class="rp-legend">
+        <% R.overview.forEach(function (o) { %>
+          <span><i style="background:<%= TIER_COLOR[o.tier] %>"></i><%= o.label %></span>
+        <% }) %>
+      </div>
+      <details class="rp-table">
+        <summary>ดูเป็นตาราง</summary>
+        <table class="rp-t">
+          <tr><th>รุ่น</th><th class="num">ทีม</th><th class="num">นักเรียน</th><th class="num">โรงเรียน</th><th class="num">มีคะแนนแล้ว</th></tr>
+          <% R.overview.forEach(function (o) { %>
+            <tr><td><%= o.label %></td><td class="num"><%= o.teams %></td><td class="num"><%= o.students %></td><td class="num"><%= o.institutions %></td><td class="num"><%= o.scoredTeams %></td></tr>
+          <% }) %>
+        </table>
+      </details>
+    </div>
+
+    <!-- การสมัครสะสม -->
+    <div class="rp-card">
+      <h3>จำนวนทีมที่สมัครสะสม</h3>
+      <div class="rp-sub">นับตามวันที่สมัคร</div>
+      <div class="rp-chart" id="chartRegs"></div>
+      <details class="rp-table">
+        <summary>ดูเป็นตาราง</summary>
+        <table class="rp-t">
+          <tr><th>วันที่</th><th class="num">Beginner</th><th class="num">Intermediate</th><th class="num">Advance</th><th class="num">รวมวันนั้น</th><th class="num">สะสม</th></tr>
+          <% R.registrationsByDay.forEach(function (d) { %>
+            <tr><td><%= d.date %></td><td class="num"><%= d.beginner %></td><td class="num"><%= d.intermediate %></td><td class="num"><%= d.advance %></td><td class="num"><%= d.total %></td><td class="num"><%= d.cumulative %></td></tr>
+          <% }) %>
+        </table>
+      </details>
+    </div>
+  </div>
+
+  <!-- การกระจายคะแนน -->
+  <div class="rp-card" style="margin-bottom:16px">
+    <h3>คะแนนที่ดีที่สุดของแต่ละทีม</h3>
+    <div class="rp-sub">หนึ่งจุด = หนึ่งทีม · เส้นประ = คะแนนเฉลี่ยของรุ่น · แต่ละแถวเริ่มที่ 0 ถึงคะแนนเต็มของรุ่นนั้น</div>
+    <div class="rp-chart" id="chartScores"></div>
+    <div class="rp-legend">
+      <% R.overview.forEach(function (o) { %>
+        <span><i style="background:<%= TIER_COLOR[o.tier] %>;border-radius:50%"></i><%= o.label %></span>
+      <% }) %>
+    </div>
+    <details class="rp-table">
+      <summary>ดูเป็นตาราง</summary>
+      <table class="rp-t">
+        <tr><th>รุ่น</th><th class="num">คะแนนเต็ม</th><th class="num">สูงสุด</th><th class="num">เฉลี่ย</th><th class="num">ต่ำสุด</th><th class="num">ทีมที่มีคะแนน</th></tr>
+        <% R.overview.forEach(function (o) { %>
+          <tr><td><%= o.label %></td><td class="num"><%= fmt(o.maxScore) %></td><td class="num"><%= fmt(o.best) %></td><td class="num"><%= fmt(o.avg) %></td><td class="num"><%= fmt(o.low) %></td><td class="num"><%= o.scoredTeams %></td></tr>
+        <% }) %>
+      </table>
+    </details>
+  </div>
+
+  <!-- ผลแต่ละภารกิจ -->
+  <div class="rp-card" style="margin-bottom:16px">
+    <h3>ผลแต่ละภารกิจ</h3>
+    <div class="rp-sub">คะแนนเฉลี่ยเป็น % ของคะแนนเต็มของภารกิจ (ทุกรอบที่บันทึก) — แถบสั้น = ภารกิจที่ทีมส่วนใหญ่ทำได้ยาก</div>
+    <div class="rp-tabs" role="tablist" data-tabs="missions">
+      <% R.tiers.forEach(function (t, i) { %>
+        <button type="button" class="rp-tab" role="tab" aria-selected="<%= i === 0 %>" data-target="m-<%= t %>"><i style="background:<%= TIER_COLOR[t] %>"></i><%= R.tierLabel[t] %></button>
+      <% }) %>
+    </div>
+    <% R.tiers.forEach(function (t, i) { %>
+      <div class="rp-panel" id="m-<%= t %>" role="tabpanel" <%= i === 0 ? '' : 'hidden' %>>
+        <div class="rp-chart" data-missions="<%= t %>"></div>
+        <details class="rp-table">
+          <summary>ดูเป็นตาราง</summary>
+          <table class="rp-t">
+            <tr><th>ภารกิจ</th><th class="num">เต็ม</th><th class="num">เฉลี่ย</th><th class="num">% เฉลี่ย</th><th class="num">ได้เต็ม</th><th class="num">% ได้เต็ม</th></tr>
+            <% R.missionStats[t].forEach(function (m) { %>
+              <tr><td><%= m.mission %>. <%= m.name %></td><td class="num"><%= fmt(m.max) %></td><td class="num"><%= fmt(m.avg) %></td><td class="num"><%= fmt(m.avgPct, 1) %>%</td><td class="num"><%= m.fullCount %>/<%= m.rounds %></td><td class="num"><%= fmt(m.fullPct, 1) %>%</td></tr>
+            <% }) %>
+          </table>
+        </details>
+      </div>
+    <% }) %>
+  </div>
+
+  <!-- อันดับ -->
+  <div class="rp-card" style="margin-bottom:16px">
+    <h3>อันดับแยกรุ่น</h3>
+    <div class="rp-sub">เรียงตามคะแนนที่ดีที่สุดของ 2 รอบ ถ้าเท่ากันใช้เวลาที่น้อยกว่า (ลำดับเดียวกับหน้าสรุปผล)</div>
+    <div class="rp-tabs" role="tablist" data-tabs="ranking">
+      <% R.tiers.forEach(function (t, i) { %>
+        <button type="button" class="rp-tab" role="tab" aria-selected="<%= i === 0 %>" data-target="r-<%= t %>"><i style="background:<%= TIER_COLOR[t] %>"></i><%= R.tierLabel[t] %> (<%= R.ranking[t].length %>)</button>
+      <% }) %>
+    </div>
+    <% R.tiers.forEach(function (t, i) { %>
+      <div class="rp-panel rp-scroll" id="r-<%= t %>" role="tabpanel" <%= i === 0 ? '' : 'hidden' %>>
+        <table class="rp-t">
+          <tr><th class="num">อันดับ</th><th>ทีม</th><th>สังกัด</th><th class="num">รอบ 1</th><th class="num">รอบ 2</th><th class="num">ดีที่สุด</th><th class="num">เวลา</th><th>กรรมการ</th></tr>
+          <% R.ranking[t].forEach(function (x) { %>
+            <tr class="<%= x.rank !== null && x.rank <= 3 ? 'top' : '' %>">
+              <td class="num"><%= x.rank === null ? '—' : x.rank %></td>
+              <td><b><%= x.name %></b> <span style="color:var(--slate4)"><%= x.id %></span></td>
+              <td><%= x.institution %></td>
+              <td class="num"><%= x.r1 ? fmt(x.r1.score) : '—' %><%= x.r1 && !x.r1.published ? ' (ซ่อน)' : '' %></td>
+              <td class="num"><%= x.r2 ? fmt(x.r2.score) : '—' %><%= x.r2 && !x.r2.published ? ' (ซ่อน)' : '' %></td>
+              <td class="num"><b><%= x.best === null ? '—' : fmt(x.best) %></b></td>
+              <td class="num"><%= x.bestTimeText || '—' %></td>
+              <td><%= [x.r1 && x.r1.judge, x.r2 && x.r2.judge].filter(Boolean).filter(function (v, k, a) { return a.indexOf(v) === k; }).join(', ') || '—' %></td>
+            </tr>
+          <% }) %>
+        </table>
+      </div>
+    <% }) %>
+  </div>
+
+  <!-- โรงเรียน -->
+  <div class="rp-card" style="margin-bottom:16px">
+    <h3>สรุปตามโรงเรียน / สังกัด</h3>
+    <div class="rp-sub">ชื่อที่พิมพ์ต่างกันเล็กน้อย (ช่องว่าง / เครื่องหมายคำพูด / คำว่า "โรงเรียน") ถูกรวมเป็นแห่งเดียว</div>
+    <div class="rp-scroll">
+      <table class="rp-t">
+        <tr><th>โรงเรียน / สังกัด</th><th class="num">ทีม</th><th class="num">Beginner</th><th class="num">Intermediate</th><th class="num">Advance</th><th class="num">นักเรียน</th><th>อันดับดีที่สุด</th></tr>
+        <% R.institutions.forEach(function (it) { %>
+          <tr>
+            <td><%= it.name %></td>
+            <td class="num"><%= it.teams %></td>
+            <td class="num"><%= it.tiers.beginner %></td>
+            <td class="num"><%= it.tiers.intermediate %></td>
+            <td class="num"><%= it.tiers.advance %></td>
+            <td class="num"><%= it.students %></td>
+            <td><%= it.bestRank === null ? '—' : 'อันดับ ' + it.bestRank + ' ' + it.bestRankTier + ' (' + it.bestScoreTeam + ')' %></td>
+          </tr>
+        <% }) %>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="rp-tip" id="rpTip" role="tooltip"></div>
+<script type="application/json" id="rpData"><%- chartJson %></script>
+<script src="/js/reports-dashboard.js?v=1"></script>

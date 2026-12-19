@@ -1,17 +1,41 @@
-<% var TIER_INFO={ beginner: { label: 'Beginner' , emoji: '🌱' , color: '#16A34A' , soft: '#F0FDF4' , border: '#BBF7D0'
-    , desc: 'สำหรับผู้เริ่มต้น เหมาะกับนักเรียนที่เพิ่งเริ่มเรียนรู้การเขียนโปรแกรมและหุ่นยนต์' , age: 'ไม่เกิน 9 ปี' ,
-    robot: 'Botzees' , score: 215 }, intermediate: { label: 'Intermediate' , emoji: '🔥' , color: '#2563EB' ,
-    soft: '#EFF6FF' , border: '#BFDBFE' ,
-    desc: 'สำหรับระดับกลาง เหมาะกับนักเรียนที่มีประสบการณ์และต้องการความท้าทายมากขึ้น' , age: 'ไม่เกิน 12 ปี' ,
-    robot: 'ไม่จำกัดประเภท' , score: 150 }, advance: { label: 'Advance' , emoji: '🚀' , color: '#EA580C' ,
-    soft: '#FFF7ED' , border: '#FED7AA' ,
-    desc: 'สำหรับระดับสูง เหมาะกับนักเรียนที่มีทักษะและประสบการณ์สูง พร้อมรับความท้าทาย' , age: 'ไม่เกิน 18 ปี' ,
-    robot: 'ไม่จำกัดประเภท' , score: 125 } }; var isSuccess=typeof success !=='undefined' && success; var curTier=typeof
-    tier !=='undefined' && tier ? tier : null; var fd=typeof formData !=='undefined' && formData ? formData : {}; var
-    T=curTier && TIER_INFO[curTier] ? TIER_INFO[curTier] : TIER_INFO.advance; var themeStyle='--tier:' + T.color
-    + ';--tier-soft:' + T.soft + ';--tier-border:' + T.border; function fmtDob(v) { if (!v) return '' ; var d=new
-    Date(v); return isNaN(d) ? v : d.toLocaleDateString('th-TH', { day: 'numeric' , month: 'long' , year: 'numeric' });
-    } %>
+<%
+  // ข้อความ / สี ของแต่ละรุ่น — รุ่นอายุ หุ่นยนต์ คะแนนเต็ม รูปสนาม มาจากหลังบ้าน (tierInfo, /board/settings)
+  var TIER_INFO = {
+    beginner: { label: 'Beginner', emoji: '🌱', color: '#16A34A', soft: '#F0FDF4', border: '#BBF7D0',
+      desc: 'สำหรับผู้เริ่มต้น เหมาะกับนักเรียนที่เพิ่งเริ่มเรียนรู้การเขียนโปรแกรมและหุ่นยนต์',
+      age: 'ไม่เกิน 9 ปี', robot: 'Botzees', score: '210', img: '/images/beginner home.png' },
+    intermediate: { label: 'Intermediate', emoji: '🔥', color: '#2563EB', soft: '#EFF6FF', border: '#BFDBFE',
+      desc: 'สำหรับระดับกลาง เหมาะกับนักเรียนที่มีประสบการณ์และต้องการความท้าทายมากขึ้น',
+      age: 'ไม่เกิน 12 ปี', robot: 'ไม่จำกัดประเภทหุ่นยนต์', score: '180', img: '/images/intermediate home.png' },
+    advance: { label: 'Advance', emoji: '🚀', color: '#EA580C', soft: '#FFF7ED', border: '#FED7AA',
+      desc: 'สำหรับระดับสูง เหมาะกับนักเรียนที่มีทักษะและประสบการณ์สูง พร้อมรับความท้าทาย',
+      age: 'ไม่เกิน 18 ปี', robot: 'ไม่จำกัดประเภทหุ่นยนต์', score: '180', img: '/images/advance home.png' }
+  };
+  var TI = typeof tierInfo !== 'undefined' && tierInfo ? tierInfo : {};
+  Object.keys(TIER_INFO).forEach(function (k) {
+    var src = TI[k] || {};
+    ['age', 'robot', 'score', 'img'].forEach(function (f) { if (src[f]) TIER_INFO[k][f] = src[f]; });
+    var m = String(TIER_INFO[k].age).match(/\d+/);
+    TIER_INFO[k].ageMax = m ? m[0] : '';
+  });
+
+  var RS = typeof regState !== 'undefined' && regState ? regState : 'open';
+  var openLabel = typeof regOpenLabel !== 'undefined' ? regOpenLabel : null;
+  var closeLabel = typeof regCloseLabel !== 'undefined' ? regCloseLabel : null;
+  var evDate = typeof eventDate !== 'undefined' && eventDate ? eventDate : '';
+
+  var isSuccess = typeof success !== 'undefined' && success;
+  var curTier = typeof tier !== 'undefined' && tier ? tier : null;
+  var fd = typeof formData !== 'undefined' && formData ? formData : {};
+  var T = curTier && TIER_INFO[curTier] ? TIER_INFO[curTier] : TIER_INFO.advance;
+  var themeStyle = '--tier:' + T.color + ';--tier-soft:' + T.soft + ';--tier-border:' + T.border;
+  function fmtDob(v) {
+    if (!v) return '';
+    var d = new Date(v);
+    return isNaN(d) ? v : d.toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  function dateVal(v) { return String(v || '').trim().slice(0, 10); }
+%>
     <!DOCTYPE html>
     <html lang="th">
 
@@ -28,6 +52,10 @@
             rel="stylesheet">
         <link rel="stylesheet" href="/css/style.css">
         <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
+        <link rel="stylesheet" href="/css/public-topbar.css?v=1">
+        <link rel="stylesheet" href="/css/public-footer.css?v=1">
+    <link rel="stylesheet" href="/css/public-bg.css?v=2">
+    <link rel="stylesheet" href="/css/public-theme.css?v=1">
         <style>
             /* =========================================================
        RCL 2026 — REGISTER PAGE (tier select / form / success)
@@ -89,361 +117,7 @@
                 outline-offset: 2px;
             }
 
-            /* 02 — TOPBAR + DROPDOWN (solid on this page — no hero behind it) */
-            .topbar {
-                position: fixed;
-                inset: 0 0 auto;
-                z-index: 1000;
-                height: var(--topbar-h);
-                padding: 0 30px;
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                background: rgba(255, 255, 255, .92);
-                border-bottom: 1px solid rgba(226, 232, 240, .9);
-                box-shadow: 0 4px 18px rgba(15, 23, 42, .05);
-                backdrop-filter: blur(16px);
-                -webkit-backdrop-filter: blur(16px);
-            }
-
-            .topbar-logo {
-                flex: 0 0 auto;
-                display: inline-flex;
-                align-items: center;
-            }
-
-            .topbar-logo img {
-                display: block;
-                width: auto;
-                height: 58px;
-                max-width: 150px;
-                object-fit: contain;
-            }
-
-            .topbar-nav {
-                flex: 1 1 auto;
-                min-width: 0;
-                margin-left: 18px;
-                display: flex;
-                align-items: center;
-                gap: 2px;
-            }
-
-            .nav-link {
-                min-height: 52px;
-                padding: 0 14px;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                gap: 2px;
-                border: 0;
-                border-radius: 11px;
-                background: transparent;
-                color: #334155;
-                font-family: 'Kanit', sans-serif;
-                font-weight: 700;
-                letter-spacing: 1px;
-                line-height: 1.15;
-                white-space: nowrap;
-                cursor: pointer;
-                transition: color .2s ease, transform .2s ease;
-            }
-
-            .nav-link span:first-child {
-                font-size: 17px;
-                font-weight: 800;
-            }
-
-            .nav-link span:last-child {
-                display: flex;
-                align-items: center;
-                gap: 5px;
-                margin-top: 1px;
-                font-size: 12px;
-                font-weight: 600;
-                letter-spacing: .2px;
-            }
-
-            .nav-link:hover,
-            .nav-link.active {
-                color: var(--primary);
-                transform: translateY(-1px);
-            }
-
-            .certificate-btn {
-                min-width: 150px;
-                padding: 8px 16px;
-                border: 1px solid #F6D365;
-                border-radius: 999px;
-                background: linear-gradient(135deg, #FFF8D8, #FFF0B8);
-                color: #92400E;
-                box-shadow: 0 6px 16px rgba(180, 120, 20, .12);
-            }
-
-            .certificate-btn:hover {
-                background: linear-gradient(135deg, #FDE68A, #FCD34D);
-                border-color: #F59E0B;
-                color: #78350F;
-            }
-
-            .topbar-actions {
-                flex: 0 0 auto;
-                margin-left: auto;
-                display: flex;
-                align-items: center;
-                gap: 10px;
-            }
-
-            .btn-login {
-                min-height: 52px;
-                padding: 0 18px;
-                display: inline-flex;
-                align-items: center;
-                gap: 7px;
-                border: 1px solid #E2E8F0;
-                border-radius: 11px;
-                background: #fff;
-                color: #334155;
-                white-space: nowrap;
-                transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
-            }
-
-            .btn-login:hover {
-                background: #F8FAFC;
-                transform: translateY(-1px);
-                box-shadow: 0 8px 24px rgba(15, 23, 42, .07);
-            }
-
-            .dropdown {
-                position: relative;
-            }
-
-            .dropdown-menu {
-                position: absolute;
-                top: calc(100% + 8px);
-                left: 0;
-                z-index: 1100;
-                display: none;
-                min-width: 205px;
-                padding: 8px;
-                background: rgba(255, 255, 255, .98);
-                border: 1px solid #E2E8F0;
-                border-radius: 14px;
-                box-shadow: 0 18px 44px rgba(15, 23, 42, .14);
-            }
-
-            .dropdown-item {
-                min-height: 42px;
-                padding: 0 12px;
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                border-radius: 10px;
-                color: #334155;
-                font-size: 14px;
-                font-weight: 700;
-                white-space: nowrap;
-            }
-
-            .dropdown-item i {
-                color: #64748B;
-                font-size: 17px;
-            }
-
-            .dropdown-item:hover,
-            .dropdown-item.active {
-                background: var(--primary-soft);
-                color: var(--primary);
-            }
-
-            .dropdown-item.active i {
-                color: var(--primary);
-            }
-
-            /* 03 — MOBILE MENU (shown ≤1100px) */
-            .mobile-menu-toggle,
-            .mobile-menu {
-                display: none;
-            }
-
-            .mobile-menu-toggle {
-                margin-left: auto;
-                width: 44px;
-                height: 44px;
-                flex: 0 0 44px;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                gap: 5px;
-                border: 1px solid rgba(148, 163, 184, .35);
-                border-radius: 12px;
-                background: rgba(255, 255, 255, .92);
-                color: #1E3A8A;
-                box-shadow: 0 5px 16px rgba(15, 23, 42, .08);
-                cursor: pointer;
-                -webkit-tap-highlight-color: transparent;
-            }
-
-            .mobile-menu-toggle span {
-                width: 21px;
-                height: 2px;
-                border-radius: 999px;
-                background: currentColor;
-                transition: transform .22s ease, opacity .18s ease;
-            }
-
-            .mobile-menu-toggle.is-open span:nth-child(1) {
-                transform: translateY(7px) rotate(45deg);
-            }
-
-            .mobile-menu-toggle.is-open span:nth-child(2) {
-                opacity: 0;
-            }
-
-            .mobile-menu-toggle.is-open span:nth-child(3) {
-                transform: translateY(-7px) rotate(-45deg);
-            }
-
-            .mobile-menu {
-                position: fixed;
-                top: calc(var(--topbar-h) + 6px);
-                right: 12px;
-                z-index: 999;
-                width: min(380px, calc(100% - 24px));
-                max-height: calc(100dvh - var(--topbar-h) - 18px);
-                overflow-y: auto;
-                padding: 8px;
-                visibility: hidden;
-                opacity: 0;
-                pointer-events: none;
-                transform: translateY(-8px) scale(.985);
-                transform-origin: top right;
-                background: rgba(255, 255, 255, .98);
-                border: 1px solid #DBEAFE;
-                border-radius: 18px;
-                box-shadow: 0 20px 50px rgba(15, 23, 42, .18);
-                transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
-            }
-
-            .mobile-menu.is-open {
-                visibility: visible;
-                opacity: 1;
-                pointer-events: auto;
-                transform: none;
-            }
-
-            .mobile-menu-link,
-            .mobile-menu-competition-toggle {
-                width: 100%;
-                min-height: 50px;
-                padding: 9px 12px;
-                display: flex;
-                align-items: center;
-                gap: 11px;
-                border: 0;
-                border-radius: 12px;
-                background: transparent;
-                color: #334155;
-                font-family: 'Kanit', sans-serif;
-                font-size: 15px;
-                font-weight: 700;
-                text-align: left;
-                cursor: pointer;
-            }
-
-            .mobile-menu-link:hover,
-            .mobile-menu-competition-toggle:hover,
-            .mobile-menu-competition-toggle.active {
-                color: var(--primary);
-                background: var(--primary-soft);
-            }
-
-            .mobile-menu-link>i,
-            .mobile-menu-competition-toggle>i:first-child {
-                width: 28px;
-                flex: 0 0 28px;
-                display: grid;
-                place-items: center;
-                color: var(--primary);
-                font-size: 19px;
-            }
-
-            .mobile-menu-link-text {
-                min-width: 0;
-                display: flex;
-                flex-direction: column;
-                line-height: 1.15;
-            }
-
-            .mobile-menu-link-text strong {
-                font-size: 15px;
-                font-weight: 800;
-            }
-
-            .mobile-menu-link-text small {
-                margin-top: 2px;
-                color: #64748B;
-                font-size: 11px;
-                font-weight: 500;
-            }
-
-            .mobile-chevron {
-                margin-left: auto;
-                color: #64748B;
-                font-size: 17px;
-                transition: transform .2s ease;
-            }
-
-            .mobile-menu-competition-toggle.is-open .mobile-chevron {
-                transform: rotate(180deg);
-            }
-
-            .mobile-submenu {
-                display: none;
-                margin: 0 8px 6px 51px;
-                padding: 5px;
-                background: #F8FAFC;
-                border: 1px solid #E2E8F0;
-                border-radius: 12px;
-            }
-
-            .mobile-submenu.is-open {
-                display: block;
-            }
-
-            .mobile-submenu a {
-                min-height: 42px;
-                padding: 8px 10px;
-                display: flex;
-                align-items: center;
-                gap: 9px;
-                border-radius: 9px;
-                color: #475569;
-                font-size: 13px;
-                font-weight: 600;
-            }
-
-            .mobile-submenu a:hover,
-            .mobile-submenu a.active {
-                color: var(--primary);
-                background: var(--primary-soft);
-            }
-
-            .mobile-submenu a i {
-                color: #64748B;
-                font-size: 16px;
-            }
-
-            .mobile-menu-divider {
-                height: 1px;
-                margin: 6px 4px;
-                background: #E2E8F0;
-            }
-
-            .mobile-login>i {
-                color: #475569 !important;
-            }
+            /* 02–03 — TOPBAR + MOBILE MENU: see /css/public-topbar.css (markup: partials/public-topbar.ejs) */
 
             /* 04 — PAGE SHELL / HERO */
             .reg-page {
@@ -529,6 +203,10 @@
                 line-height: 1.5;
             }
 
+            .alert-error:focus {
+                outline: none;
+            }
+
             .alert-error i {
                 flex-shrink: 0;
                 margin-top: 2px;
@@ -543,33 +221,136 @@
                 gap: 20px;
             }
 
+            .reg-state {
+                max-width: 760px;
+                margin: 0 auto 18px;
+                padding: 14px 18px;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                border-radius: 16px;
+                font-size: 15px;
+            }
+
+            .reg-state > i {
+                flex: 0 0 auto;
+                width: 40px;
+                height: 40px;
+                display: grid;
+                place-items: center;
+                border-radius: 12px;
+                font-size: 21px;
+            }
+
+            .reg-state strong {
+                display: block;
+                font-size: 16px;
+            }
+
+            .reg-state span {
+                color: var(--muted);
+                font-size: 14px;
+            }
+
+            .reg-state.is-closed {
+                background: #fff;
+                border: 1px solid var(--line);
+                color: #334155;
+            }
+
+            .reg-state.is-closed > i {
+                background: #F1F5F9;
+                color: #475569;
+            }
+
+            .reg-state.is-upcoming {
+                background: #FFFBEB;
+                border: 1px solid #FDE68A;
+                color: #92400E;
+            }
+
+            .reg-state.is-upcoming > i {
+                background: #FEF3C7;
+                color: #B45309;
+            }
+
+            .reg-facts {
+                margin-bottom: 22px;
+                display: flex;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .reg-fact {
+                padding: 10px 16px 10px 12px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                background: #fff;
+                border: 1px solid var(--line);
+                border-radius: 14px;
+                box-shadow: 0 6px 16px rgba(15, 23, 42, .04);
+            }
+
+            .reg-fact > i {
+                width: 34px;
+                height: 34px;
+                display: grid;
+                place-items: center;
+                border-radius: 10px;
+                background: var(--primary-soft);
+                color: var(--primary);
+                font-size: 18px;
+            }
+
+            .reg-fact span {
+                display: block;
+                color: var(--muted);
+                font-size: 12px;
+                line-height: 1.3;
+            }
+
+            .reg-fact strong {
+                color: var(--ink);
+                font-size: 15px;
+                font-weight: 700;
+            }
+
+            .reg-fact.is-deadline > i {
+                background: #FEF2F2;
+                color: #DC2626;
+            }
+
+            .reg-fact.is-link {
+                transition: border-color .2s ease, box-shadow .2s ease;
+            }
+
+            .reg-fact.is-link strong {
+                color: var(--primary);
+            }
+
+            .reg-fact.is-link:hover {
+                border-color: #BFDBFE;
+                box-shadow: 0 0 0 3px rgba(37, 99, 235, .08);
+            }
+
             .tier-card {
                 --tier: #16A34A;
                 --tier-soft: #F0FDF4;
                 --tier-border: #BBF7D0;
                 position: relative;
                 overflow: hidden;
-                padding: 28px 22px 22px;
                 display: flex;
                 flex-direction: column;
-                align-items: center;
-                text-align: center;
-                background: linear-gradient(180deg, #fff, color-mix(in srgb, var(--tier-soft) 45%, white));
+                background: #fff;
                 border: 1px solid #DFE7F0;
                 border-radius: 22px;
                 box-shadow: 0 12px 30px rgba(15, 23, 42, .065);
                 transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
             }
 
-            .tier-card::before {
-                content: '';
-                position: absolute;
-                inset: 0 0 auto;
-                height: 6px;
-                background: var(--tier);
-            }
-
-            .tier-card:hover {
+            a.tier-card:hover {
                 transform: translateY(-6px);
                 border-color: var(--tier-border);
                 box-shadow: 0 0 0 3px color-mix(in srgb, var(--tier) 12%, transparent), 0 20px 44px rgba(15, 23, 42, .11);
@@ -587,27 +368,56 @@
                 --tier-border: #FED7AA;
             }
 
-            .tier-icon {
-                width: 62px;
-                height: 62px;
-                margin-bottom: 12px;
-                display: grid;
-                place-items: center;
-                border-radius: 18px;
+            .tier-img {
+                position: relative;
+                aspect-ratio: 16 / 9;
+                overflow: hidden;
                 background: var(--tier-soft);
-                font-size: 32px;
+                border-bottom: 4px solid var(--tier);
+            }
+
+            .tier-img img {
+                width: 100%;
+                height: 100%;
+                display: block;
+                object-fit: cover;
+                transition: transform .35s ease;
+            }
+
+            a.tier-card:hover .tier-img img {
+                transform: scale(1.04);
+            }
+
+            .tier-age {
+                position: absolute;
+                left: 12px;
+                bottom: 10px;
+                padding: 4px 11px;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, .94);
+                color: var(--tier);
+                font-size: 13px;
+                font-weight: 700;
+                box-shadow: 0 4px 12px rgba(15, 23, 42, .12);
+            }
+
+            .tier-body {
+                flex: 1;
+                padding: 18px 20px 20px;
+                display: flex;
+                flex-direction: column;
             }
 
             .tier-name {
                 margin-bottom: 6px;
                 color: var(--tier);
-                font-size: 26px;
+                font-size: 24px;
                 font-weight: 800;
+                line-height: 1.2;
             }
 
             .tier-desc {
-                min-height: 66px;
-                margin-bottom: 14px;
+                margin-bottom: 12px;
                 color: var(--muted);
                 font-size: 14px;
                 line-height: 1.6;
@@ -617,11 +427,10 @@
                 width: 100%;
                 margin-bottom: 16px;
                 display: grid;
-                gap: 0;
             }
 
             .tier-fact {
-                padding: 9px 4px;
+                padding: 9px 2px;
                 display: flex;
                 justify-content: space-between;
                 gap: 10px;
@@ -634,7 +443,7 @@
             }
 
             .tier-fact span:last-child {
-                color: var(--tier);
+                color: var(--ink);
                 font-weight: 600;
                 text-align: right;
             }
@@ -647,22 +456,35 @@
                 align-items: center;
                 justify-content: center;
                 gap: 7px;
-                border: 1px solid var(--tier-border);
+                border: 1px solid var(--tier);
                 border-radius: 12px;
-                background: var(--tier-soft);
-                color: var(--tier);
+                background: var(--tier);
+                color: #fff;
                 font-size: 17px;
                 font-weight: 700;
-                transition: background .2s ease, color .2s ease;
+                transition: filter .2s ease;
             }
 
-            .tier-card:hover .tier-cta {
-                background: var(--tier);
-                border-color: var(--tier);
-                color: #fff;
+            a.tier-card:hover .tier-cta {
+                filter: brightness(.94);
+            }
+
+            .tier-cta.is-muted {
+                background: var(--tier-soft);
+                border-color: var(--tier-border);
+                color: var(--tier);
+            }
+
+            .tier-cta.is-disabled {
+                background: #F1F5F9;
+                border-color: var(--line);
+                color: #64748B;
+                font-size: 15px;
             }
 
             .info-strip {
+                max-width: 900px;
+                margin: 0 auto;
                 padding: 14px 18px;
                 display: flex;
                 align-items: flex-start;
@@ -684,6 +506,11 @@
 
             .info-strip strong {
                 color: var(--green);
+            }
+
+            .info-strip a {
+                text-decoration: underline;
+                text-underline-offset: 2px;
             }
 
             /* 06 — FORM */
@@ -818,43 +645,222 @@
                 gap: 12px 14px;
             }
 
-            .fee-grid {
-                display: grid;
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-                gap: 10px;
+            .reg-page.is-form {
+                --content: 1080px;
             }
 
-            .fee-item {
-                padding: 14px 10px;
+            .form-layout {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 300px;
+                align-items: start;
+                gap: 22px;
+            }
+
+            .form-aside {
+                position: sticky;
+                top: calc(var(--topbar-h) + 18px);
+                display: grid;
+                gap: 14px;
+            }
+
+            .aside-card {
+                padding: 16px 18px;
                 background: #fff;
                 border: 1px solid var(--line);
-                border-radius: 12px;
+                border-radius: 18px;
+                box-shadow: 0 10px 26px rgba(15, 23, 42, .06);
+            }
+
+            .aside-card h3 {
+                margin-bottom: 8px;
+                display: flex;
+                align-items: center;
+                gap: 7px;
+                color: var(--ink);
+                font-size: 16px;
+                font-weight: 700;
+            }
+
+            .aside-card h3 i {
+                color: var(--tier);
+                font-size: 19px;
+            }
+
+            .aside-tier {
+                padding: 0;
+                overflow: hidden;
+            }
+
+            .aside-tier img {
+                width: 100%;
+                aspect-ratio: 16 / 9;
+                display: block;
+                object-fit: cover;
+                border-bottom: 4px solid var(--tier);
+            }
+
+            .aside-specs {
+                padding: 6px 18px 10px;
+            }
+
+            .aside-specs div {
+                padding: 8px 0;
+                display: flex;
+                justify-content: space-between;
+                gap: 10px;
+                font-size: 14px;
+            }
+
+            .aside-specs div + div {
+                border-top: 1px solid #EEF2F7;
+            }
+
+            .aside-specs dt {
+                color: var(--muted);
+            }
+
+            .aside-specs dd {
+                color: var(--ink);
+                font-weight: 600;
+                text-align: right;
+            }
+
+            .aside-fee {
+                color: var(--tier);
+                font-size: 30px;
+                font-weight: 800;
+                line-height: 1.1;
+            }
+
+            .aside-fee small {
+                color: var(--muted);
+                font-size: 14px;
+                font-weight: 600;
+            }
+
+            .aside-note {
+                margin-top: 6px;
+                color: var(--muted);
+                font-size: 13px;
+                line-height: 1.55;
+            }
+
+            .aside-deadline {
+                margin-top: 10px;
+                padding: 7px 10px;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                border-radius: 10px;
+                background: #FEF2F2;
+                color: #B91C1C;
+                font-size: 13.5px;
+                font-weight: 600;
+            }
+
+            .check-list {
+                list-style: none;
+                display: grid;
+                gap: 8px;
+            }
+
+            .check-list li {
+                position: relative;
+                padding-left: 24px;
+                color: #334155;
+                font-size: 14px;
+                line-height: 1.5;
+            }
+
+            .check-list li::before {
+                content: '';
+                position: absolute;
+                left: 2px;
+                top: 4px;
+                width: 14px;
+                height: 14px;
+                border-radius: 4px;
+                border: 2px solid var(--tier-border);
+                background: var(--tier-soft);
+            }
+
+            .check-list a {
+                color: var(--tier);
+                font-weight: 600;
+                text-decoration: underline;
+                text-underline-offset: 2px;
+            }
+
+            .age-hint {
+                min-height: 0;
+                font-size: 12.5px;
+                line-height: 1.45;
+            }
+
+            .age-hint.is-ok {
+                color: #15803D;
+            }
+
+            .age-hint.is-warn {
+                color: #B45309;
+                font-weight: 600;
+            }
+
+            .member-block.is-optional {
+                background: #fff;
+                border-style: dashed;
+            }
+
+            .btn:disabled {
+                opacity: .7;
+                cursor: wait;
+                transform: none;
+            }
+
+            .spin {
+                display: inline-block;
+                animation: spin 1s linear infinite;
+            }
+
+            @keyframes spin {
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+
+            .reg-closed-card {
+                max-width: 620px;
+                margin: 0 auto;
+                padding: 32px 26px;
+                background: #fff;
+                border: 1px solid var(--line);
+                border-top: 5px solid var(--tier);
+                border-radius: 22px;
+                box-shadow: 0 18px 44px rgba(15, 23, 42, .08);
                 text-align: center;
             }
 
-            .fee-label {
-                color: var(--muted);
-                font-size: 13px;
-                font-weight: 600;
+            .reg-closed-icon {
+                width: 60px;
+                height: 60px;
+                margin: 0 auto 12px;
+                display: grid;
+                place-items: center;
+                border-radius: 18px;
+                background: var(--tier-soft);
+                color: var(--tier);
+                font-size: 30px;
             }
 
-            .fee-value {
-                margin-top: 2px;
-                color: var(--tier);
+            .reg-closed-card h2 {
                 font-size: 24px;
                 font-weight: 800;
-                line-height: 1.2;
             }
 
-            .fee-value small {
-                font-size: 13px;
-                font-weight: 600;
-            }
-
-            .fee-note {
-                margin-top: 2px;
-                color: #94A3B8;
-                font-size: 12px;
+            .reg-closed-card p {
+                margin: 6px 0 20px;
+                color: var(--muted);
+                font-size: 15px;
             }
 
             .form-actions {
@@ -995,48 +1001,93 @@
                 padding: 24px 30px 30px;
             }
 
-            .line-box {
-                margin-bottom: 18px;
-                padding: 16px 18px;
+            .success-id-row {
                 display: flex;
                 align-items: center;
-                justify-content: space-between;
-                gap: 18px;
-                background: linear-gradient(180deg, #F0FDF4, #F7FFF9);
-                border: 1px solid #BBF7D0;
-                border-radius: 16px;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .copy-btn {
+                min-height: 44px;
+                padding: 0 14px;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                border: 1px solid #DBEAFE;
+                border-radius: 12px;
+                background: #fff;
+                color: var(--primary);
+                font-size: 15px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: background .15s ease;
+            }
+
+            .copy-btn:hover {
+                background: var(--primary-soft);
+            }
+
+            .copy-btn.is-done {
+                border-color: #BBF7D0;
+                color: var(--green);
+            }
+
+            .next-steps {
+                margin-bottom: 18px;
+                list-style: none;
+                display: grid;
+                gap: 10px;
                 text-align: left;
             }
 
-            .line-box-left {
+            .next-steps li {
+                padding: 12px 14px;
                 display: flex;
-                align-items: flex-start;
+                align-items: center;
                 gap: 12px;
+                background: #fff;
+                border: 1px solid var(--line);
+                border-radius: 14px;
             }
 
-            .line-icon {
+            .next-steps li.is-main {
+                background: linear-gradient(180deg, #F0FDF4, #F7FFF9);
+                border-color: #BBF7D0;
+            }
+
+            .next-steps li > div {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .next-steps strong {
+                display: block;
+                color: var(--ink);
+                font-size: 15.5px;
+            }
+
+            .next-steps small {
+                color: var(--muted);
+                font-size: 13.5px;
+            }
+
+            .step-num {
                 flex: 0 0 auto;
-                width: 42px;
-                height: 42px;
+                width: 30px;
+                height: 30px;
                 display: grid;
                 place-items: center;
-                border-radius: 12px;
+                border-radius: 50%;
+                background: var(--primary-soft);
+                color: var(--primary);
+                font-weight: 800;
+            }
+
+            .is-main .step-num {
                 background: #DCFCE7;
                 color: var(--green);
-                font-size: 24px;
-            }
-
-            .line-box-title {
-                margin-bottom: 2px;
-                color: #15803D;
-                font-size: 16px;
-                font-weight: 700;
-            }
-
-            .line-copy {
-                color: #166534;
-                font-size: 14px;
-                line-height: 1.55;
             }
 
             .line-id {
@@ -1045,18 +1096,23 @@
                 display: inline-flex;
                 align-items: center;
                 gap: 6px;
-                background: #fff;
-                border: 1px solid #BBF7D0;
+                background: var(--green);
                 border-radius: 10px;
-                color: var(--green);
-                font-size: 18px;
+                color: #fff;
+                font-size: 16px;
                 font-weight: 700;
                 white-space: nowrap;
-                transition: background .15s ease;
+                transition: filter .15s ease;
             }
 
             .line-id:hover {
-                background: #DCFCE7;
+                filter: brightness(.94);
+            }
+
+            .info-foot {
+                margin-top: 10px;
+                color: #94A3B8;
+                font-size: 13px;
             }
 
             .info-card {
@@ -1130,30 +1186,15 @@
                 white-space: nowrap;
             }
 
-            .status-note {
-                margin: 18px 0;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 8px;
-                color: var(--muted);
-                font-size: 14px;
-            }
-
-            .status-dot {
-                flex: 0 0 auto;
-                width: 8px;
-                height: 8px;
-                border-radius: 50%;
-                background: #F59E0B;
-                box-shadow: 0 0 0 4px #FEF3C7;
-            }
-
             .action-row {
                 display: flex;
                 justify-content: center;
                 flex-wrap: wrap;
                 gap: 10px;
+            }
+
+            .info-card + .action-row {
+                margin-top: 20px;
             }
 
             .action-row .btn-primary {
@@ -1170,61 +1211,10 @@
             }
 
             /* 08 — RESPONSIVE */
-            @media (min-width: 1440px) {
-                .topbar {
-                    padding-inline: 48px;
-                }
-
-                .topbar-nav {
-                    margin-left: 22px;
-                    gap: 4px;
-                }
-
-                .nav-link {
-                    padding-inline: 16px;
-                }
-            }
 
             @media (max-width: 1199px) {
                 :root {
                     --gutter: 20px;
-                }
-
-                .topbar {
-                    padding-inline: 20px;
-                }
-
-                .topbar-logo img {
-                    height: 54px;
-                    max-width: 136px;
-                }
-
-                .topbar-nav {
-                    margin-left: 10px;
-                    gap: 0;
-                }
-
-                .nav-link {
-                    padding-inline: 9px;
-                    letter-spacing: .5px;
-                }
-
-                .nav-link span:first-child {
-                    font-size: 15px;
-                }
-
-                .nav-link span:last-child {
-                    font-size: 10px;
-                }
-
-                .certificate-btn {
-                    min-width: 126px;
-                    padding-inline: 12px;
-                }
-
-                .btn-login {
-                    padding-inline: 13px;
-                    font-size: 14px;
                 }
             }
 
@@ -1232,23 +1222,20 @@
                 :root {
                     --topbar-h: 70px;
                 }
+            }
 
-                .topbar-nav,
-                .topbar-actions {
+            @media (max-width: 960px) {
+                .form-layout {
+                    grid-template-columns: 1fr;
+                }
+
+                .form-aside {
+                    position: static;
+                    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+                }
+
+                .aside-tier {
                     display: none;
-                }
-
-                .mobile-menu-toggle {
-                    display: flex;
-                }
-
-                .mobile-menu {
-                    display: block;
-                }
-
-                .topbar-logo img {
-                    height: 50px;
-                    max-width: 124px;
                 }
             }
 
@@ -1258,25 +1245,12 @@
                     max-width: 520px;
                     margin-inline: auto;
                 }
-
-                .tier-desc {
-                    min-height: 0;
-                }
             }
 
             @media (max-width: 640px) {
                 :root {
                     --gutter: 12px;
                     --topbar-h: 60px;
-                }
-
-                .topbar {
-                    padding: 0 12px;
-                }
-
-                .topbar-logo img {
-                    height: 42px;
-                    max-width: 90px;
                 }
 
                 .reg-page {
@@ -1316,8 +1290,7 @@
                 }
 
                 .form-grid,
-                .member-fields,
-                .fee-grid {
+                .member-fields {
                     grid-template-columns: 1fr;
                 }
 
@@ -1335,26 +1308,17 @@
                     font-size: 14px;
                 }
 
+                /* ::before เป็น grid item แยก → ใช้ flex ให้อยู่บรรทัดเดียว */
+                .member-num {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 4px;
+                    white-space: nowrap;
+                }
+
                 .member-num::before {
                     content: 'คนที่ ';
                     font-weight: 600;
-                }
-
-                .fee-item {
-                    display: flex;
-                    align-items: baseline;
-                    justify-content: space-between;
-                    gap: 8px;
-                    text-align: left;
-                    padding: 12px 14px;
-                }
-
-                .fee-note {
-                    display: none;
-                }
-
-                .fee-value {
-                    font-size: 20px;
                 }
 
                 /* 16px inputs stop iOS from zooming in on focus */
@@ -1388,15 +1352,6 @@
                     padding: 18px 14px 22px;
                 }
 
-                .line-box {
-                    flex-direction: column;
-                    align-items: stretch;
-                }
-
-                .line-id {
-                    justify-content: center;
-                }
-
                 .info-grid {
                     grid-template-columns: 1fr;
                     gap: 12px;
@@ -1407,6 +1362,32 @@
                     gap: 2px;
                 }
 
+                .reg-facts {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                }
+
+                .reg-fact {
+                    padding: 10px;
+                }
+
+                .reg-fact strong {
+                    font-size: 14px;
+                }
+
+                .next-steps li {
+                    flex-wrap: wrap;
+                }
+
+                .next-steps .line-id {
+                    width: 100%;
+                    justify-content: center;
+                }
+
+                .reg-closed-card {
+                    padding: 26px 16px;
+                }
+
                 .action-row .btn {
                     width: 100%;
                 }
@@ -1414,127 +1395,9 @@
         </style>
     </head>
 
-    <body>
+    <body class="site-bg">
 
-        <!-- TOPBAR -->
-        <header class="topbar">
-            <a href="/" class="topbar-logo">
-                <img src="/RCL Logo.png" alt="RCL">
-            </a>
-
-            <button class="mobile-menu-toggle" type="button" aria-label="เปิดเมนู" aria-expanded="false">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-
-            <nav class="topbar-nav">
-                <a href="/" class="nav-link">
-                    <span>HOME</span>
-                    <span>หน้าหลัก</span>
-                </a>
-
-                <a href="/#about" class="nav-link">
-                    <span>ABOUT US</span>
-                    <span>เกี่ยวกับเรา</span>
-                </a>
-
-                <a href="/#awards" class="nav-link">
-                    <span>AWARDS</span>
-                    <span>รางวัล</span>
-                </a>
-
-                <div class="dropdown">
-                    <button class="nav-link active" type="button">
-                        <span>COMPETITION</span>
-                        <span>การแข่งขัน <i class="ti ti-chevron-down"></i></span>
-                    </button>
-
-                    <div class="dropdown-menu">
-                        <a href="/#tiers" class="dropdown-item active"><i class="ti ti-pencil-plus"></i>สมัครแข่งขัน</a>
-                        <a href="/competition?view=teams" class="dropdown-item"><i
-                                class="ti ti-users"></i>ทีมที่สมัคร</a>
-                        <a href="/competition?view=board" class="dropdown-item"><i
-                                class="ti ti-chart-bar"></i>ผลสรุปคะแนน</a>
-                    </div>
-                </div>
-
-                <a href="/docs" class="nav-link">
-                    <span>DOCUMENT</span>
-                    <span>เอกสาร</span>
-                </a>
-
-                <a href="/preorder" class="nav-link">
-                    <span>PRE-ORDER MISSION</span>
-                    <span>พรีออเดอร์สนามภารกิจ</span>
-                </a>
-
-                <a href="/certificate" class="nav-link certificate-btn">
-                    <span>CERTIFICATE</span>
-                    <span>เกียรติบัตร</span>
-                </a>
-            </nav>
-
-            <div class="topbar-actions">
-                <a href="/auth/login" class="btn-login">
-                    <i class="ti ti-lock"></i>
-                    <span>เข้าสู่ระบบ</span>
-                </a>
-            </div>
-
-            <!-- MOBILE / TABLET MENU -->
-            <div class="mobile-menu" aria-hidden="true">
-                <a href="/" class="mobile-menu-link">
-                    <i class="ti ti-home"></i>
-                    <span class="mobile-menu-link-text"><strong>HOME</strong><small>หน้าหลัก</small></span>
-                </a>
-
-                <a href="/#about" class="mobile-menu-link">
-                    <i class="ti ti-info-circle"></i>
-                    <span class="mobile-menu-link-text"><strong>ABOUT US</strong><small>เกี่ยวกับเรา</small></span>
-                </a>
-
-                <a href="/#awards" class="mobile-menu-link">
-                    <i class="ti ti-award"></i>
-                    <span class="mobile-menu-link-text"><strong>AWARDS</strong><small>รางวัล</small></span>
-                </a>
-
-                <button class="mobile-menu-competition-toggle active" type="button" aria-expanded="false">
-                    <i class="ti ti-trophy"></i>
-                    <span class="mobile-menu-link-text"><strong>COMPETITION</strong><small>การแข่งขัน</small></span>
-                    <i class="ti ti-chevron-down mobile-chevron"></i>
-                </button>
-
-                <div class="mobile-submenu">
-                    <a href="/#tiers"><i class="ti ti-pencil-plus"></i>สมัครแข่งขัน</a>
-                    <a href="/competition?view=teams"><i class="ti ti-users"></i>ทีมที่สมัคร</a>
-                    <a href="/competition?view=board"><i class="ti ti-chart-bar"></i>ผลสรุปคะแนน</a>
-                </div>
-
-                <a href="/docs" class="mobile-menu-link">
-                    <i class="ti ti-file-text"></i>
-                    <span class="mobile-menu-link-text"><strong>DOCUMENT</strong><small>เอกสาร</small></span>
-                </a>
-
-                <a href="/preorder" class="mobile-menu-link">
-                    <i class="ti ti-shopping-cart"></i>
-                    <span class="mobile-menu-link-text"><strong>PRE-ORDER
-                            MISSION</strong><small>พรีออเดอร์สนามภารกิจ</small></span>
-                </a>
-
-                <a href="/certificate" class="mobile-menu-link" target="_blank">
-                    <i class="ti ti-certificate"></i>
-                    <span class="mobile-menu-link-text"><strong>CERTIFICATE</strong><small>เกียรติบัตร</small></span>
-                </a>
-
-                <div class="mobile-menu-divider"></div>
-
-                <a href="/auth/login" class="mobile-menu-link mobile-login">
-                    <i class="ti ti-lock"></i>
-                    <span class="mobile-menu-link-text"><strong>เข้าสู่ระบบ</strong><small>Login</small></span>
-                </a>
-            </div>
-        </header>
+        <%- include('../partials/public-topbar', { navActive: 'register' }) %>
 
         <% if (isSuccess) { %>
 
@@ -1542,72 +1405,63 @@
             <main class="reg-page" style="<%= themeStyle %>">
                 <div class="success-card">
                     <div class="success-banner">
-                        <div class="success-icon"><i class="ti ti-circle-check"></i></div>
+                        <div class="success-icon"><i class="ti ti-circle-check" aria-hidden="true"></i></div>
                         <h1 class="success-title">ส่งใบสมัครสำเร็จ!</h1>
-                        <div class="success-subtitle">บันทึกข้อมูลเรียบร้อยแล้ว กรุณาเก็บรหัสทีมไว้สำหรับยืนยันการสมัคร
-                        </div>
+                        <div class="success-subtitle">บันทึกข้อมูลเรียบร้อยแล้ว ทีมนี้อยู่ในบัญชีของคุณ ดูสถานะและชำระค่าสมัครได้ที่หน้า “บัญชีของฉัน”</div>
                         <div class="success-id-label">รหัสทีมของคุณ</div>
-                        <div class="success-id">
-                            <%= teamId %>
+                        <div class="success-id-row">
+                            <div class="success-id" id="teamIdText"><%= teamId %></div>
+                            <button type="button" class="copy-btn" data-copy="<%= teamId %>">
+                                <i class="ti ti-copy" aria-hidden="true"></i> <span>คัดลอก</span>
+                            </button>
                         </div>
                         <div class="team-meta">
-                            <strong>
-                                <%= teamName %>
-                            </strong>
-                            <span class="tier-tag">
-                                <%= T.emoji %>
-                                    <%= T.label %>
-                            </span>
+                            <strong><%= teamName %></strong>
+                            <span class="tier-tag"><%= T.emoji %> <%= T.label %></span>
                         </div>
                     </div>
 
                     <div class="success-body">
-                        <div class="line-box">
-                            <div class="line-box-left">
-                                <div class="line-icon"><i class="ti ti-brand-line"></i></div>
-                                <div>
-                                    <div class="line-box-title">ขั้นตอนต่อไป: ยืนยันและชำระค่าสมัคร</div>
-                                    <div class="line-copy">แคปหน้าจอนี้ แล้วส่งผ่าน LINE พร้อมแจ้งรหัสทีมของคุณ</div>
-                                </div>
-                            </div>
-                            <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener" class="line-id">
-                                <i class="ti ti-brand-line"></i> @rcl.robo
-                            </a>
-                        </div>
+                        <ol class="next-steps" aria-label="ขั้นตอนต่อไป">
+                            <li class="is-main">
+                                <span class="step-num">1</span>
+                                <div><strong>ชำระค่าสมัคร <%= typeof regFee !== 'undefined' && regFee ? Number(regFee).toLocaleString('th-TH') : '2,000' %> บาท</strong><small>โอนเข้าบัญชีแล้วอัปโหลดสลิปในหน้าทีมของคุณ</small></div>
+                                <a href="/my/teams/<%= encodeURIComponent(teamId) %>#pay" class="line-id">
+                                    <i class="ti ti-upload" aria-hidden="true"></i> ไปหน้าชำระเงิน
+                                </a>
+                            </li>
+                            <li>
+                                <span class="step-num">2</span>
+                                <div><strong>รอทีมงานตรวจสลิป</strong><small>ประมาณ 1–2 วันทำการ ดูผลได้ที่ “บัญชีของฉัน”</small></div>
+                            </li>
+                            <li>
+                                <span class="step-num">3</span>
+                                <div><strong>รอแอดมินอนุมัติทีม</strong><small>แก้ไขข้อมูลทีมได้เองจนกว่าจะได้รับการอนุมัติ</small></div>
+                            </li>
+                        </ol>
 
                         <div class="info-card">
-                            <div class="info-title"><i class="ti ti-clipboard-check"></i> ข้อมูลที่กรอก — กรุณาตรวจสอบ
-                            </div>
+                            <div class="info-title"><i class="ti ti-clipboard-check" aria-hidden="true"></i> ข้อมูลที่กรอก — กรุณาตรวจสอบ</div>
                             <div class="info-grid">
                                 <div>
                                     <div class="info-label">ชื่อทีม</div>
-                                    <div class="info-value">
-                                        <%= fd.name || '—' %>
-                                    </div>
+                                    <div class="info-value"><%= fd.name || '—' %></div>
                                 </div>
                                 <div>
                                     <div class="info-label">สถาบัน / โรงเรียน</div>
-                                    <div class="info-value">
-                                        <%= fd.institution || '—' %>
-                                    </div>
+                                    <div class="info-value"><%= fd.institution || '—' %></div>
                                 </div>
                                 <div>
                                     <div class="info-label">เบอร์โทรติดต่อ</div>
-                                    <div class="info-value">
-                                        <%= fd.phone || '—' %>
-                                    </div>
+                                    <div class="info-value"><%= fd.phone || '—' %></div>
                                 </div>
                                 <div>
                                     <div class="info-label">ผู้ควบคุมทีม</div>
-                                    <div class="info-value">
-                                        <%= fd.coach || '—' %>
-                                    </div>
+                                    <div class="info-value"><%= fd.coach || '—' %></div>
                                 </div>
                                 <div>
                                     <div class="info-label">อีเมลผู้ควบคุมทีม</div>
-                                    <div class="info-value">
-                                        <%= fd.coach_email || '—' %>
-                                    </div>
+                                    <div class="info-value"><%= fd.coach_email || '—' %></div>
                                 </div>
                             </div>
 
@@ -1615,307 +1469,334 @@
                                 <div class="member-list-title">สมาชิกทีม</div>
                                 <% [1, 2, 3].forEach(function (n) { if (fd['student_' + n]) { %>
                                     <div class="member-row">
-                                        <span class="member-name">
-                                            <%= n %>. <%= fd['student_' + n] %>
-                                        </span>
-                                        <span class="member-date">
-                                            <%= fmtDob(fd['student_' + n + '_dob' ]) %>
-                                        </span>
+                                        <span class="member-name"><%= n %>. <%= fd['student_' + n] %></span>
+                                        <span class="member-date"><%= fmtDob(fd['student_' + n + '_dob']) %></span>
                                     </div>
-                                    <% } }); %>
+                                <% } }); %>
                             </div>
-                        </div>
-
-                        <div class="status-note">
-                            <span class="status-dot"></span>
-                            <span>สถานะใบสมัครจะเปลี่ยนเป็น <strong>อนุมัติแล้ว</strong>
-                                หลังชำระค่าสมัครเรียบร้อย</span>
+                            <p class="info-foot">ข้อมูลผิด? <a href="/my/teams/<%= encodeURIComponent(teamId) %>#edit">แก้ไขได้ที่หน้าทีม</a> (ก่อนแอดมินอนุมัติ)</p>
                         </div>
 
                         <div class="action-row">
-                            <a href="/register" class="btn btn-secondary"><i class="ti ti-plus"></i> สมัครทีมอื่น</a>
-                            <a href="/" class="btn btn-primary"><i class="ti ti-home"></i> กลับหน้าหลัก</a>
+                            <a href="/register" class="btn btn-secondary"><i class="ti ti-plus" aria-hidden="true"></i> สมัครทีมอื่น</a>
+                            <a href="/my/teams/<%= encodeURIComponent(teamId) %>" class="btn btn-primary"><i class="ti ti-user-circle" aria-hidden="true"></i> ไปหน้าทีมของฉัน</a>
                         </div>
                     </div>
                 </div>
             </main>
 
-            <% } else if (curTier) { %>
+        <% } else if (curTier) { %>
 
-                <!-- ================= FORM ================= -->
-                <main class="reg-page" style="<%= themeStyle %>">
-                    <div class="reg-hero">
-                        <div class="reg-hero-emoji" aria-hidden="true">
-                            <%= T.emoji %>
-                        </div>
-                        <h1 class="reg-hero-title">สมัครรุ่น <span>
-                                <%= T.label %>
-                            </span></h1>
-                        <div class="reg-hero-sub">กรอกข้อมูลให้ครบถ้วน แล้วกดส่งใบสมัคร</div>
-                        <div class="tier-meta-chips">
-                            <span class="chip"><i class="ti ti-cake"></i> อายุ<%= T.age %></span>
-                            <span class="chip"><i class="ti ti-robot"></i> หุ่นยนต์: <%= T.robot %></span>
-                        </div>
+            <!-- ================= FORM ================= -->
+            <main class="reg-page is-form" style="<%= themeStyle %>">
+                <div class="reg-hero">
+                    <div class="reg-hero-emoji" aria-hidden="true"><%= T.emoji %></div>
+                    <h1 class="reg-hero-title">สมัครรุ่น <span><%= T.label %></span></h1>
+                    <div class="reg-hero-sub">
+                        <%= RS === 'open' ? 'กรอกข้อมูลให้ครบ แล้วกดส่งใบสมัคร ใช้เวลาประมาณ 3 นาที' : 'ข้อมูลรุ่นการแข่งขัน' %>
                     </div>
+                    <div class="tier-meta-chips">
+                        <span class="chip"><i class="ti ti-cake" aria-hidden="true"></i> อายุ<%= T.age %></span>
+                        <span class="chip"><i class="ti ti-robot" aria-hidden="true"></i> <%= T.robot %></span>
+                        <span class="chip"><i class="ti ti-target-arrow" aria-hidden="true"></i> คะแนนเต็ม <%= T.score %></span>
+                    </div>
+                </div>
 
-                    <% if (typeof errorMsg !=='undefined' && errorMsg) { %>
-                        <div class="alert-error"><i class="ti ti-alert-circle"></i><span>
-                                <%= errorMsg %>
-                            </span></div>
+                <% if (RS !== 'open') { %>
+                    <div class="reg-closed-card">
+                        <div class="reg-closed-icon"><i class="ti <%= RS === 'upcoming' ? 'ti-clock' : 'ti-lock' %>" aria-hidden="true"></i></div>
+                        <% if (RS === 'upcoming') { %>
+                            <h2>ยังไม่เปิดรับสมัคร</h2>
+                            <p><%= openLabel ? 'เปิดรับสมัครวันที่ ' + openLabel : 'เปิดรับสมัครเร็ว ๆ นี้' %> ระหว่างนี้อ่านกติกาเตรียมตัวได้เลย</p>
+                            <div class="action-row">
+                                <a href="/register" class="btn btn-secondary"><i class="ti ti-arrow-left" aria-hidden="true"></i> ดูรุ่นทั้งหมด</a>
+                                <a href="/docs#<%= curTier %>" class="btn btn-primary"><i class="ti ti-file-text" aria-hidden="true"></i> อ่านกติการุ่นนี้</a>
+                            </div>
+                        <% } else { %>
+                            <h2>ปิดรับสมัครแล้ว</h2>
+                            <p>ขอบคุณทุกทีมที่ให้ความสนใจ ดูรายชื่อทีมที่สมัครในรุ่นนี้ได้</p>
+                            <div class="action-row">
+                                <a href="/register" class="btn btn-secondary"><i class="ti ti-arrow-left" aria-hidden="true"></i> ดูรุ่นทั้งหมด</a>
+                                <a href="/competition?view=teams&amp;tier=<%= curTier %>" class="btn btn-primary"><i class="ti ti-users" aria-hidden="true"></i> ดูทีมรุ่นนี้</a>
+                            </div>
                         <% } %>
-
-                            <form method="POST" action="/register">
-                                <input type="hidden" name="tier" value="<%= curTier %>">
-
-                                <div class="form-card">
-
-                                    <!-- Team -->
-                                    <section class="form-section">
-                                        <div class="form-section-head">
-                                            <span class="form-section-icon"><i class="ti ti-users-group"></i></span>
-                                            <div>
-                                                <h2 class="form-section-title">ข้อมูลทีม</h2>
-                                                <div class="form-section-sub">ชื่อทีมจะแสดงในรายชื่อทีมและผลคะแนน</div>
-                                            </div>
-                                        </div>
-
-                                        <div class="form-grid">
-                                            <div class="fg">
-                                                <label class="fl" for="f-name">ชื่อทีม <span
-                                                        class="req">*</span></label>
-                                                <input class="fi" id="f-name" name="name" placeholder="ชื่อทีม" required
-                                                    value="<%= fd.name || '' %>">
-                                            </div>
-                                            <div class="fg">
-                                                <label class="fl" for="f-institution">สถาบัน / โรงเรียน <span
-                                                        class="req">*</span></label>
-                                                <input class="fi" id="f-institution" name="institution"
-                                                    placeholder="ชื่อสถาบัน" required
-                                                    value="<%= fd.institution || '' %>">
-                                            </div>
-                                            <div class="fg">
-                                                <label class="fl" for="f-phone">เบอร์โทรติดต่อ <span
-                                                        class="req">*</span></label>
-                                                <input class="fi" id="f-phone" name="phone" type="tel"
-                                                    placeholder="0XX-XXX-XXXX" required value="<%= fd.phone || '' %>">
-                                            </div>
-                                            <div class="fg">
-                                                <label class="fl" for="f-coach">ชื่อผู้ควบคุมทีม <span
-                                                        class="req">*</span></label>
-                                                <input class="fi" id="f-coach" name="coach"
-                                                    placeholder="ชื่อ-นามสกุล ครูผู้ควบคุมทีม" required
-                                                    value="<%= fd.coach || '' %>">
-                                            </div>
-                                            <div class="fg span-2">
-                                                <label class="fl" for="f-coach-email">อีเมลผู้ควบคุมทีม <span
-                                                        class="req">*</span></label>
-                                                <input class="fi" id="f-coach-email" type="email" name="coach_email"
-                                                    placeholder="email@example.com" required
-                                                    value="<%= fd.coach_email || '' %>">
-                                            </div>
-                                        </div>
-                                    </section>
-
-                                    <!-- Members -->
-                                    <section class="form-section">
-                                        <div class="form-section-head">
-                                            <span class="form-section-icon"><i class="ti ti-user-plus"></i></span>
-                                            <div>
-                                                <h2 class="form-section-title">สมาชิกทีม</h2>
-                                                <div class="form-section-sub">ทีมละ 2–3 คน อายุ<%= T.age %>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="member-list-form">
-                                            <% [1, 2, 3].forEach(function (n) { var required=n < 3; %>
-                                                <div class="member-block">
-                                                    <div class="member-num">
-                                                        <%= n %>
-                                                    </div>
-                                                    <div class="member-fields">
-                                                        <div class="fg">
-                                                            <label class="fl" for="f-s<%= n %>">
-                                                                ผู้แข่งขันคนที่ <%= n %>
-                                                                    <% if (required) { %><span class="req">*</span>
-                                                                        <% } else { %><span
-                                                                                class="opt">(ไม่บังคับ)</span>
-                                                                            <% } %>
-                                                            </label>
-                                                            <input class="fi" id="f-s<%= n %>" name="student_<%= n %>"
-                                                                placeholder="ชื่อ-นามสกุล" <%=required ? 'required' : ''
-                                                                %> value="<%= fd['student_' + n] || '' %>">
-                                                        </div>
-                                                        <div class="fg">
-                                                            <label class="fl" for="f-s<%= n %>-dob">
-                                                                วันเกิด <% if (required) { %><span class="req">*</span>
-                                                                    <% } %>
-                                                            </label>
-                                                            <input class="fi" id="f-s<%= n %>-dob" type="date"
-                                                                name="student_<%= n %>_dob" <%=required ? 'required'
-                                                                : '' %> value="<%= fd['student_' + n + '_dob' ] || '' %>
-                                                                ">
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <% }); %>
-                                        </div>
-                                    </section>
-
-                                    <!-- Fee -->
-                                    <section class="form-section">
-                                        <div class="form-section-head">
-                                            <span class="form-section-icon"><i class="ti ti-ticket"></i></span>
-                                            <div>
-                                                <h2 class="form-section-title">ค่าลงทะเบียน</h2>
-                                                <div class="form-section-sub">ชำระผ่าน LINE @rcl.robo หลังส่งใบสมัคร
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="fee-grid">
-                                            <div class="fee-item">
-                                                <div class="fee-label">ค่าลงทะเบียน</div>
-                                                <div class="fee-value">2,000 <small>บาท</small></div>
-                                                <div class="fee-note">ต่อทีม / การแข่งขัน</div>
-                                            </div>
-                                            <div class="fee-item">
-                                                <div class="fee-label">สมาชิกในทีม</div>
-                                                <div class="fee-value">2–3 <small>คน</small></div>
-                                                <div class="fee-note">ต่อทีม</div>
-                                            </div>
-                                            <div class="fee-item">
-                                                <div class="fee-label">ครูผู้ควบคุมทีม</div>
-                                                <div class="fee-value">1 <small>คน</small></div>
-                                                <div class="fee-note">ต่อทีม</div>
-                                            </div>
-                                        </div>
-                                    </section>
-
-                                    <div class="form-actions">
-                                        <a href="/register" class="btn btn-secondary"><i class="ti ti-arrow-left"></i>
-                                            เลือกรุ่นอื่น</a>
-                                        <button type="submit" class="btn btn-primary"><i class="ti ti-send"></i>
-                                            ส่งใบสมัคร</button>
-                                    </div>
-                                </div>
-                            </form>
-                </main>
-
+                    </div>
                 <% } else { %>
 
-                    <!-- ================= TIER SELECTION ================= -->
-                    <main class="reg-page is-wide">
-                        <div class="reg-hero">
-                            <h1 class="reg-hero-title">สมัคร<span>แข่งขัน</span></h1>
-                            <div class="reg-hero-sub">เลือกรุ่นที่ต้องการสมัครแข่งขัน</div>
+                <% if (typeof errorMsg !== 'undefined' && errorMsg) { %>
+                    <div class="alert-error" id="formError" role="alert" tabindex="-1">
+                        <i class="ti ti-alert-circle" aria-hidden="true"></i><span><%= errorMsg %></span>
+                    </div>
+                <% } %>
+
+                <div class="form-layout">
+                    <form method="POST" action="/register" id="regForm" data-event-date="<%= evDate %>" data-age-max="<%= T.ageMax %>">
+                        <input type="hidden" name="tier" value="<%= curTier %>">
+
+                        <div class="form-card">
+
+                            <!-- Team -->
+                            <section class="form-section">
+                                <div class="form-section-head">
+                                    <span class="form-section-icon"><i class="ti ti-users-group" aria-hidden="true"></i></span>
+                                    <div>
+                                        <h2 class="form-section-title">ข้อมูลทีม</h2>
+                                        <div class="form-section-sub">ชื่อทีมจะแสดงในรายชื่อทีมและผลคะแนน · <span class="req">*</span> จำเป็นต้องกรอก</div>
+                                    </div>
+                                </div>
+
+                                <div class="form-grid">
+                                    <div class="fg">
+                                        <label class="fl" for="f-name">ชื่อทีม <span class="req">*</span></label>
+                                        <input class="fi" id="f-name" name="name" placeholder="ชื่อทีม" required maxlength="100"
+                                            value="<%= fd.name || '' %>">
+                                    </div>
+                                    <div class="fg">
+                                        <label class="fl" for="f-institution">สถาบัน / โรงเรียน <span class="req">*</span></label>
+                                        <input class="fi" id="f-institution" name="institution" placeholder="ชื่อสถาบัน" required
+                                            autocomplete="organization" value="<%= fd.institution || '' %>">
+                                    </div>
+                                    <div class="fg">
+                                        <label class="fl" for="f-phone">เบอร์โทรติดต่อ <span class="req">*</span></label>
+                                        <input class="fi" id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"
+                                            placeholder="0XX-XXX-XXXX" required value="<%= fd.phone || '' %>">
+                                    </div>
+                                    <div class="fg">
+                                        <label class="fl" for="f-coach">ชื่อผู้ควบคุมทีม <span class="req">*</span></label>
+                                        <input class="fi" id="f-coach" name="coach" autocomplete="name"
+                                            placeholder="ชื่อ-นามสกุล ครูผู้ควบคุมทีม" required value="<%= fd.coach || '' %>">
+                                    </div>
+                                    <div class="fg span-2">
+                                        <label class="fl" for="f-coach-email">อีเมลผู้ควบคุมทีม <span class="req">*</span></label>
+                                        <input class="fi" id="f-coach-email" type="email" name="coach_email" autocomplete="email"
+                                            placeholder="email@example.com" required value="<%= fd.coach_email || '' %>">
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- Members -->
+                            <section class="form-section">
+                                <div class="form-section-head">
+                                    <span class="form-section-icon"><i class="ti ti-user-plus" aria-hidden="true"></i></span>
+                                    <div>
+                                        <h2 class="form-section-title">สมาชิกทีม</h2>
+                                        <div class="form-section-sub">ทีมละ 2–3 คน อายุ<%= T.age %> · ชื่อนี้จะพิมพ์ลงเกียรติบัตร กรุณาสะกดให้ถูกต้อง</div>
+                                    </div>
+                                </div>
+
+                                <div class="member-list-form">
+                                    <% [1, 2, 3].forEach(function (n) { var required = n < 3; %>
+                                        <div class="member-block<%= required ? '' : ' is-optional' %>">
+                                            <div class="member-num"><%= n %></div>
+                                            <div class="member-fields">
+                                                <div class="fg">
+                                                    <label class="fl" for="f-s<%= n %>">
+                                                        ผู้แข่งขันคนที่ <%= n %>
+                                                        <% if (required) { %><span class="req">*</span><% } else { %><span class="opt">(ไม่บังคับ)</span><% } %>
+                                                    </label>
+                                                    <input class="fi" id="f-s<%= n %>" name="student_<%= n %>" placeholder="ชื่อ-นามสกุล"
+                                                        <%= required ? 'required' : '' %> value="<%= fd['student_' + n] || '' %>">
+                                                </div>
+                                                <div class="fg">
+                                                    <label class="fl" for="f-s<%= n %>-dob">
+                                                        วันเกิด <% if (required) { %><span class="req">*</span><% } %>
+                                                    </label>
+                                                    <input class="fi js-dob" id="f-s<%= n %>-dob" type="date" name="student_<%= n %>_dob"
+                                                        <%= required ? 'required' : '' %> value="<%= dateVal(fd['student_' + n + '_dob']) %>"
+                                                        aria-describedby="age-s<%= n %>">
+                                                    <div class="age-hint" id="age-s<%= n %>" aria-live="polite"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    <% }); %>
+                                </div>
+                            </section>
+
+                            <div class="form-actions">
+                                <a href="/register" class="btn btn-secondary"><i class="ti ti-arrow-left" aria-hidden="true"></i> เลือกรุ่นอื่น</a>
+                                <button type="submit" class="btn btn-primary" id="submitBtn"><i class="ti ti-send" aria-hidden="true"></i> ส่งใบสมัคร</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <aside class="form-aside">
+                        <div class="aside-card aside-tier">
+                            <img src="<%= T.img %>" alt="สนามแข่งขันรุ่น <%= T.label %>" loading="lazy">
+                            <dl class="aside-specs">
+                                <div><dt>รุ่นอายุ</dt><dd><%= T.age %></dd></div>
+                                <div><dt>หุ่นยนต์</dt><dd><%= T.robot %></dd></div>
+                                <div><dt>คะแนนเต็ม</dt><dd><%= T.score %> คะแนน</dd></div>
+                            </dl>
                         </div>
 
-                        <div class="tier-cards">
-                            <% ['beginner', 'intermediate' , 'advance' ].forEach(function (key) { var t=TIER_INFO[key];
-                                %>
-                                <a href="/register/<%= key %>" class="tier-card t-<%= key %>">
-                                    <div class="tier-icon">
-                                        <%= t.emoji %>
-                                    </div>
-                                    <div class="tier-name">
-                                        <%= t.label %>
-                                    </div>
-                                    <div class="tier-desc">
-                                        <%= t.desc %>
-                                    </div>
-                                    <div class="tier-facts">
-                                        <div class="tier-fact"><span>รุ่นอายุ</span><span>
-                                                <%= t.age %>
-                                            </span></div>
-                                        <div class="tier-fact"><span>หุ่นยนต์</span><span>
-                                                <%= t.robot %>
-                                            </span></div>
-                                        <div class="tier-fact"><span>คะแนนรวม</span><span>
-                                                <%= t.score %> คะแนน
-                                            </span></div>
-                                    </div>
-                                    <span class="tier-cta"><i class="ti ti-pencil-plus"></i> สมัครรุ่นนี้</span>
-                                </a>
-                                <% }); %>
+                        <div class="aside-card">
+                            <h3><i class="ti ti-ticket" aria-hidden="true"></i> ค่าสมัคร</h3>
+                            <div class="aside-fee">2,000 <small>บาท / ทีม</small></div>
+                            <p class="aside-note">ชำระผ่าน LINE @rcl.robo หลังส่งใบสมัคร · ทีมละ 2–3 คน + ครู 1 คน</p>
+                            <% if (closeLabel) { %>
+                                <p class="aside-deadline"><i class="ti ti-calendar-due" aria-hidden="true"></i> ปิดรับสมัคร <%= closeLabel %></p>
+                            <% } %>
                         </div>
 
-                        <div class="info-strip">
-                            <i class="ti ti-info-circle"></i>
-                            <span>หลังสมัครสำเร็จ กรุณาแคปหน้าจอรหัสทีมและส่งใน LINE <strong>@rcl.robo</strong>
-                                เพื่อยืนยันและชำระค่าสมัคร</span>
+                        <div class="aside-card">
+                            <h3><i class="ti ti-list-check" aria-hidden="true"></i> ก่อนส่งใบสมัคร</h3>
+                            <ul class="check-list">
+                                <li>อ่าน<a href="/docs#<%= curTier %>" target="_blank" rel="noopener">กติกาทั่วไปและกติการุ่น <%= T.label %></a></li>
+                                <li>ผู้แข่งขันอายุ<%= T.age %></li>
+                                <li>เตรียมวันเกิดของผู้แข่งขันทุกคน</li>
+                            </ul>
                         </div>
-                    </main>
+                    </aside>
+                </div>
+                <% } %>
+            </main>
 
+        <% } else { %>
+
+            <!-- ================= TIER SELECTION ================= -->
+            <main class="reg-page is-wide">
+                <div class="reg-hero">
+                    <h1 class="reg-hero-title">สมัคร<span>แข่งขัน</span></h1>
+                    <div class="reg-hero-sub">เลือกรุ่นตามอายุของผู้แข่งขัน แล้วกรอกใบสมัครออนไลน์</div>
+                </div>
+
+                <% if (RS === 'closed') { %>
+                    <div class="reg-state is-closed" role="status">
+                        <i class="ti ti-lock" aria-hidden="true"></i>
+                        <div><strong>ปิดรับสมัครแล้ว</strong><span>ขอบคุณทุกทีมที่ให้ความสนใจ ดูรายชื่อทีมที่สมัครได้ในแต่ละรุ่น</span></div>
+                    </div>
+                <% } else { %>
+                    <% if (RS === 'upcoming') { %>
+                        <div class="reg-state is-upcoming" role="status">
+                            <i class="ti ti-clock" aria-hidden="true"></i>
+                            <div><strong>ยังไม่เปิดรับสมัคร</strong><span><%= openLabel ? 'เปิดรับสมัครวันที่ ' + openLabel : 'เปิดรับสมัครเร็ว ๆ นี้' %></span></div>
+                        </div>
                     <% } %>
+                    <div class="reg-facts">
+                        <% if (RS === 'open' && closeLabel) { %>
+                            <div class="reg-fact is-deadline"><i class="ti ti-calendar-due" aria-hidden="true"></i><div><span>ปิดรับสมัคร</span><strong><%= closeLabel %></strong></div></div>
+                        <% } %>
+                        <div class="reg-fact"><i class="ti ti-ticket" aria-hidden="true"></i><div><span>ค่าสมัคร</span><strong>2,000 บาท / ทีม</strong></div></div>
+                        <div class="reg-fact"><i class="ti ti-users" aria-hidden="true"></i><div><span>สมาชิก</span><strong>2–3 คน + ครู 1 คน</strong></div></div>
+                        <a class="reg-fact is-link" href="/docs"><i class="ti ti-file-text" aria-hidden="true"></i><div><span>ก่อนสมัคร</span><strong>อ่านกติกา <i class="ti ti-arrow-right" aria-hidden="true"></i></strong></div></a>
+                    </div>
+                <% } %>
 
-                        <script>
-                            /* Mobile / tablet hamburger menu */
-                            (function () {
-                                var toggle = document.querySelector('.mobile-menu-toggle');
-                                var mobileMenu = document.querySelector('.mobile-menu');
-                                var competitionToggle = document.querySelector('.mobile-menu-competition-toggle');
-                                var subMenu = document.querySelector('.mobile-submenu');
-                                if (!toggle || !mobileMenu) return;
+                <div class="tier-cards">
+                    <% ['beginner', 'intermediate', 'advance'].forEach(function (key) {
+                        var t = TIER_INFO[key];
+                        var href = RS === 'open' ? '/register/' + key : RS === 'closed' ? '/competition?view=teams&tier=' + key : null;
+                        var tag = href ? 'a' : 'div'; %>
+                        <<%= tag %> <% if (href) { %>href="<%= href %>"<% } %> class="tier-card t-<%= key %><%= href ? '' : ' is-static' %>">
+                            <div class="tier-img">
+                                <img src="<%= t.img %>" alt="สนามแข่งขันรุ่น <%= t.label %>" loading="lazy">
+                                <span class="tier-age"><%= t.age %></span>
+                            </div>
+                            <div class="tier-body">
+                                <div class="tier-name"><span aria-hidden="true"><%= t.emoji %></span> <%= t.label %></div>
+                                <div class="tier-desc"><%= t.desc %></div>
+                                <div class="tier-facts">
+                                    <div class="tier-fact"><span>หุ่นยนต์</span><span><%= t.robot %></span></div>
+                                    <div class="tier-fact"><span>คะแนนเต็ม</span><span><%= t.score %> คะแนน</span></div>
+                                </div>
+                                <% if (RS === 'open') { %>
+                                    <span class="tier-cta"><i class="ti ti-pencil-plus" aria-hidden="true"></i> สมัครรุ่นนี้</span>
+                                <% } else if (RS === 'closed') { %>
+                                    <span class="tier-cta is-muted"><i class="ti ti-users" aria-hidden="true"></i> ดูทีมรุ่นนี้</span>
+                                <% } else { %>
+                                    <span class="tier-cta is-disabled"><i class="ti ti-clock" aria-hidden="true"></i> <%= openLabel ? 'เปิดรับสมัคร ' + openLabel : 'เร็ว ๆ นี้' %></span>
+                                <% } %>
+                            </div>
+                        </<%= tag %>>
+                    <% }); %>
+                </div>
 
-                                function closeMobileMenu() {
-                                    toggle.classList.remove('is-open');
-                                    toggle.setAttribute('aria-expanded', 'false');
-                                    toggle.setAttribute('aria-label', 'เปิดเมนู');
-                                    mobileMenu.classList.remove('is-open');
-                                    mobileMenu.setAttribute('aria-hidden', 'true');
-                                }
+                <% if (RS !== 'closed') { %>
+                    <div class="info-strip">
+                        <i class="ti ti-info-circle" aria-hidden="true"></i>
+                        <span>หลังสมัครสำเร็จ จะได้ <strong>รหัสทีม</strong> ให้ส่งรหัสทีมใน LINE <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener"><strong>@rcl.robo</strong></a> เพื่อยืนยันและชำระค่าสมัคร</span>
+                    </div>
+                <% } %>
+            </main>
 
-                                toggle.addEventListener('click', function (e) {
-                                    e.stopPropagation();
-                                    var isOpen = mobileMenu.classList.toggle('is-open');
-                                    toggle.classList.toggle('is-open', isOpen);
-                                    toggle.setAttribute('aria-expanded', String(isOpen));
-                                    toggle.setAttribute('aria-label', isOpen ? 'ปิดเมนู' : 'เปิดเมนู');
-                                    mobileMenu.setAttribute('aria-hidden', String(!isOpen));
-                                });
+        <% } %>
 
-                                if (competitionToggle && subMenu) {
-                                    competitionToggle.addEventListener('click', function () {
-                                        var isOpen = subMenu.classList.toggle('is-open');
-                                        competitionToggle.classList.toggle('is-open', isOpen);
-                                        competitionToggle.setAttribute('aria-expanded', String(isOpen));
-                                    });
-                                }
+        <script>
+            (function () {
+                // คัดลอกรหัสทีม (หน้าสำเร็จ)
+                var copyBtn = document.querySelector('.copy-btn');
+                if (copyBtn) {
+                    copyBtn.addEventListener('click', function () {
+                        var text = copyBtn.getAttribute('data-copy');
+                        var label = copyBtn.querySelector('span');
+                        function done(ok) {
+                            label.textContent = ok ? 'คัดลอกแล้ว' : 'คัดลอกไม่ได้';
+                            copyBtn.classList.toggle('is-done', ok);
+                            setTimeout(function () { label.textContent = 'คัดลอก'; copyBtn.classList.remove('is-done'); }, 2000);
+                        }
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                            navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+                        } else {
+                            done(false);
+                        }
+                    });
+                }
 
-                                mobileMenu.querySelectorAll('a').forEach(function (link) {
-                                    link.addEventListener('click', closeMobileMenu);
-                                });
+                var form = document.getElementById('regForm');
+                if (!form) return;
 
-                                document.addEventListener('click', function (e) {
-                                    if (!mobileMenu.contains(e.target) && !toggle.contains(e.target)) closeMobileMenu();
-                                });
+                var err = document.getElementById('formError');
+                if (err) err.focus();
 
-                                document.addEventListener('keydown', function (e) {
-                                    if (e.key === 'Escape') closeMobileMenu();
-                                });
+                // อายุ ณ วันแข่ง — แสดงให้ตรวจเอง (ไม่บล็อกการส่ง)
+                var evRaw = form.getAttribute('data-event-date');
+                var ev = evRaw ? new Date(evRaw + 'T00:00:00') : new Date();
+                if (isNaN(ev)) ev = new Date();
+                var ageMax = parseInt(form.getAttribute('data-age-max'), 10);
+                var today = new Date();
+                var todayStr = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
 
-                                window.addEventListener('resize', function () {
-                                    if (window.innerWidth > 1100) closeMobileMenu();
-                                });
-                            })();
+                function ageAt(dob, at) {
+                    var a = at.getFullYear() - dob.getFullYear();
+                    var m = at.getMonth() - dob.getMonth();
+                    if (m < 0 || (m === 0 && at.getDate() < dob.getDate())) a--;
+                    return a;
+                }
 
-                            /* Desktop dropdown (hover with small delay, click also works) */
-                            document.querySelectorAll('.dropdown').forEach(function (dd) {
-                                var menu = dd.querySelector('.dropdown-menu');
-                                var btn = dd.querySelector('button');
-                                var timer;
+                Array.prototype.forEach.call(form.querySelectorAll('.js-dob'), function (input) {
+                    var hint = document.getElementById(input.getAttribute('aria-describedby'));
+                    input.max = todayStr;
+                    function update() {
+                        hint.className = 'age-hint';
+                        hint.textContent = '';
+                        if (!input.value) return;
+                        var dob = new Date(input.value + 'T00:00:00');
+                        if (isNaN(dob)) return;
+                        var age = ageAt(dob, ev);
+                        if (age < 0) return;
+                        var over = ageMax && age > ageMax;
+                        hint.textContent = 'อายุ ณ วันแข่ง ' + age + ' ปี' + (over ? ' · เกินเกณฑ์รุ่นนี้ (ไม่เกิน ' + ageMax + ' ปี)' : '');
+                        hint.className = 'age-hint ' + (over ? 'is-warn' : 'is-ok');
+                    }
+                    input.addEventListener('change', update);
+                    update();
+                });
 
-                                function show() { clearTimeout(timer); menu.style.display = 'block'; }
-                                function hideSoon() { timer = setTimeout(function () { menu.style.display = 'none'; }, 200); }
+                var submitBtn = document.getElementById('submitBtn');
+                var submitHtml = submitBtn.innerHTML;
+                window.addEventListener('pageshow', function (e) {
+                    if (e.persisted) { submitBtn.disabled = false; submitBtn.innerHTML = submitHtml; }
+                });
 
-                                dd.addEventListener('mouseenter', show);
-                                dd.addEventListener('mouseleave', hideSoon);
-                                btn.addEventListener('click', function () {
-                                    menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
-                                });
-                            });
-                        </script>
+                // กันกดส่งซ้ำ
+                form.addEventListener('submit', function () {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="ti ti-loader-2 spin" aria-hidden="true"></i> กำลังส่งใบสมัคร…';
+                });
+            })();
+        </script>
+
+    <%- include('../partials/public-footer') %>
 
     </body>
 

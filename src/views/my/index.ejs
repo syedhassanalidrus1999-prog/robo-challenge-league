@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <%- include('../account/_head', { title: 'บัญชีของฉัน' }) %>
+</head>
+<body class="site-bg">
+  <%- include('../partials/public-topbar', { navActive: 'account' }) %>
+
+  <main class="acc">
+    <div class="my-head">
+      <div class="my-who">
+        <div class="my-avatar">
+          <% if (me.picture_url) { %><img src="<%= me.picture_url %>" alt=""><% } else { %><%= (me.display_name || '?').trim().charAt(0) %><% } %>
+        </div>
+        <div>
+          <div class="my-hello">สวัสดี</div>
+          <h1 class="my-name"><%= me.display_name %></h1>
+        </div>
+      </div>
+      <div class="my-actions">
+        <a class="btn btn-primary" href="/register"><i class="ti ti-pencil-plus"></i> สมัครทีมใหม่</a>
+        <a class="btn btn-ghost" href="/my/settings"><i class="ti ti-settings"></i> ตั้งค่าบัญชี</a>
+      </div>
+    </div>
+
+    <%- include('../account/_flash') %>
+
+    <% if (needPhone) { %>
+      <div class="alert alert-warn"><i class="ti ti-phone"></i><span>ยังไม่มีเบอร์โทรในบัญชี <a href="/my/settings">เพิ่มเบอร์โทร</a> เพื่อให้ทีมงานติดต่อได้</span></div>
+    <% } %>
+    <% if (todo) { %>
+      <div class="alert alert-info"><i class="ti ti-wallet"></i><span>มี <strong><%= todo %></strong> รายการที่ยังไม่ได้ชำระเงิน กดที่รายการเพื่อดูยอดและส่งสลิป</span></div>
+    <% } %>
+
+    <div class="my-stack">
+      <!-- TEAMS -->
+      <section class="card">
+        <div class="card-head">
+          <h2><i class="ti ti-users-group"></i> ทีมของฉัน</h2>
+          <a class="btn btn-ghost btn-sm" href="/my/claim"><i class="ti ti-link"></i> เพิ่มทีมที่สมัครไว้แล้ว</a>
+        </div>
+        <% if (!teams.length) { %>
+          <div class="empty">
+            <i class="ti ti-users"></i>
+            ยังไม่มีทีมในบัญชีนี้<br>
+            <a href="/register">สมัครทีมใหม่</a> หรือ <a href="/my/claim">เพิ่มทีมที่เคยสมัครไว้</a> ด้วยรหัสทีม + เบอร์โทร
+          </div>
+        <% } else { %>
+          <ul class="row-list">
+            <% teams.forEach(function (t) { var TL = TEAM_LABEL[t.status] || TEAM_LABEL.pending; var PL = PAY_LABEL[t.payState]; %>
+              <li class="row-item">
+                <div>
+                  <div class="row-title">
+                    <a href="/my/teams/<%= encodeURIComponent(t.id) %>"><%= t.name %></a>
+                    <span class="tier-tag t-<%= t.tier %>"><%= TIER_NAME[t.tier] || t.tier %></span>
+                  </div>
+                  <div class="row-sub"><%= t.id %> · <%= t.institution %></div>
+                  <div class="row-chips">
+                    <span class="chip <%= TL.cls %>"><i class="ti <%= TL.icon %>"></i>ทีม: <%= TL.text %></span>
+                    <% if (t.status !== 'rejected') { %><span class="chip <%= PL.cls %>"><i class="ti <%= PL.icon %>"></i>ค่าสมัคร: <%= PL.text %></span><% } %>
+                  </div>
+                </div>
+                <div class="row-side">
+                  <% if (t.status !== 'rejected' && (t.payState === 'unpaid' || t.payState === 'rejected')) { %>
+                    <a class="btn btn-primary btn-sm" href="/my/teams/<%= encodeURIComponent(t.id) %>#pay"><i class="ti ti-upload"></i> ชำระ ฿<%= fmtMoney(pay.fee) %></a>
+                  <% } %>
+                  <a class="btn btn-ghost btn-sm" href="/my/teams/<%= encodeURIComponent(t.id) %>">ดูรายละเอียด</a>
+                </div>
+              </li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </section>
+
+      <!-- PRE-ORDERS -->
+      <section class="card">
+        <div class="card-head">
+          <h2><i class="ti ti-shopping-cart"></i> คำสั่งซื้อ Pre-order</h2>
+          <a class="btn btn-ghost btn-sm" href="/preorder"><i class="ti ti-plus"></i> สั่งซื้อ</a>
+        </div>
+        <% if (!orders.length) { %>
+          <div class="empty"><i class="ti ti-package"></i>ยังไม่มีคำสั่งซื้อ</div>
+        <% } else { %>
+          <ul class="row-list">
+            <% orders.forEach(function (o) { var OL = ORDER_LABEL[o.status] || ORDER_LABEL.pending; var PL = o.payState ? PAY_LABEL[o.payState] : null; %>
+              <li class="row-item">
+                <div>
+                  <div class="row-title"><a href="/my/orders/<%= o.id %>">คำสั่งซื้อ #<%= o.id %></a></div>
+                  <div class="row-sub"><%= fmtDate(o.created_at) %> · <%= o.school_name %> · ฿<%= fmtMoney(o.total_price) %></div>
+                  <div class="row-chips">
+                    <span class="chip <%= OL.cls %>"><i class="ti <%= OL.icon %>"></i><%= OL.text %></span>
+                    <% if (PL) { %><span class="chip <%= PL.cls %>"><i class="ti <%= PL.icon %>"></i><%= PL.text %></span><% } %>
+                    <% if (o.tracking_no) { %><span class="chip is-info"><i class="ti ti-truck"></i><%= o.tracking_no %></span><% } %>
+                  </div>
+                </div>
+                <div class="row-side">
+                  <% if (o.payState === 'unpaid' || o.payState === 'rejected') { %>
+                    <a class="btn btn-primary btn-sm" href="/my/orders/<%= o.id %>#pay"><i class="ti ti-upload"></i> ชำระเงิน</a>
+                  <% } %>
+                  <a class="btn btn-ghost btn-sm" href="/my/orders/<%= o.id %>">ดูรายละเอียด</a>
+                </div>
+              </li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </section>
+
+      <!-- PAYMENT HISTORY -->
+      <section class="card">
+        <div class="card-head"><h2><i class="ti ti-receipt"></i> ประวัติการชำระเงิน</h2></div>
+        <%- include('_history', { list: history, showItem: true }) %>
+      </section>
+    </div>
+  </main>
+
+  <%- include('../partials/public-footer') %>
+</body>
+</html>

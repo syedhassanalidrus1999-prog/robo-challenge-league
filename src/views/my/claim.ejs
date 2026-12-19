@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <%- include('../account/_head', { title: 'เพิ่มทีมที่สมัครไว้แล้ว' }) %>
+</head>
+<body class="site-bg">
+  <%- include('../partials/public-topbar', { navActive: 'account' }) %>
+
+  <main class="acc auth-wrap">
+    <div style="width:min(100%,460px)">
+      <a class="crumb" href="/my"><i class="ti ti-arrow-left"></i> บัญชีของฉัน</a>
+      <div class="card auth-card" style="width:100%">
+        <h1 class="auth-title">เพิ่มทีมที่สมัครไว้แล้ว</h1>
+        <p class="auth-sub">สำหรับทีมที่สมัครก่อนมีระบบบัญชี<br>กรอกรหัสทีมและเบอร์โทรที่ใช้ตอนสมัคร</p>
+
+        <%- include('../account/_flash') %>
+
+        <form method="POST" action="/my/claim" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <div class="field">
+            <label for="team_id">รหัสทีม</label>
+            <input id="team_id" name="team_id" required placeholder="เช่น T012_B" autocapitalize="characters" value="<%= form.team_id || '' %>">
+            <span class="hint">ดูได้จากหน้า “ทีมที่สมัคร” หรือข้อความยืนยันตอนสมัคร</span>
+          </div>
+          <div class="field">
+            <label for="phone">เบอร์โทรที่ใช้ตอนสมัคร</label>
+            <input id="phone" name="phone" type="tel" inputmode="numeric" required placeholder="08xxxxxxxx" value="<%= form.phone || '' %>">
+          </div>
+          <button class="btn btn-primary btn-block" type="submit"><i class="ti ti-link"></i> เพิ่มเข้าบัญชีของฉัน</button>
+        </form>
+
+        <p class="auth-foot">เบอร์โทรเปลี่ยนแล้ว หรือไม่แน่ใจ? ติดต่อ LINE <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener">@rcl.robo</a></p>
+      </div>
+    </div>
+  </main>
+
+  <%- include('../partials/public-footer') %>
+</body>
+</html>

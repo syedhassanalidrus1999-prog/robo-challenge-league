@@ -7,6 +7,13 @@ const multer = require("multer");
 const { CloudinaryStorage } = require("multer-storage-cloudinary");
 const ExcelJS = require("exceljs");
 const { formatTime } = require("../utils/time");
+const {
+  TIER_KEYS,
+  TIER_DEFAULTS,
+  settingKey,
+  buildTierInfo,
+} = require("../utils/tier-info");
+const aboutVideos = require("../utils/about-videos");
 
 const certStorage = new CloudinaryStorage({
   cloudinary,
@@ -17,6 +24,18 @@ const certStorage = new CloudinaryStorage({
 });
 const certUpload = multer({
   storage: certStorage,
+  limits: { fileSize: 10 * 1024 * 1024 },
+});
+
+// รูปสนามแข่งขันบนการ์ดรุ่น (หน้าแรก)
+const tierImgUpload = multer({
+  storage: new CloudinaryStorage({
+    cloudinary,
+    params: {
+      folder: "robo-league/tier-arenas",
+      allowed_formats: ["jpg", "jpeg", "png", "webp"],
+    },
+  }),
   limits: { fileSize: 10 * 1024 * 1024 },
 });
 
@@ -407,6 +426,10 @@ router.get("/settings", requireLogin, requireAdmin, async (req, res) => {
       tierSelector: false,
       activeTier: "",
       settings,
+      tierInfo: buildTierInfo(settings),
+      tierDefaults: TIER_DEFAULTS,
+      aboutVideos: aboutVideos.getAboutVideos(settings),
+      maxVideos: aboutVideos.MAX_VIDEOS,
     });
   } catch (err) {
     console.error(err);
@@ -414,6 +437,112 @@ router.get("/settings", requireLogin, requireAdmin, async (req, res) => {
     res.redirect("/board");
   }
 });
+
+// ----------------------------------------------------------------------------
+// POST /board/settings/tiers — ข้อมูลการ์ดรุ่นบนหน้าแรก
+// (รูปสนาม / รุ่นอายุ / ประเภทหุ่นยนต์ / คะแนนรวม) ช่องที่เว้นว่าง = ใช้ค่าเริ่มต้น
+// ----------------------------------------------------------------------------
+
+function handleTierImgUpload(req, res, next) {
+  tierImgUpload.fields(TIER_KEYS.map((t) => ({ name: "img_" + t, maxCount: 1 })))(
+    req,
+    res,
+    function (err) {
+      if (err) {
+        console.error("Tier image upload error:", err);
+        req.flash("error", "อัปโหลดรูปสนามไม่ได้: " + (err.message || err));
+        return res.redirect("/board/settings#tier-info");
+      }
+      next();
+    },
+  );
+}
+
+async function saveSetting(key, value) {
+  await query(
+    "INSERT INTO settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = $2",
+    [key, value],
+  );
+}
+
+// ----------------------------------------------------------------------------
+// POST /board/settings/videos — วิดีโอ YouTube ในส่วน "เกี่ยวกับเรา"
+// ลำดับในฟอร์ม = ลำดับบนหน้าเว็บ (ตัวแรก = วิดีโอหลัก) แถวที่ลิงก์ว่างจะถูกข้าม
+// ----------------------------------------------------------------------------
+router.post("/settings/videos", requireLogin, requireAdmin, async (req, res) => {
+  const back = "/board/settings#about-videos";
+  const asList = (v) => (Array.isArray(v) ? v : v === undefined ? [] : [v]);
+  const urls = asList(req.body.video_url);
+  const titles = asList(req.body.video_title);
+
+  const list = [];
+  const bad = [];
+  urls.forEach(function (u, i) {
+    if (!String(u || "").trim()) return;
+    const id = aboutVideos.parseYouTubeId(u);
+    if (!id) return bad.push(i + 1);
+    if (list.some((v) => v.id === id)) return; // ลิงก์ซ้ำ
+    list.push({ id, title: aboutVideos.cleanTitle(titles[i]) });
+  });
+
+  if (bad.length) {
+    req.flash("error", "ลิงก์ YouTube ไม่ถูกต้อง (แถวที่ " + bad.join(", ") + ") — ยังไม่ได้บันทึก");
+    return res.redirect(back);
+  }
+  if (list.length > aboutVideos.MAX_VIDEOS) {
+    req.flash("error", "ใส่วิดีโอได้ไม่เกิน " + aboutVideos.MAX_VIDEOS + " รายการ");
+    return res.redirect(back);
+  }
+
+  try {
+    await saveSetting(aboutVideos.SETTING_KEY, JSON.stringify(list));
+    req.flash("success", list.length ? "บันทึกวิดีโอแล้ว (" + list.length + " รายการ)" : "ลบวิดีโอทั้งหมดแล้ว — ส่วนวิดีโอจะถูกซ่อน");
+  } catch (err) {
+    console.error(err);
+    req.flash("error", "บันทึกวิดีโอไม่สำเร็จ");
+  }
+  res.redirect(back);
+});
+
+router.post(
+  "/settings/tiers",
+  requireLogin,
+  requireAdmin,
+  handleTierImgUpload,
+  async (req, res) => {
+    try {
+      // ตรวจคะแนนรวมก่อนบันทึกอะไรทั้งหมด
+      for (const t of TIER_KEYS) {
+        const raw = String(req.body["score_" + t] ?? "").trim();
+        if (raw !== "" && !/^\d{1,5}$/.test(raw)) {
+          req.flash("error", "คะแนนรวมต้องเป็นตัวเลขจำนวนเต็ม (" + t + ")");
+          return res.redirect("/board/settings#tier-info");
+        }
+      }
+
+      for (const t of TIER_KEYS) {
+        for (const f of ["age", "robot", "score"]) {
+          const v = String(req.body[f + "_" + t] ?? "").trim();
+          await saveSetting(settingKey(t, f), v || null);
+        }
+
+        const file = req.files && req.files["img_" + t] && req.files["img_" + t][0];
+        const url = file && (file.secure_url || file.path || file.url);
+        if (url) {
+          await saveSetting(settingKey(t, "img"), url);
+        } else if (req.body["reset_img_" + t] === "1") {
+          await saveSetting(settingKey(t, "img"), null);
+        }
+      }
+
+      req.flash("success", "บันทึกข้อมูลรุ่นการแข่งขันแล้ว");
+    } catch (err) {
+      console.error(err);
+      req.flash("error", "บันทึกข้อมูลรุ่นการแข่งขันไม่ได้");
+    }
+    res.redirect("/board/settings#tier-info");
+  },
+);
 
 const SETTING_KEYS = [
   "event_date",
@@ -518,6 +647,25 @@ router.post(
       req.flash("error", "อัปเดตสถานะไม่ได้");
     }
 
+    res.redirect("/board/preorders");
+  },
+);
+
+// parcel tracking number — the buyer sees it on their own order page (/my/orders/:id)
+router.post(
+  "/preorders/:id/tracking",
+  requireLogin,
+  requireAdmin,
+  async (req, res) => {
+    try {
+      await require("../utils/accounts").ensureAccountTables();
+      const no = String(req.body.tracking_no || "").trim().slice(0, 60);
+      await query("UPDATE preorders SET tracking_no = $1 WHERE id = $2", [no || null, req.params.id]);
+      req.flash("success", no ? "บันทึกเลขพัสดุแล้ว" : "ลบเลขพัสดุแล้ว");
+    } catch (err) {
+      console.error(err);
+      req.flash("error", "บันทึกเลขพัสดุไม่ได้");
+    }
     res.redirect("/board/preorders");
   },
 );

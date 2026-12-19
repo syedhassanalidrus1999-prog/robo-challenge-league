@@ -161,6 +161,11 @@
                                                 <option value="cancelled" <%=p.status==='cancelled' ?'selected':'' %>>ยกเลิก</option>
                                             </select>
                                         </form>
+                                        <form method="POST" action="/board/preorders/<%= p.id %>/tracking" style="display:flex;gap:4px">
+                                            <input name="tracking_no" class="fi" placeholder="เลขพัสดุ" value="<%= p.tracking_no || '' %>"
+                                                style="font-size:12px;padding:4px 8px;width:120px" maxlength="60">
+                                            <button type="submit" class="btn btn-secondary btn-sm" title="บันทึกเลขพัสดุ (ผู้สั่งเห็นในบัญชีของตัวเอง)"><i class="ti ti-truck"></i></button>
+                                        </form>
                                         <form method="POST" action="/board/preorders/<%= p.id %>?_method=DELETE"
                                             onsubmit="return confirm('ลบ Pre-order #<%= p.id %> ใช่ไหม?')">
                                             <button type="submit" class="btn btn-sm"

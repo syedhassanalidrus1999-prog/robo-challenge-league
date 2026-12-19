@@ -1,3 +1,4 @@
+<% var TC = typeof tierCounts !== 'undefined' && tierCounts ? tierCounts : {}; function tabCount(k) { return TC[k] != null ? '<span class="tab-count">' + TC[k] + '</span>' : ''; } %>
 <% var tierKey=activeTier==='beginner' ? 'beginner' : activeTier==='intermediate' ? 'intermediate' : 'advance' ; var
     isTeams=view==='teams' ; %>
     <!DOCTYPE html>
@@ -18,6 +19,10 @@
             rel="stylesheet">
         <link rel="stylesheet" href="/css/style.css">
         <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
+        <link rel="stylesheet" href="/css/public-topbar.css?v=1">
+        <link rel="stylesheet" href="/css/public-footer.css?v=1">
+    <link rel="stylesheet" href="/css/public-bg.css?v=2">
+    <link rel="stylesheet" href="/css/public-theme.css?v=1">
         <style>
             /* =========================================================
        RCL 2026 — COMPETITION PAGE (teams / board)
@@ -79,361 +84,7 @@
                 outline-offset: 2px;
             }
 
-            /* 02 — TOPBAR + DROPDOWN (solid on this page — no hero behind it) */
-            .topbar {
-                position: fixed;
-                inset: 0 0 auto;
-                z-index: 1000;
-                height: var(--topbar-h);
-                padding: 0 30px;
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                background: rgba(255, 255, 255, .92);
-                border-bottom: 1px solid rgba(226, 232, 240, .9);
-                box-shadow: 0 4px 18px rgba(15, 23, 42, .05);
-                backdrop-filter: blur(16px);
-                -webkit-backdrop-filter: blur(16px);
-            }
-
-            .topbar-logo {
-                flex: 0 0 auto;
-                display: inline-flex;
-                align-items: center;
-            }
-
-            .topbar-logo img {
-                display: block;
-                width: auto;
-                height: 58px;
-                max-width: 150px;
-                object-fit: contain;
-            }
-
-            .topbar-nav {
-                flex: 1 1 auto;
-                min-width: 0;
-                margin-left: 18px;
-                display: flex;
-                align-items: center;
-                gap: 2px;
-            }
-
-            .nav-link {
-                min-height: 52px;
-                padding: 0 14px;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                gap: 2px;
-                border: 0;
-                border-radius: 11px;
-                background: transparent;
-                color: #334155;
-                font-family: 'Kanit', sans-serif;
-                font-weight: 700;
-                letter-spacing: 1px;
-                line-height: 1.15;
-                white-space: nowrap;
-                cursor: pointer;
-                transition: color .2s ease, transform .2s ease;
-            }
-
-            .nav-link span:first-child {
-                font-size: 17px;
-                font-weight: 800;
-            }
-
-            .nav-link span:last-child {
-                display: flex;
-                align-items: center;
-                gap: 5px;
-                margin-top: 1px;
-                font-size: 12px;
-                font-weight: 600;
-                letter-spacing: .2px;
-            }
-
-            .nav-link:hover,
-            .nav-link.active {
-                color: var(--primary);
-                transform: translateY(-1px);
-            }
-
-            .certificate-btn {
-                min-width: 150px;
-                padding: 8px 16px;
-                border: 1px solid #F6D365;
-                border-radius: 999px;
-                background: linear-gradient(135deg, #FFF8D8, #FFF0B8);
-                color: #92400E;
-                box-shadow: 0 6px 16px rgba(180, 120, 20, .12);
-            }
-
-            .certificate-btn:hover {
-                background: linear-gradient(135deg, #FDE68A, #FCD34D);
-                border-color: #F59E0B;
-                color: #78350F;
-            }
-
-            .topbar-actions {
-                flex: 0 0 auto;
-                margin-left: auto;
-                display: flex;
-                align-items: center;
-                gap: 10px;
-            }
-
-            .btn-login {
-                min-height: 52px;
-                padding: 0 18px;
-                display: inline-flex;
-                align-items: center;
-                gap: 7px;
-                border: 1px solid #E2E8F0;
-                border-radius: 11px;
-                background: #fff;
-                color: #334155;
-                white-space: nowrap;
-                transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
-            }
-
-            .btn-login:hover {
-                background: #F8FAFC;
-                transform: translateY(-1px);
-                box-shadow: 0 8px 24px rgba(15, 23, 42, .07);
-            }
-
-            .dropdown {
-                position: relative;
-            }
-
-            .dropdown-menu {
-                position: absolute;
-                top: calc(100% + 8px);
-                left: 0;
-                z-index: 1100;
-                display: none;
-                min-width: 205px;
-                padding: 8px;
-                background: rgba(255, 255, 255, .98);
-                border: 1px solid #E2E8F0;
-                border-radius: 14px;
-                box-shadow: 0 18px 44px rgba(15, 23, 42, .14);
-            }
-
-            .dropdown-item {
-                min-height: 42px;
-                padding: 0 12px;
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                border-radius: 10px;
-                color: #334155;
-                font-size: 14px;
-                font-weight: 700;
-                white-space: nowrap;
-            }
-
-            .dropdown-item i {
-                color: #64748B;
-                font-size: 17px;
-            }
-
-            .dropdown-item:hover,
-            .dropdown-item.active {
-                background: var(--primary-soft);
-                color: var(--primary);
-            }
-
-            .dropdown-item.active i {
-                color: var(--primary);
-            }
-
-            /* 03 — MOBILE MENU (shown ≤1100px) */
-            .mobile-menu-toggle,
-            .mobile-menu {
-                display: none;
-            }
-
-            .mobile-menu-toggle {
-                margin-left: auto;
-                width: 44px;
-                height: 44px;
-                flex: 0 0 44px;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                gap: 5px;
-                border: 1px solid rgba(148, 163, 184, .35);
-                border-radius: 12px;
-                background: rgba(255, 255, 255, .92);
-                color: #1E3A8A;
-                box-shadow: 0 5px 16px rgba(15, 23, 42, .08);
-                cursor: pointer;
-                -webkit-tap-highlight-color: transparent;
-            }
-
-            .mobile-menu-toggle span {
-                width: 21px;
-                height: 2px;
-                border-radius: 999px;
-                background: currentColor;
-                transition: transform .22s ease, opacity .18s ease;
-            }
-
-            .mobile-menu-toggle.is-open span:nth-child(1) {
-                transform: translateY(7px) rotate(45deg);
-            }
-
-            .mobile-menu-toggle.is-open span:nth-child(2) {
-                opacity: 0;
-            }
-
-            .mobile-menu-toggle.is-open span:nth-child(3) {
-                transform: translateY(-7px) rotate(-45deg);
-            }
-
-            .mobile-menu {
-                position: fixed;
-                top: calc(var(--topbar-h) + 6px);
-                right: 12px;
-                z-index: 999;
-                width: min(380px, calc(100% - 24px));
-                max-height: calc(100dvh - var(--topbar-h) - 18px);
-                overflow-y: auto;
-                padding: 8px;
-                visibility: hidden;
-                opacity: 0;
-                pointer-events: none;
-                transform: translateY(-8px) scale(.985);
-                transform-origin: top right;
-                background: rgba(255, 255, 255, .98);
-                border: 1px solid #DBEAFE;
-                border-radius: 18px;
-                box-shadow: 0 20px 50px rgba(15, 23, 42, .18);
-                transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
-            }
-
-            .mobile-menu.is-open {
-                visibility: visible;
-                opacity: 1;
-                pointer-events: auto;
-                transform: none;
-            }
-
-            .mobile-menu-link,
-            .mobile-menu-competition-toggle {
-                width: 100%;
-                min-height: 50px;
-                padding: 9px 12px;
-                display: flex;
-                align-items: center;
-                gap: 11px;
-                border: 0;
-                border-radius: 12px;
-                background: transparent;
-                color: #334155;
-                font-family: 'Kanit', sans-serif;
-                font-size: 15px;
-                font-weight: 700;
-                text-align: left;
-                cursor: pointer;
-            }
-
-            .mobile-menu-link:hover,
-            .mobile-menu-competition-toggle:hover,
-            .mobile-menu-competition-toggle.active {
-                color: var(--primary);
-                background: var(--primary-soft);
-            }
-
-            .mobile-menu-link>i,
-            .mobile-menu-competition-toggle>i:first-child {
-                width: 28px;
-                flex: 0 0 28px;
-                display: grid;
-                place-items: center;
-                color: var(--primary);
-                font-size: 19px;
-            }
-
-            .mobile-menu-link-text {
-                min-width: 0;
-                display: flex;
-                flex-direction: column;
-                line-height: 1.15;
-            }
-
-            .mobile-menu-link-text strong {
-                font-size: 15px;
-                font-weight: 800;
-            }
-
-            .mobile-menu-link-text small {
-                margin-top: 2px;
-                color: #64748B;
-                font-size: 11px;
-                font-weight: 500;
-            }
-
-            .mobile-chevron {
-                margin-left: auto;
-                color: #64748B;
-                font-size: 17px;
-                transition: transform .2s ease;
-            }
-
-            .mobile-menu-competition-toggle.is-open .mobile-chevron {
-                transform: rotate(180deg);
-            }
-
-            .mobile-submenu {
-                display: none;
-                margin: 0 8px 6px 51px;
-                padding: 5px;
-                background: #F8FAFC;
-                border: 1px solid #E2E8F0;
-                border-radius: 12px;
-            }
-
-            .mobile-submenu.is-open {
-                display: block;
-            }
-
-            .mobile-submenu a {
-                min-height: 42px;
-                padding: 8px 10px;
-                display: flex;
-                align-items: center;
-                gap: 9px;
-                border-radius: 9px;
-                color: #475569;
-                font-size: 13px;
-                font-weight: 600;
-            }
-
-            .mobile-submenu a:hover,
-            .mobile-submenu a.active {
-                color: var(--primary);
-                background: var(--primary-soft);
-            }
-
-            .mobile-submenu a i {
-                color: #64748B;
-                font-size: 16px;
-            }
-
-            .mobile-menu-divider {
-                height: 1px;
-                margin: 6px 4px;
-                background: #E2E8F0;
-            }
-
-            .mobile-login>i {
-                color: #475569 !important;
-            }
+            /* 02–03 — TOPBAR + MOBILE MENU: see /css/public-topbar.css (markup: partials/public-topbar.ejs) */
 
             /* 04 — PAGE HEADER / TOGGLES */
             .page {
@@ -508,8 +159,8 @@
 
             .view-btn.active {
                 color: #fff;
-                background: #DE8705;
-                box-shadow: 0 6px 14px rgba(222, 135, 5, .28);
+                background: var(--rcl-navy, #0B2A6B);
+                box-shadow: 0 6px 14px rgba(11, 42, 107, .25);
             }
 
             .tier-tabs {
@@ -773,52 +424,518 @@
                 opacity: .45;
             }
 
-            /* 06 — BOARD */
-            .rank-cell {
+            /* 05b — TEAMS LIST (การ์ดทีม) */
+            .tab-count {
+                min-width: 24px;
+                padding: 1px 7px;
+                border-radius: 999px;
+                background: color-mix(in srgb, var(--c) 12%, white);
+                color: var(--c);
+                font-size: 12px;
+                font-weight: 700;
+                line-height: 1.5;
+                text-align: center;
+            }
+
+            .tier-tab.active .tab-count {
+                background: rgba(255, 255, 255, .25);
+                color: #fff;
+            }
+
+            .team-stats {
+                padding: 16px 22px;
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 12px;
+                background: linear-gradient(180deg, color-mix(in srgb, var(--head-a) 60%, white), #fff);
+                border-bottom: 1px solid #EDF1F6;
+            }
+
+            .team-stat {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .team-stat > i {
+                flex: 0 0 auto;
+                width: 40px;
+                height: 40px;
+                display: grid;
+                place-items: center;
+                border-radius: 12px;
+                background: #fff;
+                border: 1px solid var(--head-b);
+                color: var(--tier);
+                font-size: 20px;
+            }
+
+            .team-stat strong {
+                display: block;
+                color: var(--text);
+                font-size: 22px;
+                font-weight: 800;
+                line-height: 1.1;
+            }
+
+            .team-stat span {
+                color: var(--muted);
+                font-size: 13px;
+            }
+
+            .seg {
+                padding: 3px;
+                display: flex;
+                gap: 3px;
+                background: #F1F5F9;
+                border-radius: 11px;
+            }
+
+            .seg-btn {
+                min-height: 40px;
+                padding: 0 12px;
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                border: none;
+                border-radius: 9px;
+                background: transparent;
+                color: #64748B;
+                font: inherit;
+                font-size: 14px;
+                font-weight: 600;
+                white-space: nowrap;
+                cursor: pointer;
+            }
+
+            .seg-btn.active {
+                background: #fff;
+                color: var(--tier);
+                box-shadow: 0 2px 6px rgba(15, 23, 42, .08);
+            }
+
+            .team-wrap {
+                padding: 18px 22px 22px;
+            }
+
+            .team-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+                gap: 12px;
+            }
+
+            .team-card {
+                min-width: 0;
+                padding: 14px 16px;
+                display: grid;
+                grid-template-columns: 34px minmax(0, 1fr);
+                gap: 4px 12px;
+                background: #fff;
+                border: 1px solid #E5EAF2;
+                border-radius: 14px;
+                transition: border-color .18s ease, box-shadow .18s ease;
+            }
+
+            .team-card:hover {
+                border-color: var(--head-b);
+                box-shadow: 0 8px 20px rgba(15, 23, 42, .06);
+            }
+
+            .team-card[hidden] {
+                display: none;
+            }
+
+            .team-no {
+                grid-row: span 2;
+                width: 34px;
+                height: 34px;
+                display: grid;
+                place-items: center;
+                border-radius: 10px;
+                background: color-mix(in srgb, var(--head-a) 70%, white);
+                color: var(--tier);
+                font-size: 14px;
+                font-weight: 700;
+            }
+
+            .team-main {
+                min-width: 0;
+            }
+
+            .team-card .team-name {
+                color: var(--text);
+                font-size: 17px;
+                font-weight: 700;
+                line-height: 1.3;
+                overflow-wrap: anywhere;
+            }
+
+            .team-card .team-inst {
+                margin-top: 2px;
+                display: flex;
+                align-items: flex-start;
+                gap: 5px;
+                color: var(--muted);
+                font-size: 14px;
+                line-height: 1.4;
+            }
+
+            .team-card .team-inst i {
+                flex: 0 0 auto;
+                margin-top: 2px;
+                font-size: 15px;
+            }
+
+            .team-meta {
+                grid-column: 2;
+                margin-top: 6px;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+
+            .team-id,
+            .team-members {
+                padding: 2px 9px;
+                display: inline-flex;
+                align-items: center;
+                gap: 3px;
+                border-radius: 7px;
+                background: #F1F5F9;
+                color: #475569;
+                font-size: 12.5px;
+                font-weight: 600;
+            }
+
+            .team-id {
+                font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+                letter-spacing: .3px;
+            }
+
+            .inst-group + .inst-group {
+                margin-top: 20px;
+            }
+
+            .inst-group[hidden] {
+                display: none;
+            }
+
+            .inst-head {
+                margin-bottom: 10px;
                 display: flex;
                 align-items: center;
                 gap: 8px;
+                color: var(--text);
                 font-size: 16px;
-                font-weight: 800;
+                font-weight: 700;
             }
 
-            .rank-medal {
-                font-size: 22px;
+            .inst-head i {
+                color: var(--tier);
             }
 
-            .rank-gold {
-                color: #D97706;
+            .inst-head span {
+                padding: 1px 8px;
+                border-radius: 999px;
+                background: #F1F5F9;
+                color: var(--muted);
+                font-size: 12px;
+                font-weight: 600;
             }
 
-            .rank-silver {
-                color: #64748B;
+            .empty small {
+                display: block;
+                margin-top: 4px;
+                font-size: 13px;
             }
 
-            .rank-bronze {
-                color: #92400E;
+            .teams-note {
+                padding: 14px 22px;
+                display: flex;
+                align-items: flex-start;
+                gap: 8px;
+                background: #F8FAFC;
+                border-top: 1px solid #EDF1F6;
+                color: var(--muted);
+                font-size: 13.5px;
+                line-height: 1.6;
             }
 
-            .rank-other {
+            .teams-note i {
+                margin-top: 2px;
                 color: #94A3B8;
             }
 
-            .score-num {
+            .teams-note a {
                 color: var(--primary);
-                font-size: 17px;
+            }
+
+            /* 06 — BOARD */
+            .podium {
+                padding: 26px 22px 20px;
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                align-items: end;
+                gap: 14px;
+                background: linear-gradient(180deg, color-mix(in srgb, var(--head-a) 55%, white), #fff);
+                border-bottom: 1px solid #EDF1F6;
+            }
+
+            .podium-card {
+                --m: #94A3B8;
+                --m-soft: #F1F5F9;
+                min-width: 0;
+                padding: 18px 14px 16px;
+                background: #fff;
+                border: 1px solid #E2E8F0;
+                border-top: 4px solid var(--m);
+                border-radius: 16px;
+                box-shadow: 0 10px 24px rgba(15, 23, 42, .06);
+                text-align: center;
+            }
+
+            .podium-card.p-1 {
+                --m: #D97706;
+                --m-soft: #FEF3C7;
+                padding-top: 26px;
+                padding-bottom: 22px;
+                box-shadow: 0 16px 34px rgba(217, 119, 6, .16);
+            }
+
+            .podium-card.p-2 {
+                --m: #94A3B8;
+                --m-soft: #F1F5F9;
+            }
+
+            .podium-card.p-3 {
+                --m: #B45309;
+                --m-soft: #FFEDD5;
+            }
+
+            .podium-medal {
+                font-size: 34px;
+                line-height: 1;
+            }
+
+            .p-1 .podium-medal {
+                font-size: 44px;
+            }
+
+            .podium-rank {
+                margin: 8px auto 6px;
+                padding: 2px 10px;
+                display: inline-block;
+                border-radius: 999px;
+                background: var(--m-soft);
+                color: color-mix(in srgb, var(--m) 80%, black);
+                font-size: 12.5px;
+                font-weight: 700;
+            }
+
+            .podium-name {
+                color: var(--text);
+                font-size: 18px;
                 font-weight: 800;
+                line-height: 1.25;
+                overflow-wrap: anywhere;
+            }
+
+            .p-1 .podium-name {
+                font-size: 21px;
+            }
+
+            .podium-inst {
+                margin-top: 2px;
+                color: var(--muted);
+                font-size: 13px;
+                overflow-wrap: anywhere;
+            }
+
+            .podium-score {
+                margin-top: 10px;
+                color: var(--text);
+                font-size: 28px;
+                font-weight: 900;
+                line-height: 1;
+            }
+
+            .p-1 .podium-score {
+                font-size: 34px;
+                color: #B45309;
+            }
+
+            .podium-score small {
+                color: #94A3B8;
+                font-size: 14px;
+                font-weight: 600;
+            }
+
+            .podium-time {
+                margin-top: 4px;
+                color: #94A3B8;
+                font-size: 12px;
+            }
+
+            .board-meta {
+                display: flex;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+
+            .meta-chip {
+                min-height: 32px;
+                padding: 0 10px;
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                border-radius: 999px;
+                background: #F1F5F9;
+                color: #475569;
+                font-size: 13px;
+                font-weight: 600;
+                white-space: nowrap;
+            }
+
+            .refresh-btn {
+                min-height: 36px;
+                padding: 0 12px;
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                border: 1px solid #DDE5EF;
+                border-radius: 10px;
+                background: #fff;
+                color: var(--primary);
+                font: inherit;
+                font-size: 14px;
+                font-weight: 600;
+                cursor: pointer;
+            }
+
+            .refresh-btn:hover {
+                background: var(--primary-soft);
+            }
+
+            .col-rank {
+                width: 84px;
+                text-align: center;
+            }
+
+            .col-round {
+                width: 150px;
+            }
+
+            .col-best {
+                width: 210px;
+            }
+
+            .rank-badge {
+                width: 34px;
+                height: 34px;
+                display: inline-grid;
+                place-items: center;
+                border-radius: 10px;
+                background: #F1F5F9;
+                color: #64748B;
+                font-size: 15px;
+                font-weight: 800;
+            }
+
+            .rank-badge.r1 {
+                background: linear-gradient(135deg, #FDE68A, #F59E0B);
+                color: #78350F;
+            }
+
+            .rank-badge.r2 {
+                background: linear-gradient(135deg, #F1F5F9, #CBD5E1);
+                color: #334155;
+            }
+
+            .rank-badge.r3 {
+                background: linear-gradient(135deg, #FED7AA, #D97706);
+                color: #7C2D12;
+            }
+
+            .board-row.top-1 td {
+                background: #FFFDF5;
+            }
+
+            .board-row.is-unscored td {
+                padding-top: 10px;
+                padding-bottom: 10px;
+            }
+
+            .board-row.is-unscored .board-team {
+                color: #64748B;
+                font-size: 15px;
+            }
+
+            .board-row[hidden],
+            .group-row[hidden] {
+                display: none;
+            }
+
+            .group-row td {
+                padding: 10px 16px;
+                background: #F8FAFC;
+                color: var(--muted);
+                font-size: 13px;
+                font-weight: 600;
+            }
+
+            .board-team {
+                color: var(--text);
+                font-size: 17px;
+                font-weight: 700;
+                line-height: 1.25;
+                overflow-wrap: anywhere;
+            }
+
+            .round-score {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                color: #475569;
+                font-size: 17px;
+                font-weight: 700;
+            }
+
+            .round-score.is-best {
+                padding: 1px 8px;
+                border-radius: 8px;
+                background: color-mix(in srgb, var(--head-a) 70%, white);
+                color: var(--tier);
+            }
+
+            .round-score i {
+                font-size: 14px;
             }
 
             .score-time {
                 display: block;
                 margin-top: 2px;
                 color: #94A3B8;
-                font-size: 11px;
+                font-size: 12px;
+            }
+
+            .best-line {
+                display: flex;
+                align-items: baseline;
+                gap: 8px;
             }
 
             .best-score {
                 color: var(--text);
-                font-size: 21px;
+                font-size: 22px;
                 font-weight: 900;
+                line-height: 1.1;
+            }
+
+            .best-pct {
+                color: var(--muted);
+                font-size: 13px;
+                font-weight: 600;
             }
 
             .score-empty {
@@ -828,13 +945,14 @@
             .team-sub {
                 margin-top: 2px;
                 color: #94A3B8;
-                font-size: 12px;
+                font-size: 13px;
+                overflow-wrap: anywhere;
             }
 
             .bar-bg {
-                max-width: 110px;
-                height: 5px;
-                margin-top: 7px;
+                max-width: 150px;
+                height: 6px;
+                margin-top: 6px;
                 overflow: hidden;
                 background: #E2E8F0;
                 border-radius: 999px;
@@ -843,7 +961,7 @@
             .bar-fill {
                 height: 100%;
                 border-radius: 999px;
-                background: #2563EB;
+                background: var(--tier);
             }
 
             .bar-fill.rank-1 {
@@ -855,7 +973,7 @@
             }
 
             .bar-fill.rank-3 {
-                background: #92400E;
+                background: #B45309;
             }
 
             .board-mobile {
@@ -864,64 +982,67 @@
             }
 
             .board-mobile-item {
-                margin-bottom: 10px;
-                padding: 15px;
+                margin-bottom: 8px;
+                padding: 13px;
                 background: #fff;
                 border: 1px solid #E2E8F0;
-                border-radius: 15px;
-                box-shadow: 0 5px 16px rgba(15, 23, 42, .045);
+                border-radius: 14px;
             }
 
-            .board-mobile-item:last-child {
-                margin-bottom: 0;
+            .board-mobile-item.top-1 {
+                border-color: #FCD34D;
+                background: #FFFDF5;
+            }
+
+            .board-mobile-item.is-unscored {
+                padding: 10px 13px;
+                background: #F8FAFC;
+            }
+
+            .board-mobile-item.is-unscored .board-team {
+                color: #64748B;
+                font-size: 15px;
+            }
+
+            .mobile-group {
+                margin: 14px 4px 8px;
+                color: var(--muted);
+                font-size: 13px;
+                font-weight: 600;
             }
 
             .board-top {
-                margin-bottom: 12px;
+                margin-bottom: 10px;
                 display: flex;
                 align-items: center;
-                justify-content: space-between;
-                gap: 12px;
+                gap: 10px;
             }
 
-            .board-rank-left {
+            .board-who {
+                flex: 1;
                 min-width: 0;
-                display: flex;
-                align-items: center;
-                gap: 8px;
             }
 
-            .board-pos {
+            .board-who .board-team {
+                font-size: 16px;
+            }
+
+            .board-best {
                 flex: 0 0 auto;
-                font-size: 16px;
-                font-weight: 900;
-            }
-
-            .board-name {
-                font-size: 16px;
-                font-weight: 700;
-                line-height: 1.25;
-            }
-
-            .board-inst {
-                margin-top: 3px;
-                color: #94A3B8;
-                font-size: 11px;
+                text-align: right;
             }
 
             .board-best-score {
-                color: var(--primary);
-                font-size: 28px;
+                color: var(--text);
+                font-size: 26px;
                 font-weight: 900;
                 line-height: 1;
-                text-align: right;
             }
 
             .board-best-time {
-                margin-top: 4px;
+                margin-top: 3px;
                 color: #94A3B8;
-                font-size: 10px;
-                text-align: right;
+                font-size: 11px;
             }
 
             .board-rounds {
@@ -931,47 +1052,27 @@
             }
 
             .board-round {
-                padding: 11px 8px;
+                padding: 8px;
                 background: #F8FAFC;
                 border: 1px solid #EEF2F6;
-                border-radius: 11px;
+                border-radius: 10px;
                 text-align: center;
+            }
+
+            .board-round.is-best {
+                background: color-mix(in srgb, var(--head-a) 45%, white);
+                border-color: var(--head-b);
+            }
+
+            .board-round .round-score.is-best {
+                padding: 0;
+                background: none;
             }
 
             .board-round-label {
-                margin-bottom: 3px;
+                margin-bottom: 2px;
                 color: #64748B;
-                font-size: 11px;
-            }
-
-            .board-round-score {
-                color: var(--text);
-                font-size: 19px;
-                font-weight: 800;
-            }
-
-            .board-round-time {
-                color: #94A3B8;
-                font-size: 10px;
-            }
-
-            /* 07 — FOOTER */
-            .footer {
-                padding: 22px 20px;
-                background: #1E293B;
-                text-align: center;
-            }
-
-            .footer img {
-                height: 36px;
-                margin-bottom: 8px;
-                object-fit: contain;
-            }
-
-            .footer-text {
-                color: rgba(255, 255, 255, .5);
                 font-size: 12px;
-                letter-spacing: .35px;
             }
 
             @media (prefers-reduced-motion: reduce) {
@@ -984,85 +1085,16 @@
             }
 
             /* 08 — RESPONSIVE */
-            @media (min-width: 1440px) {
-                .topbar {
-                    padding-inline: 48px;
-                }
-
-                .topbar-nav {
-                    margin-left: 22px;
-                    gap: 4px;
-                }
-
-                .nav-link {
-                    padding-inline: 16px;
-                }
-            }
 
             @media (max-width: 1199px) {
                 :root {
                     --gutter: 20px;
-                }
-
-                .topbar {
-                    padding-inline: 20px;
-                }
-
-                .topbar-logo img {
-                    height: 54px;
-                    max-width: 136px;
-                }
-
-                .topbar-nav {
-                    margin-left: 10px;
-                    gap: 0;
-                }
-
-                .nav-link {
-                    padding-inline: 9px;
-                    letter-spacing: .5px;
-                }
-
-                .nav-link span:first-child {
-                    font-size: 15px;
-                }
-
-                .nav-link span:last-child {
-                    font-size: 10px;
-                }
-
-                .certificate-btn {
-                    min-width: 126px;
-                    padding-inline: 12px;
-                }
-
-                .btn-login {
-                    padding-inline: 13px;
-                    font-size: 14px;
                 }
             }
 
             @media (max-width: 1100px) {
                 :root {
                     --topbar-h: 70px;
-                }
-
-                .topbar-nav,
-                .topbar-actions {
-                    display: none;
-                }
-
-                .mobile-menu-toggle {
-                    display: flex;
-                }
-
-                .mobile-menu {
-                    display: block;
-                }
-
-                .topbar-logo img {
-                    height: 50px;
-                    max-width: 124px;
                 }
             }
 
@@ -1086,15 +1118,6 @@
                 :root {
                     --gutter: 10px;
                     --topbar-h: 60px;
-                }
-
-                .topbar {
-                    padding: 0 12px;
-                }
-
-                .topbar-logo img {
-                    height: 42px;
-                    max-width: 90px;
                 }
 
                 .page {
@@ -1156,18 +1179,61 @@
                     flex-basis: 100%;
                 }
 
-                /* Teams: keep the real table, scroll sideways */
-                .teams-table {
-                    min-width: 560px;
-                    table-layout: fixed;
+                /* Teams: การ์ดทีม 1 คอลัมน์ */
+                .team-stats {
+                    padding: 12px;
+                    gap: 6px;
                 }
 
-                .teams-table .col-num {
-                    width: 54px;
+                .team-stat {
+                    flex-direction: column;
+                    gap: 4px;
+                    text-align: center;
                 }
 
-                .teams-table .col-name {
-                    width: 220px;
+                .team-stat > i {
+                    width: 34px;
+                    height: 34px;
+                    font-size: 17px;
+                }
+
+                .team-stat strong {
+                    font-size: 19px;
+                }
+
+                .seg {
+                    flex: 1;
+                }
+
+                .seg-btn {
+                    flex: 1;
+                    justify-content: center;
+                }
+
+                .team-wrap {
+                    padding: 12px;
+                }
+
+                .team-grid {
+                    grid-template-columns: 1fr;
+                    gap: 8px;
+                }
+
+                .team-card {
+                    padding: 12px;
+                }
+
+                .team-card .team-name {
+                    font-size: 16px;
+                }
+
+                .teams-note {
+                    padding: 12px;
+                    font-size: 13px;
+                }
+
+                .tab-count {
+                    display: none;
                 }
 
                 th {
@@ -1185,6 +1251,58 @@
 
                 .team-inst {
                     font-size: 15px;
+                }
+
+                /* Board: podium กะทัดรัด + การ์ดแทนตาราง */
+                .podium {
+                    padding: 14px 10px 12px;
+                    gap: 6px;
+                }
+
+                .podium-card {
+                    padding: 12px 6px 10px;
+                    border-radius: 12px;
+                }
+
+                .podium-card.p-1 {
+                    padding-top: 16px;
+                    padding-bottom: 14px;
+                }
+
+                .podium-medal,
+                .p-1 .podium-medal {
+                    font-size: 26px;
+                }
+
+                .podium-rank {
+                    display: none;
+                }
+
+                .podium-name,
+                .p-1 .podium-name {
+                    margin-top: 6px;
+                    font-size: 14px;
+                }
+
+                .podium-inst {
+                    font-size: 11px;
+                }
+
+                .podium-score,
+                .p-1 .podium-score {
+                    font-size: 22px;
+                }
+
+                .podium-score small {
+                    display: none;
+                }
+
+                .board-meta {
+                    width: 100%;
+                }
+
+                .refresh-btn {
+                    margin-left: auto;
                 }
 
                 /* Board: cards instead of table */
@@ -1211,135 +1329,15 @@
                 }
 
                 .board-best-score {
-                    font-size: 24px;
+                    font-size: 22px;
                 }
             }
         </style>
     </head>
 
-    <body>
+    <body class="site-bg">
 
-        <!-- TOPBAR -->
-        <header class="topbar">
-            <a href="/" class="topbar-logo">
-                <img src="/RCL Logo.png" alt="RCL">
-            </a>
-
-            <button class="mobile-menu-toggle" type="button" aria-label="เปิดเมนู" aria-expanded="false">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-
-            <nav class="topbar-nav">
-                <a href="/" class="nav-link">
-                    <span>HOME</span>
-                    <span>หน้าหลัก</span>
-                </a>
-
-                <a href="/#about" class="nav-link">
-                    <span>ABOUT US</span>
-                    <span>เกี่ยวกับเรา</span>
-                </a>
-
-                <a href="/#awards" class="nav-link">
-                    <span>AWARDS</span>
-                    <span>รางวัล</span>
-                </a>
-
-                <div class="dropdown">
-                    <button class="nav-link active" type="button">
-                        <span>COMPETITION</span>
-                        <span>การแข่งขัน <i class="ti ti-chevron-down"></i></span>
-                    </button>
-
-                    <div class="dropdown-menu">
-                        <a href="/#tiers" class="dropdown-item"><i class="ti ti-pencil-plus"></i>สมัครแข่งขัน</a>
-                        <a href="/competition?view=teams" class="dropdown-item <%= isTeams ? 'active' : '' %>"><i
-                                class="ti ti-users"></i>ทีมที่สมัคร</a>
-                        <a href="/competition?view=board" class="dropdown-item <%= !isTeams ? 'active' : '' %>"><i
-                                class="ti ti-chart-bar"></i>ผลสรุปคะแนน</a>
-                    </div>
-                </div>
-
-                <a href="/docs" class="nav-link">
-                    <span>DOCUMENT</span>
-                    <span>เอกสาร</span>
-                </a>
-
-                <a href="/preorder" class="nav-link">
-                    <span>PRE-ORDER MISSION</span>
-                    <span>พรีออเดอร์สนามภารกิจ</span>
-                </a>
-
-                <a href="/certificate" class="nav-link certificate-btn">
-                    <span>CERTIFICATE</span>
-                    <span>เกียรติบัตร</span>
-                </a>
-            </nav>
-
-            <div class="topbar-actions">
-                <a href="/auth/login" class="btn-login">
-                    <i class="ti ti-lock"></i>
-                    <span>เข้าสู่ระบบ</span>
-                </a>
-            </div>
-
-            <!-- MOBILE / TABLET MENU -->
-            <div class="mobile-menu" aria-hidden="true">
-                <a href="/" class="mobile-menu-link">
-                    <i class="ti ti-home"></i>
-                    <span class="mobile-menu-link-text"><strong>HOME</strong><small>หน้าหลัก</small></span>
-                </a>
-
-                <a href="/#about" class="mobile-menu-link">
-                    <i class="ti ti-info-circle"></i>
-                    <span class="mobile-menu-link-text"><strong>ABOUT US</strong><small>เกี่ยวกับเรา</small></span>
-                </a>
-
-                <a href="/#awards" class="mobile-menu-link">
-                    <i class="ti ti-award"></i>
-                    <span class="mobile-menu-link-text"><strong>AWARDS</strong><small>รางวัล</small></span>
-                </a>
-
-                <button class="mobile-menu-competition-toggle active" type="button" aria-expanded="false">
-                    <i class="ti ti-trophy"></i>
-                    <span class="mobile-menu-link-text"><strong>COMPETITION</strong><small>การแข่งขัน</small></span>
-                    <i class="ti ti-chevron-down mobile-chevron"></i>
-                </button>
-
-                <div class="mobile-submenu">
-                    <a href="/#tiers"><i class="ti ti-pencil-plus"></i>สมัครแข่งขัน</a>
-                    <a href="/competition?view=teams" class="<%= isTeams ? 'active' : '' %>"><i
-                            class="ti ti-users"></i>ทีมที่สมัคร</a>
-                    <a href="/competition?view=board" class="<%= !isTeams ? 'active' : '' %>"><i
-                            class="ti ti-chart-bar"></i>ผลสรุปคะแนน</a>
-                </div>
-
-                <a href="/docs" class="mobile-menu-link">
-                    <i class="ti ti-file-text"></i>
-                    <span class="mobile-menu-link-text"><strong>DOCUMENT</strong><small>เอกสาร</small></span>
-                </a>
-
-                <a href="/preorder" class="mobile-menu-link">
-                    <i class="ti ti-shopping-cart"></i>
-                    <span class="mobile-menu-link-text"><strong>PRE-ORDER
-                            MISSION</strong><small>พรีออเดอร์สนามภารกิจ</small></span>
-                </a>
-
-                <a href="/certificate" class="mobile-menu-link" target="_blank">
-                    <i class="ti ti-certificate"></i>
-                    <span class="mobile-menu-link-text"><strong>CERTIFICATE</strong><small>เกียรติบัตร</small></span>
-                </a>
-
-                <div class="mobile-menu-divider"></div>
-
-                <a href="/auth/login" class="mobile-menu-link mobile-login">
-                    <i class="ti ti-lock"></i>
-                    <span class="mobile-menu-link-text"><strong>เข้าสู่ระบบ</strong><small>Login</small></span>
-                </a>
-            </div>
-        </header>
+        <%- include('../partials/public-topbar', { navActive: isTeams ? 'teams' : 'board' }) %>
 
         <main class="page">
             <div class="page-hd">
@@ -1363,15 +1361,15 @@
             <nav class="tier-tabs" aria-label="เลือกรุ่น">
                 <a href="/competition?view=<%= view %>&tier=beginner"
                     class="tier-tab tier-beginner <%= tierKey === 'beginner' ? 'active' : '' %>">
-                    <span class="tier-dot"></span>Beginner
+                    <span class="tier-dot"></span>Beginner<%- tabCount('beginner') %>
                 </a>
                 <a href="/competition?view=<%= view %>&tier=intermediate"
                     class="tier-tab tier-intermediate <%= tierKey === 'intermediate' ? 'active' : '' %>">
-                    <span class="tier-dot"></span>Intermediate
+                    <span class="tier-dot"></span>Intermediate<%- tabCount('intermediate') %>
                 </a>
                 <a href="/competition?view=<%= view %>&tier=advance"
                     class="tier-tab tier-advance <%= tierKey === 'advance' ? 'active' : '' %>">
-                    <span class="tier-dot"></span>Advance
+                    <span class="tier-dot"></span>Advance<%- tabCount('advance') %>
                 </a>
             </nav>
 
@@ -1379,348 +1377,323 @@
                 <% if (isTeams) { %>
 
                     <!-- ================= TEAMS ================= -->
-                    <div class="search-row">
-                        <label class="search-box">
-                            <i class="ti ti-search"></i>
-                            <input id="teamSearch" type="search" placeholder="ค้นหา ID ชื่อทีม หรือสถาบัน..."
-                                autocomplete="off">
-                        </label>
-                        <span class="count-badge" id="visibleCount">
-                            <%= teams ? teams.length : 0 %> ทีม
-                        </span>
-                        <span class="time-info"><i class="ti ti-clock"></i>
-                            <%= timeStr %>
-                        </span>
+                    <% var list = teams || []; var instSet = {}; var memberTotal = 0;
+                       list.forEach(function (t) {
+                           var k = String(t.institution || '').trim();
+                           if (k) instSet[k] = true;
+                           memberTotal += Number(t.members) || 0;
+                       }); %>
+                    <div class="team-stats">
+                        <div class="team-stat"><i class="ti ti-users-group" aria-hidden="true"></i><div><strong><%= list.length %></strong><span>ทีม</span></div></div>
+                        <div class="team-stat"><i class="ti ti-school" aria-hidden="true"></i><div><strong><%= Object.keys(instSet).length %></strong><span>สถาบัน</span></div></div>
+                        <div class="team-stat"><i class="ti ti-user" aria-hidden="true"></i><div><strong><%= memberTotal %></strong><span>ผู้แข่งขัน</span></div></div>
                     </div>
 
-                    <div class="table-scroll">
-                        <table class="teams-table">
-                            <thead>
-                                <tr>
-                                    <th class="col-num">#</th>
-                                    <th class="col-name">ชื่อทีม</th>
-                                    <th>สถาบัน</th>
-                                </tr>
-                            </thead>
-                            <tbody id="teamTableBody">
-                                <% if (!teams || teams.length===0) { %>
-                                    <tr>
-                                        <td colspan="3">
-                                            <div class="empty"><i class="ti ti-robot-off"></i>ยังไม่มีทีมในรุ่นนี้</div>
-                                        </td>
-                                    </tr>
-                                    <% } else { %>
-                                        <% teams.forEach(function (t, i) { var c='c-' + (t.tier || tierKey); %>
-                                            <tr
-                                                data-search="<%= ((t.id || '') + ' ' + (t.name || '') + ' ' + (t.institution || '')).toLowerCase() %>">
-                                                <td class="col-num">
-                                                    <%= i + 1 %>
-                                                </td>
-                                                <td>
-                                                    <div class="team-name <%= c %>">
-                                                        <%= t.name %>
-                                                    </div>
-                                                    <div class="team-id <%= c %>">
-                                                        <%= t.id %>
-                                                    </div>
-                                                </td>
-                                                <td>
-                                                    <div class="team-inst <%= c %>">
-                                                        <i class="ti ti-school"></i>
-                                                        <span>
-                                                            <%= t.institution || '—' %>
-                                                        </span>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                            <% }); %>
-                                                <tr id="noResult" hidden>
-                                                    <td colspan="3">
-                                                        <div class="empty"><i
-                                                                class="ti ti-search-off"></i>ไม่พบทีมที่ค้นหา</div>
-                                                    </td>
-                                                </tr>
-                                                <% } %>
-                            </tbody>
-                        </table>
+                    <% if (list.length) { %>
+                        <div class="search-row">
+                            <label class="search-box">
+                                <i class="ti ti-search" aria-hidden="true"></i>
+                                <input id="teamSearch" type="search" placeholder="ค้นหาชื่อทีม สถาบัน หรือรหัสทีม"
+                                    autocomplete="off" aria-label="ค้นหาทีม">
+                            </label>
+                            <div class="seg" role="group" aria-label="การจัดเรียง">
+                                <button type="button" class="seg-btn active" data-mode="list" aria-pressed="true"><i class="ti ti-list-numbers" aria-hidden="true"></i> ลำดับสมัคร</button>
+                                <button type="button" class="seg-btn" data-mode="inst" aria-pressed="false"><i class="ti ti-school" aria-hidden="true"></i> ตามสถาบัน</button>
+                            </div>
+                            <span class="count-badge" id="visibleCount" aria-live="polite"><%= list.length %> ทีม</span>
+                        </div>
+
+                        <div class="team-wrap" id="teamWrap">
+                            <div class="team-grid" id="teamGrid">
+                                <% list.forEach(function (t, i) { %>
+                                    <article class="team-card" data-order="<%= i %>"
+                                        data-inst="<%= String(t.institution || '').trim() %>"
+                                        data-search="<%= ((t.id || '') + ' ' + (t.name || '') + ' ' + (t.institution || '')).toLowerCase() %>">
+                                        <span class="team-no"><%= i + 1 %></span>
+                                        <div class="team-main">
+                                            <div class="team-name"><%= t.name %></div>
+                                            <div class="team-inst"><i class="ti ti-school" aria-hidden="true"></i><span><%= t.institution || '—' %></span></div>
+                                        </div>
+                                        <div class="team-meta">
+                                            <span class="team-id"><%= t.id %></span>
+                                            <% if (Number(t.members)) { %>
+                                                <span class="team-members" title="ผู้แข่งขัน <%= t.members %> คน"><i class="ti ti-user" aria-hidden="true"></i><%= t.members %> คน</span>
+                                            <% } %>
+                                        </div>
+                                    </article>
+                                <% }); %>
+                            </div>
+                        </div>
+                        <div class="empty" id="noResult" hidden><i class="ti ti-search-off" aria-hidden="true"></i>ไม่พบทีมที่ค้นหา<small>ลองพิมพ์ให้สั้นลง หรือค้นด้วยชื่อสถาบัน / รหัสทีม</small></div>
+                    <% } else { %>
+                        <div class="empty"><i class="ti ti-robot-off" aria-hidden="true"></i>ยังไม่มีทีมที่ได้รับอนุมัติในรุ่นนี้</div>
+                    <% } %>
+
+                    <div class="teams-note">
+                        <i class="ti ti-info-circle" aria-hidden="true"></i>
+                        <span>แสดงเฉพาะทีมที่ชำระค่าสมัครและได้รับการอนุมัติแล้ว · สมัครแล้วแต่ไม่พบชื่อ ติดต่อ LINE <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener"><strong>@rcl.robo</strong></a></span>
                     </div>
 
                     <% } else { %>
 
-                        <!-- ================= BOARD: DESKTOP ================= -->
-                        <div class="table-scroll board-table">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>อันดับ</th>
-                                        <th>ชื่อทีม</th>
-                                        <th>รอบที่ 1</th>
-                                        <th>รอบที่ 2</th>
-                                        <th>คะแนนที่ดีที่สุด</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <% if (!ranked || ranked.length===0) { %>
+                        <!-- ================= BOARD ================= -->
+                        <%
+                          // เตรียมข้อมูลครั้งเดียว: ลำดับตามที่ route ส่งมา (คะแนนดีสุด → เวลา)
+                          function num(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+                          function sec(v) { var n = parseFloat(v); return !n || n >= 999999 ? '' : n.toFixed(2) + ' วิ'; }
+                          var rows = (ranked || []).map(function (t) {
+                              var r1 = num(t.r1_score), r2 = num(t.r2_score), best = num(t.best_score);
+                              // รอบที่ใช้จัดอันดับ (ไฮไลต์) — คะแนนมากกว่า หรือถ้าเท่ากัน ใช้เวลาน้อยกว่า
+                              var bestRound = 0;
+                              if (best > 0) {
+                                  if (r1 !== r2) bestRound = r1 > r2 ? 1 : 2;
+                                  else bestRound = (num(t.r1_time) || 1e9) <= (num(t.r2_time) || 1e9) ? 1 : 2;
+                              }
+                              return { t: t, r1: r1, r2: r2, best: best, bestRound: bestRound,
+                                  pct: maxScore > 0 ? Math.min(100, Math.round(best / maxScore * 100)) : 0 };
+                          });
+                          var scored = rows.filter(function (r) { return r.best > 0; });
+                          var unscored = rows.filter(function (r) { return r.best <= 0; });
+                          var MEDAL = ['🥇', '🥈', '🥉'];
+                          function roundCell(r, n) {
+                              var s = n === 1 ? r.r1 : r.r2, tm = n === 1 ? r.t.r1_time : r.t.r2_time;
+                              if (!(s > 0)) return '<span class="score-empty">—</span>';
+                              return '<span class="round-score' + (r.bestRound === n ? ' is-best' : '') + '">' + s +
+                                  (r.bestRound === n ? '<i class="ti ti-check" aria-label="ใช้จัดอันดับ"></i>' : '') +
+                                  '</span><span class="score-time">' + sec(tm) + '</span>';
+                          }
+                        %>
+
+                        <% if (!rows.length) { %>
+                            <div class="empty"><i class="ti ti-trophy-off" aria-hidden="true"></i>ยังไม่มีทีมในรุ่นนี้</div>
+                        <% } else if (!scored.length) { %>
+                            <div class="empty"><i class="ti ti-hourglass" aria-hidden="true"></i>ยังไม่ประกาศผลคะแนน<small>คะแนนจะแสดงที่นี่หลังกรรมการประกาศผลแต่ละรอบ</small></div>
+                        <% } else { %>
+
+                            <!-- Podium: อันดับ 1–3 -->
+                            <div class="podium">
+                                <% [1, 0, 2].forEach(function (idx) { var r = scored[idx]; if (!r) return; %>
+                                    <div class="podium-card p-<%= idx + 1 %>">
+                                        <div class="podium-medal" aria-hidden="true"><%= MEDAL[idx] %></div>
+                                        <div class="podium-rank"><%= idx === 0 ? 'ชนะเลิศ' : 'รองชนะเลิศ อันดับ ' + idx %></div>
+                                        <div class="podium-name"><%= r.t.name %></div>
+                                        <div class="podium-inst"><%= r.t.institution || '' %></div>
+                                        <div class="podium-score"><%= r.best %><small><%= maxScore > 0 ? ' / ' + maxScore : '' %></small></div>
+                                        <div class="podium-time"><%= sec(r.t.best_time) %></div>
+                                    </div>
+                                <% }); %>
+                            </div>
+
+                            <div class="search-row board-tools">
+                                <label class="search-box">
+                                    <i class="ti ti-search" aria-hidden="true"></i>
+                                    <input id="boardSearch" type="search" placeholder="ค้นหาทีมหรือสถาบันของคุณ" autocomplete="off" aria-label="ค้นหาทีม">
+                                </label>
+                                <div class="board-meta">
+                                    <% if (maxScore > 0) { %><span class="meta-chip"><i class="ti ti-target-arrow" aria-hidden="true"></i> คะแนนเต็ม <%= maxScore %></span><% } %>
+                                    <span class="meta-chip"><i class="ti ti-clock" aria-hidden="true"></i> อัปเดต <%= timeStr %></span>
+                                    <button type="button" class="refresh-btn" onclick="location.reload()" aria-label="โหลดผลล่าสุด"><i class="ti ti-refresh" aria-hidden="true"></i> รีเฟรช</button>
+                                </div>
+                            </div>
+
+                            <!-- Desktop table -->
+                            <div class="table-scroll board-table">
+                                <table>
+                                    <thead>
                                         <tr>
-                                            <td colspan="5">
-                                                <div class="empty"><i class="ti ti-trophy-off"></i>ยังไม่มีผลการแข่งขัน
-                                                </div>
-                                            </td>
+                                            <th class="col-rank">อันดับ</th>
+                                            <th>ทีม</th>
+                                            <th class="col-round">รอบที่ 1</th>
+                                            <th class="col-round">รอบที่ 2</th>
+                                            <th class="col-best">คะแนนจัดอันดับ</th>
                                         </tr>
-                                        <% } else { %>
-                                            <% ranked.forEach(function (t, i) { var c='c-' + (t.tier || tierKey); var
-                                                r1=parseFloat(t.r1_score), r2=parseFloat(t.r2_score),
-                                                best=parseFloat(t.best_score); %>
-                                                <tr>
-                                                    <td>
-                                                        <div class="rank-cell">
-                                                            <% if (i===0) { %><span class="rank-medal">🥇</span><span
-                                                                    class="rank-gold">1</span>
-                                                                <% } else if (i===1) { %><span
-                                                                        class="rank-medal">🥈</span><span
-                                                                        class="rank-silver">2</span>
-                                                                    <% } else if (i===2) { %><span
-                                                                            class="rank-medal">🥉</span><span
-                                                                            class="rank-bronze">3</span>
-                                                                        <% } else { %><span class="rank-other">#<%= i +
-                                                                                    1 %></span>
-                                                                            <% } %>
-                                                        </div>
-                                                    </td>
-                                                    <td>
-                                                        <div class="team-name <%= c %>">
-                                                            <%= t.name %>
-                                                        </div>
-                                                        <div class="team-sub">
-                                                            <%= t.institution || '' %>
-                                                        </div>
-                                                    </td>
-                                                    <td>
-                                                        <% if (r1> 0) { %>
-                                                            <span class="score-num">
-                                                                <%= r1 %> pts
-                                                            </span>
-                                                            <span class="score-time">
-                                                                <%= t.r1_time ? parseFloat(t.r1_time).toFixed(2)
-                                                                    + ' sec' : '' %>
-                                                            </span>
-                                                            <% } else { %><span class="score-empty">—</span>
-                                                                <% } %>
-                                                    </td>
-                                                    <td>
-                                                        <% if (r2> 0) { %>
-                                                            <span class="score-num">
-                                                                <%= r2 %> pts
-                                                            </span>
-                                                            <span class="score-time">
-                                                                <%= t.r2_time ? parseFloat(t.r2_time).toFixed(2)
-                                                                    + ' sec' : '' %>
-                                                            </span>
-                                                            <% } else { %><span class="score-empty">—</span>
-                                                                <% } %>
-                                                    </td>
-                                                    <td>
-                                                        <% if (best> 0) { %>
-                                                            <span class="best-score">
-                                                                <%= best %> pts
-                                                            </span>
-                                                            <span class="score-time">
-                                                                <%= t.best_time ? parseFloat(t.best_time).toFixed(2)
-                                                                    + ' sec' : '' %>
-                                                            </span>
-                                                            <div class="bar-bg">
-                                                                <div class="bar-fill <%= i < 3 ? 'rank-' + (i + 1) : '' %>"
-                                                                    style="width:<%= maxScore > 0 ? Math.round(best / maxScore * 100) : 0 %>%">
-                                                                </div>
-                                                            </div>
-                                                            <% } else { %><span class="score-empty">—</span>
-                                                                <% } %>
-                                                    </td>
-                                                </tr>
-                                                <% }); %>
-                                                    <% } %>
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <!-- ================= BOARD: MOBILE ================= -->
-                        <div class="board-mobile">
-                            <% if (!ranked || ranked.length===0) { %>
-                                <div class="empty"><i class="ti ti-trophy-off"></i>ยังไม่มีผลการแข่งขัน</div>
-                                <% } else { %>
-                                    <% ranked.forEach(function (t, i) { var c='c-' + (t.tier || tierKey); var
-                                        r1=parseFloat(t.r1_score), r2=parseFloat(t.r2_score),
-                                        best=parseFloat(t.best_score); %>
-                                        <div class="board-mobile-item">
-                                            <div class="board-top">
-                                                <div class="board-rank-left">
-                                                    <% if (i===0) { %><span class="rank-medal">🥇</span><span
-                                                            class="board-pos rank-gold">1</span>
-                                                        <% } else if (i===1) { %><span class="rank-medal">🥈</span><span
-                                                                class="board-pos rank-silver">2</span>
-                                                            <% } else if (i===2) { %><span
-                                                                    class="rank-medal">🥉</span><span
-                                                                    class="board-pos rank-bronze">3</span>
-                                                                <% } else { %><span class="board-pos rank-other">#<%= i
-                                                                            + 1 %></span>
-                                                                    <% } %>
-                                                                        <div>
-                                                                            <div class="board-name <%= c %>">
-                                                                                <%= t.name %>
-                                                                            </div>
-                                                                            <div class="board-inst">
-                                                                                <%= t.institution || '' %>
-                                                                            </div>
-                                                                        </div>
-                                                </div>
-                                                <% if (best> 0) { %>
-                                                    <div>
-                                                        <div class="board-best-score">
-                                                            <%= best %>
-                                                        </div>
-                                                        <div class="board-best-time">
-                                                            <%= t.best_time ? parseFloat(t.best_time).toFixed(2)
-                                                                + ' sec' : '' %>
-                                                        </div>
+                                    </thead>
+                                    <tbody>
+                                        <% scored.forEach(function (r, i) { %>
+                                            <tr class="board-row<%= i < 3 ? ' top-' + (i + 1) : '' %>" data-search="<%= ((r.t.name || '') + ' ' + (r.t.institution || '')).toLowerCase() %>">
+                                                <td class="col-rank">
+                                                    <span class="rank-badge<%= i < 3 ? ' r' + (i + 1) : '' %>"><%= i + 1 %></span>
+                                                </td>
+                                                <td>
+                                                    <div class="board-team"><%= r.t.name %></div>
+                                                    <div class="team-sub"><%= r.t.institution || '' %></div>
+                                                </td>
+                                                <td class="col-round"><%- roundCell(r, 1) %></td>
+                                                <td class="col-round"><%- roundCell(r, 2) %></td>
+                                                <td class="col-best">
+                                                    <div class="best-line">
+                                                        <span class="best-score"><%= r.best %></span>
+                                                        <span class="best-pct"><%= r.pct %>%</span>
                                                     </div>
-                                                    <% } %>
-                                            </div>
+                                                    <div class="bar-bg"><div class="bar-fill<%= i < 3 ? ' rank-' + (i + 1) : '' %>" style="width:<%= r.pct %>%"></div></div>
+                                                    <span class="score-time"><%= sec(r.t.best_time) %></span>
+                                                </td>
+                                            </tr>
+                                        <% }); %>
+                                        <% if (unscored.length) { %>
+                                            <tr class="group-row"><td colspan="5">ยังไม่มีคะแนนที่ประกาศ · <%= unscored.length %> ทีม</td></tr>
+                                            <% unscored.forEach(function (r) { %>
+                                                <tr class="board-row is-unscored" data-search="<%= ((r.t.name || '') + ' ' + (r.t.institution || '')).toLowerCase() %>">
+                                                    <td class="col-rank"><span class="rank-badge">–</span></td>
+                                                    <td>
+                                                        <div class="board-team"><%= r.t.name %></div>
+                                                        <div class="team-sub"><%= r.t.institution || '' %></div>
+                                                    </td>
+                                                    <td class="col-round"><span class="score-empty">—</span></td>
+                                                    <td class="col-round"><span class="score-empty">—</span></td>
+                                                    <td class="col-best"><span class="score-empty">—</span></td>
+                                                </tr>
+                                            <% }); %>
+                                        <% } %>
+                                    </tbody>
+                                </table>
+                            </div>
 
-                                            <div class="board-rounds">
-                                                <div class="board-round">
-                                                    <div class="board-round-label">รอบที่ 1</div>
-                                                    <% if (r1> 0) { %>
-                                                        <div class="board-round-score">
-                                                            <%= r1 %>
-                                                        </div>
-                                                        <div class="board-round-time">
-                                                            <%= t.r1_time ? parseFloat(t.r1_time).toFixed(2) + ' sec'
-                                                                : '' %>
-                                                        </div>
-                                                        <% } else { %>
-                                                            <div class="score-empty">—</div>
-                                                            <% } %>
-                                                </div>
-                                                <div class="board-round">
-                                                    <div class="board-round-label">รอบที่ 2</div>
-                                                    <% if (r2> 0) { %>
-                                                        <div class="board-round-score">
-                                                            <%= r2 %>
-                                                        </div>
-                                                        <div class="board-round-time">
-                                                            <%= t.r2_time ? parseFloat(t.r2_time).toFixed(2) + ' sec'
-                                                                : '' %>
-                                                        </div>
-                                                        <% } else { %>
-                                                            <div class="score-empty">—</div>
-                                                            <% } %>
-                                                </div>
+                            <!-- Mobile cards -->
+                            <div class="board-mobile">
+                                <% scored.forEach(function (r, i) { %>
+                                    <div class="board-mobile-item board-row<%= i < 3 ? ' top-' + (i + 1) : '' %>" data-search="<%= ((r.t.name || '') + ' ' + (r.t.institution || '')).toLowerCase() %>">
+                                        <div class="board-top">
+                                            <span class="rank-badge<%= i < 3 ? ' r' + (i + 1) : '' %>"><%= i + 1 %></span>
+                                            <div class="board-who">
+                                                <div class="board-team"><%= r.t.name %></div>
+                                                <div class="team-sub"><%= r.t.institution || '' %></div>
+                                            </div>
+                                            <div class="board-best">
+                                                <div class="board-best-score"><%= r.best %></div>
+                                                <div class="board-best-time"><%= r.pct %>% · <%= sec(r.t.best_time) %></div>
                                             </div>
                                         </div>
-                                        <% }); %>
-                                            <% } %>
+                                        <div class="board-rounds">
+                                            <div class="board-round<%= r.bestRound === 1 ? ' is-best' : '' %>"><div class="board-round-label">รอบที่ 1</div><%- roundCell(r, 1) %></div>
+                                            <div class="board-round<%= r.bestRound === 2 ? ' is-best' : '' %>"><div class="board-round-label">รอบที่ 2</div><%- roundCell(r, 2) %></div>
+                                        </div>
+                                    </div>
+                                <% }); %>
+                                <% if (unscored.length) { %>
+                                    <div class="mobile-group">ยังไม่มีคะแนนที่ประกาศ · <%= unscored.length %> ทีม</div>
+                                    <% unscored.forEach(function (r) { %>
+                                        <div class="board-mobile-item board-row is-unscored" data-search="<%= ((r.t.name || '') + ' ' + (r.t.institution || '')).toLowerCase() %>">
+                                            <div class="board-team"><%= r.t.name %></div>
+                                            <div class="team-sub"><%= r.t.institution || '' %></div>
+                                        </div>
+                                    <% }); %>
+                                <% } %>
+                            </div>
+
+                            <div class="empty" id="boardNoResult" hidden><i class="ti ti-search-off" aria-hidden="true"></i>ไม่พบทีมที่ค้นหา</div>
+                        <% } %>
+
+                        <div class="teams-note">
+                            <i class="ti ti-info-circle" aria-hidden="true"></i>
+                            <span>จัดอันดับจากคะแนนรอบที่ดีที่สุด (<i class="ti ti-check" aria-hidden="true"></i> คือรอบที่ใช้) ถ้าคะแนนเท่ากัน ทีมที่ใช้เวลาน้อยกว่าได้อันดับดีกว่า · แสดงเฉพาะคะแนนที่กรรมการประกาศแล้ว</span>
                         </div>
 
                         <% } %>
             </section>
         </main>
 
-        <footer class="footer">
-            <img src="/RCL Logo.png" alt="RCL">
-            <div class="footer-text">ROBO CHALLENGE LEAGUE 2026</div>
-        </footer>
 
         <script>
-            /* Team search */
+            /* Team list: ค้นหา + จัดกลุ่มตามสถาบัน */
             (function () {
                 var input = document.getElementById('teamSearch');
-                if (!input) return;
+                var wrap = document.getElementById('teamWrap');
+                var grid = document.getElementById('teamGrid');
+                if (!input || !wrap || !grid) return;
 
-                var rows = Array.prototype.slice.call(document.querySelectorAll('#teamTableBody tr[data-search]'));
+                var cards = Array.prototype.slice.call(grid.querySelectorAll('.team-card'));
                 var count = document.getElementById('visibleCount');
                 var noResult = document.getElementById('noResult');
+                var segBtns = Array.prototype.slice.call(document.querySelectorAll('.seg-btn'));
+                var mode = 'list';
 
+                function esc(v) {
+                    return String(v).replace(/[&<>"']/g, function (c) {
+                        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+                    });
+                }
+
+                function layout() {
+                    // ล้างกลุ่มเดิม แล้วคืนการ์ดเข้า grid ตามลำดับสมัคร
+                    cards.sort(function (a, b) { return a.dataset.order - b.dataset.order; });
+                    cards.forEach(function (c) { grid.appendChild(c); });
+                    Array.prototype.slice.call(wrap.querySelectorAll('.inst-group')).forEach(function (g) { g.remove(); });
+                    grid.hidden = mode !== 'list';
+                    if (mode === 'list') return;
+
+                    var groups = {};
+                    cards.forEach(function (c) {
+                        var k = c.dataset.inst || 'ไม่ระบุสถาบัน';
+                        (groups[k] = groups[k] || []).push(c);
+                    });
+                    Object.keys(groups).sort(function (a, b) {
+                        return groups[b].length - groups[a].length || a.localeCompare(b, 'th');
+                    }).forEach(function (k) {
+                        var sec = document.createElement('section');
+                        sec.className = 'inst-group';
+                        sec.innerHTML = '<h3 class="inst-head"><i class="ti ti-school" aria-hidden="true"></i>' + esc(k) +
+                            ' <span>' + groups[k].length + ' ทีม</span></h3><div class="team-grid"></div>';
+                        var g = sec.querySelector('.team-grid');
+                        groups[k].forEach(function (c) { g.appendChild(c); });
+                        wrap.appendChild(sec);
+                    });
+                }
+
+                function filter() {
+                    var kw = input.value.trim().toLowerCase();
+                    var visible = 0;
+                    cards.forEach(function (c) {
+                        var match = !kw || c.dataset.search.indexOf(kw) !== -1;
+                        c.hidden = !match;
+                        if (match) visible++;
+                    });
+                    Array.prototype.slice.call(wrap.querySelectorAll('.inst-group')).forEach(function (g) {
+                        g.hidden = !g.querySelector('.team-card:not([hidden])');
+                    });
+                    if (count) count.textContent = visible + ' ทีม';
+                    if (noResult) noResult.hidden = visible !== 0;
+                    wrap.hidden = visible === 0;
+                }
+
+                segBtns.forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        mode = btn.dataset.mode;
+                        segBtns.forEach(function (b) {
+                            var on = b === btn;
+                            b.classList.toggle('active', on);
+                            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                        });
+                        layout();
+                        filter();
+                    });
+                });
+
+                input.addEventListener('input', filter);
+            })();
+
+            /* Board: ค้นหาทีม */
+            (function () {
+                var input = document.getElementById('boardSearch');
+                if (!input) return;
+                var rows = Array.prototype.slice.call(document.querySelectorAll('.board-row[data-search]'));
+                var groups = Array.prototype.slice.call(document.querySelectorAll('.group-row, .mobile-group'));
+                var noResult = document.getElementById('boardNoResult');
                 input.addEventListener('input', function () {
                     var kw = input.value.trim().toLowerCase();
                     var visible = 0;
-
                     rows.forEach(function (r) {
                         var match = !kw || r.dataset.search.indexOf(kw) !== -1;
                         r.hidden = !match;
                         if (match) visible++;
                     });
-
-                    if (count) count.textContent = visible + ' ทีม';
+                    groups.forEach(function (g) { g.hidden = !!kw; });
                     if (noResult) noResult.hidden = visible !== 0;
                 });
             })();
-
-            /* Mobile / tablet hamburger menu */
-            (function () {
-                var toggle = document.querySelector('.mobile-menu-toggle');
-                var mobileMenu = document.querySelector('.mobile-menu');
-                var competitionToggle = document.querySelector('.mobile-menu-competition-toggle');
-                var subMenu = document.querySelector('.mobile-submenu');
-                if (!toggle || !mobileMenu) return;
-
-                function closeMobileMenu() {
-                    toggle.classList.remove('is-open');
-                    toggle.setAttribute('aria-expanded', 'false');
-                    toggle.setAttribute('aria-label', 'เปิดเมนู');
-                    mobileMenu.classList.remove('is-open');
-                    mobileMenu.setAttribute('aria-hidden', 'true');
-                }
-
-                toggle.addEventListener('click', function (e) {
-                    e.stopPropagation();
-                    var isOpen = mobileMenu.classList.toggle('is-open');
-                    toggle.classList.toggle('is-open', isOpen);
-                    toggle.setAttribute('aria-expanded', String(isOpen));
-                    toggle.setAttribute('aria-label', isOpen ? 'ปิดเมนู' : 'เปิดเมนู');
-                    mobileMenu.setAttribute('aria-hidden', String(!isOpen));
-                });
-
-                if (competitionToggle && subMenu) {
-                    competitionToggle.addEventListener('click', function () {
-                        var isOpen = subMenu.classList.toggle('is-open');
-                        competitionToggle.classList.toggle('is-open', isOpen);
-                        competitionToggle.setAttribute('aria-expanded', String(isOpen));
-                    });
-                }
-
-                mobileMenu.querySelectorAll('a').forEach(function (link) {
-                    link.addEventListener('click', closeMobileMenu);
-                });
-
-                document.addEventListener('click', function (e) {
-                    if (!mobileMenu.contains(e.target) && !toggle.contains(e.target)) closeMobileMenu();
-                });
-
-                document.addEventListener('keydown', function (e) {
-                    if (e.key === 'Escape') closeMobileMenu();
-                });
-
-                window.addEventListener('resize', function () {
-                    if (window.innerWidth > 1100) closeMobileMenu();
-                });
-            })();
-
-            /* Desktop dropdown (hover with small delay, click also works) */
-            document.querySelectorAll('.dropdown').forEach(function (dd) {
-                var menu = dd.querySelector('.dropdown-menu');
-                var btn = dd.querySelector('button');
-                var timer;
-
-                function show() { clearTimeout(timer); menu.style.display = 'block'; }
-                function hideSoon() { timer = setTimeout(function () { menu.style.display = 'none'; }, 200); }
-
-                dd.addEventListener('mouseenter', show);
-                dd.addEventListener('mouseleave', hideSoon);
-                btn.addEventListener('click', function () {
-                    menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
-                });
-            });
         </script>
+
+    <%- include('../partials/public-footer') %>
 
     </body>
 

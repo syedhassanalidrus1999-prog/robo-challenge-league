@@ -1,0 +1,9 @@
+<% (typeof success !== 'undefined' && success ? [].concat(success) : []).forEach(function (m) { %>
+  <div class="alert alert-ok" role="status"><i class="ti ti-circle-check"></i><span><%= m %></span></div>
+<% }) %>
+<% (typeof error !== 'undefined' && error ? [].concat(error) : []).forEach(function (m) { %>
+  <div class="alert alert-error" role="alert"><i class="ti ti-alert-circle"></i><span><%= m %></span></div>
+<% }) %>
+<% if (typeof errorMsg !== 'undefined' && errorMsg) { %>
+  <div class="alert alert-error" role="alert"><i class="ti ti-alert-circle"></i><span><%= errorMsg %></span></div>
+<% } %>

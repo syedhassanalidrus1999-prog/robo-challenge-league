@@ -1,0 +1,101 @@
+<style>
+  .pm-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pm-tabs a.on { background: #2563EB; color: #fff; border-color: #2563EB; }
+  .pm-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+  .pm-list { display: flex; flex-direction: column; gap: 12px; }
+  .pm-item { display: grid; grid-template-columns: 120px minmax(0, 1fr) 230px; gap: 16px; padding: 14px; background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; }
+  .pm-item.is-pending { border-left: 4px solid #F59E0B; }
+  .pm-item.is-approved { border-left: 4px solid #16A34A; }
+  .pm-item.is-rejected { border-left: 4px solid #DC2626; }
+  .pm-slip { display: block; width: 120px; height: 160px; border-radius: 8px; overflow: hidden; background: #F1F5F9; border: 1px solid #E2E8F0; }
+  .pm-slip img { width: 100%; height: 100%; object-fit: cover; }
+  .pm-amount { font-size: 22px; font-weight: 800; color: #0B2A6B; }
+  .pm-meta { font-size: 13px; color: #475569; line-height: 1.7; }
+  .pm-meta b { color: #0F172A; }
+  .pm-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #EFF6FF; color: #1D4ED8; }
+  .pm-tag.is-order { background: #FFF7ED; color: #C2410C; }
+  .pm-act form { margin-bottom: 8px; }
+  .pm-act textarea { width: 100%; min-height: 54px; padding: 6px 8px; border: 1px solid #E2E8F0; border-radius: 8px; font: inherit; font-size: 13px; resize: vertical; }
+  .pm-done { font-size: 13px; color: #475569; line-height: 1.6; }
+  .pm-set .fi { width: 100%; }
+  .pm-set label { display: block; margin: 10px 0 4px; font-size: 12px; font-weight: 700; color: #475569; }
+  @media (max-width: 1100px) { .pm-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .pm-item { grid-template-columns: 90px minmax(0, 1fr); } .pm-slip { width: 90px; height: 120px; } .pm-act { grid-column: 1 / -1; } }
+</style>
+
+<div class="page-hd">
+  <div class="page-title"><span>ตรวจสลิป</span>การชำระเงิน</div>
+  <div class="pm-tabs">
+    <a href="/board/payments?status=pending" class="btn btn-secondary btn-sm <%= status === 'pending' ? 'on' : '' %>">รอตรวจ (<%= counts.pending || 0 %>)</a>
+    <a href="/board/payments?status=approved" class="btn btn-secondary btn-sm <%= status === 'approved' ? 'on' : '' %>">ผ่านแล้ว (<%= counts.approved || 0 %>)</a>
+    <a href="/board/payments?status=rejected" class="btn btn-secondary btn-sm <%= status === 'rejected' ? 'on' : '' %>">ไม่ผ่าน (<%= counts.rejected || 0 %>)</a>
+    <a href="/board/payments?status=all" class="btn btn-secondary btn-sm <%= status === 'all' ? 'on' : '' %>">ทั้งหมด</a>
+  </div>
+</div>
+
+<%
+  var fmt = function (d) { return d ? new Date(d).toLocaleString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }) : '-'; };
+  var money = function (n) { return Number(n || 0).toLocaleString('th-TH', { maximumFractionDigits: 2 }); };
+%>
+
+<div class="pm-grid">
+  <div class="pm-list">
+    <% if (!payments.length) { %>
+      <div class="card"><div class="empty"><i class="ti ti-receipt-off"></i>ไม่มีรายการ</div></div>
+    <% } %>
+    <% payments.forEach(function (p) { %>
+      <div class="pm-item is-<%= p.status %>">
+        <a class="pm-slip" href="<%= p.slip %>" target="_blank" rel="noopener" title="เปิดสลิปขนาดเต็ม"><img src="<%= p.slip %>" alt="สลิป #<%= p.id %>" loading="lazy"></a>
+        <div>
+          <% if (p.kind === 'team') { %>
+            <span class="pm-tag">ค่าสมัครทีม</span>
+            <div style="font-weight:800;margin:4px 0 2px"><%= p.team_name || '(ไม่พบทีม)' %> <span style="color:#94A3B8;font-weight:600"><%= p.team_id %></span></div>
+            <div class="pm-meta"><%= p.team_institution || '' %> · <%= p.team_tier || '' %> · สถานะทีม: <b><%= { pending: 'รอตรวจ', approved: 'อนุมัติแล้ว', rejected: 'ไม่อนุมัติ' }[p.team_status] || '-' %></b></div>
+          <% } else { %>
+            <span class="pm-tag is-order">Pre-order</span>
+            <div style="font-weight:800;margin:4px 0 2px">คำสั่งซื้อ #<%= p.preorder_id %> · <%= p.order_school || '' %></div>
+            <div class="pm-meta">ยอดคำสั่งซื้อ ฿<%= money(p.order_total) %> · สถานะ: <b><%= p.order_status || '-' %></b></div>
+          <% } %>
+          <div class="pm-amount">฿<%= money(p.amount) %></div>
+          <div class="pm-meta">
+            ผู้ส่ง: <b><%= p.account_name || '-' %></b> <%= p.account_phone ? '· ' + p.account_phone : '' %><br>
+            ส่งเมื่อ <%= fmt(p.created_at) %><% if (p.transfer_at) { %> · โอนตามสลิป <b><%= fmt(p.transfer_at) %></b><% } %>
+          </div>
+        </div>
+        <div class="pm-act">
+          <% if (p.status === 'pending') { %>
+            <form method="POST" action="/board/payments/<%= p.id %>/approve" onsubmit="return confirm('ยืนยันว่ายอดเงินเข้าบัญชีแล้ว?')">
+              <input type="hidden" name="back_status" value="<%= status %>">
+              <button class="btn btn-primary btn-sm" style="width:100%;background:#16A34A;border-color:#16A34A"><i class="ti ti-check"></i> เงินเข้าแล้ว — ผ่าน</button>
+            </form>
+            <form method="POST" action="/board/payments/<%= p.id %>/reject">
+              <input type="hidden" name="back_status" value="<%= status %>">
+              <textarea name="reason" placeholder="เหตุผลที่ไม่ผ่าน (ผู้สมัครจะเห็น) เช่น ยอดไม่ครบ / สลิปไม่ชัด" required maxlength="300"></textarea>
+              <button class="btn btn-secondary btn-sm" style="width:100%;color:#B91C1C"><i class="ti ti-x"></i> ไม่ผ่าน</button>
+            </form>
+          <% } else { %>
+            <div class="pm-done">
+              <b style="color:<%= p.status === 'approved' ? '#15803D' : '#B91C1C' %>"><%= p.status === 'approved' ? '✓ ผ่านแล้ว' : '✕ ไม่ผ่าน' %></b><br>
+              โดย <%= p.reviewer_name || '-' %><br><%= fmt(p.reviewed_at) %>
+              <% if (p.reject_reason) { %><br>เหตุผล: <%= p.reject_reason %><% } %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+
+  <div class="card pm-set" style="padding:16px">
+    <div style="font-weight:800;margin-bottom:4px"><i class="ti ti-building-bank"></i> บัญชีรับเงิน</div>
+    <div style="font-size:12px;color:#64748B">แสดงในหน้าชำระเงินของผู้สมัคร</div>
+    <% if (!pay.ready) { %><div style="margin-top:8px;font-size:12px;color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:8px">ยังไม่ได้กรอกบัญชี — ผู้สมัครจะยังส่งสลิปไม่ได้</div><% } %>
+    <form method="POST" action="/board/payments/settings">
+      <label>ค่าสมัครต่อทีม (บาท)</label><input class="fi" name="registration_fee" type="number" min="1" step="0.01" value="<%= pay.fee %>">
+      <label>ธนาคาร</label><input class="fi" name="bank_name" placeholder="ธนาคารกสิกรไทย" value="<%= pay.bankName %>">
+      <label>เลขที่บัญชี</label><input class="fi" name="bank_account_no" placeholder="xxx-x-xxxxx-x" value="<%= pay.accountNo %>">
+      <label>ชื่อบัญชี</label><input class="fi" name="bank_account_name" placeholder="บริษัท ... จำกัด" value="<%= pay.accountName %>">
+      <label>สาขา (ไม่บังคับ)</label><input class="fi" name="bank_branch" value="<%= pay.branch %>">
+      <button class="btn btn-primary btn-sm" style="margin-top:12px;width:100%"><i class="ti ti-device-floppy"></i> บันทึก</button>
+    </form>
+  </div>
+</div>

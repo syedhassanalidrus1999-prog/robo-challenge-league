@@ -31,12 +31,25 @@
               <i class="ti ti-chart-bar"></i> สรุปผลคะแนน
             </a>
 
+            <a href="/board/reports" class="sb-item <%= currentPath.startsWith('/board/reports') ? 'active' : '' %>">
+              <i class="ti ti-report-analytics"></i> รายงานสรุป
+            </a>
+
             <a href="/board/criteria" class="sb-item <%= currentPath.startsWith('/board/criteria') ? 'active' : '' %>">
               <i class="ti ti-list-check"></i> เกณฑ์คะแนน
             </a>
 
             <a href="/board/settings" class="sb-item <%= currentPath.startsWith('/board/settings') ? 'active' : '' %>">
               <i class="ti ti-adjustments-horizontal"></i> ตั้งค่าหน้าสาธารณะ
+            </a>
+
+            <a href="/board/brands" class="sb-item <%= currentPath.startsWith('/board/brands') ? 'active' : '' %>">
+              <i class="ti ti-building-community"></i> โลโก้ผู้สนับสนุน
+            </a>
+
+            <a href="/board/payments"
+              class="sb-item <%= currentPath.startsWith('/board/payments') ? 'active' : '' %>">
+              <i class="ti ti-receipt"></i> ตรวจสลิปชำระเงิน
             </a>
 
             <a href="/board/preorders"

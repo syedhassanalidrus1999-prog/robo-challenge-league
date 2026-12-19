@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <%- include('../account/_head', { title: 'คำสั่งซื้อ #' + order.id }) %>
+</head>
+<body class="site-bg">
+  <%- include('../partials/public-topbar', { navActive: 'account' }) %>
+  <%
+    var OL = ORDER_LABEL[order.status] || ORDER_LABEL.pending;
+    var ITEM = { full: 'เซตสนาม', mat: 'สนามอย่างเดียว', field: 'ไฟล์สนาม', mission: 'ชิ้นส่วนภารกิจ' };
+    var TN = { b: 'Beginner', i: 'Intermediate', a: 'Advance', beginner: 'Beginner', intermediate: 'Intermediate', advance: 'Advance' };
+    var itemName = function (k) {
+      var m = String(k).match(/^([a-z]+)[_-]([a-z]+)$/i);
+      if (m && ITEM[m[2]]) return ITEM[m[2]] + ' ' + (TN[m[1].toLowerCase()] || m[1]);
+      if (m && ITEM[m[1]]) return ITEM[m[1]] + ' ' + (TN[m[2].toLowerCase()] || m[2]);
+      return k;
+    };
+    var steps = ['pending', 'confirmed', 'shipped'];
+    var at = steps.indexOf(order.status);
+  %>
+
+  <main class="acc">
+    <a class="crumb" href="/my"><i class="ti ti-arrow-left"></i> บัญชีของฉัน</a>
+
+    <div class="my-head">
+      <div>
+        <div class="row-title" style="font-size:26px;color:var(--rcl-navy)">คำสั่งซื้อ #<%= order.id %></div>
+        <div class="row-sub">สั่งเมื่อ <%= fmtDate(order.created_at, true) %> · <%= order.school_name %></div>
+      </div>
+      <span class="chip <%= OL.cls %>"><i class="ti <%= OL.icon %>"></i><%= OL.text %></span>
+    </div>
+
+    <%- include('../account/_flash') %>
+
+    <div class="detail-grid">
+      <div class="my-stack">
+        <section class="card card-pad">
+          <div class="card-head" style="padding:0 0 14px;margin-bottom:16px"><h2><i class="ti ti-truck-delivery"></i> สถานะคำสั่งซื้อ</h2></div>
+          <% if (order.status === 'cancelled') { %>
+            <div class="alert alert-error" style="margin:0"><i class="ti ti-circle-x"></i><span>คำสั่งซื้อนี้ถูกยกเลิก หากมีข้อสงสัยติดต่อ LINE @rcl.robo</span></div>
+          <% } else { %>
+            <ol class="track">
+              <li class="done"><div>ส่งคำสั่งซื้อแล้ว<small><%= fmtDate(order.created_at, true) %></small></div></li>
+              <li class="<%= payState === 'paid' ? 'done' : 'now' %>"><div>ชำระเงิน<small><%= PAY_LABEL[payState].text %></small></div></li>
+              <li class="<%= at >= 1 ? 'done' : (payState === 'paid' ? 'now' : '') %>"><div>ทีมงานยืนยันคำสั่งซื้อ</div></li>
+              <li class="<%= at >= 2 ? 'done' : (at === 1 ? 'now' : '') %>">
+                <div><%= order.shipping_method === 'delivery' ? 'จัดส่งแล้ว' : 'พร้อมรับสินค้า' %>
+                  <% if (order.tracking_no) { %><small>เลขพัสดุ <strong><%= order.tracking_no %></strong></small><% } %>
+                </div>
+              </li>
+            </ol>
+          <% } %>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2><i class="ti ti-list-details"></i> รายการสินค้า</h2></div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>สินค้า</th><th class="num">จำนวน</th></tr></thead>
+              <tbody>
+                <% Object.keys(items).forEach(function (k) { %>
+                  <tr><td><%= itemName(k) %></td><td class="num"><%= items[k] %></td></tr>
+                <% }) %>
+                <tr><td><strong>ยอดรวม</strong><% if (order.shipping_method === 'delivery') { %> <span class="row-sub">(รวมค่าส่ง)</span><% } %></td><td class="num"><strong>฿<%= fmtMoney(order.total_price) %></strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-pad" style="padding-top:14px">
+            <dl class="kv">
+              <dt>ผู้ติดต่อ</dt><dd><%= order.contact_name %> · <%= order.phone %></dd>
+              <dt>การรับสินค้า</dt><dd><%= order.shipping_method === 'delivery' ? 'จัดส่งทางไปรษณีย์' : 'รับเองหน้างาน' %></dd>
+              <% if (order.shipping_method === 'delivery') { %>
+                <dt>ที่อยู่จัดส่ง</dt><dd><%= [order.address, order.district, order.province, order.zipcode].filter(Boolean).join(' ') %></dd>
+              <% } %>
+              <% if (order.receipt === 'yes') { %>
+                <dt>ใบเสร็จในนาม</dt><dd><%= order.receipt_name %><%= order.receipt_tax_id ? ' · ' + order.receipt_tax_id : '' %></dd>
+              <% } %>
+            </dl>
+          </div>
+        </section>
+      </div>
+
+      <div class="my-stack">
+        <%- include('_paybox', { action: '/my/orders/' + order.id + '/pay', closedMsg: order.status === 'cancelled' ? 'คำสั่งซื้อนี้ถูกยกเลิก' : '' }) %>
+        <section class="card">
+          <div class="card-head"><h2><i class="ti ti-receipt"></i> ประวัติการชำระ</h2></div>
+          <%- include('_history', { list: payments, showItem: false }) %>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <%- include('../partials/public-footer') %>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<%#
+  Public-site footer (ใช้ทุกหน้าสาธารณะ)
+  Styles: /css/public-footer.css (link ใน <head>)
+  Data:   res.locals.footerEvent = { start, end, venue } จาก utils/event-info.js (middleware ใน app.js)
+  Usage:  include('../partials/public-footer')
+%>
+<%
+  var FE = typeof footerEvent !== 'undefined' && footerEvent ? footerEvent : {};
+  var ftVenue = FE.venue || '';
+  // วันแข่ง: "14–15 พฤศจิกายน 2569" (เดือนเดียวกัน) หรือ "30 พ.ย. – 1 ธ.ค. 2569"
+  function ftDate(v) {
+    if (!v) return null;
+    var d = new Date(String(v).length === 10 ? v + 'T00:00:00+07:00' : v);
+    return isNaN(d) ? null : d;
+  }
+  var ftTZ = 'Asia/Bangkok';
+  var ftS = ftDate(FE.start), ftE = ftDate(FE.end);
+  var ftDateText = 'ยังไม่กำหนด';
+  if (ftS) {
+    var ftFull = { day: 'numeric', month: 'long', year: 'numeric', timeZone: ftTZ };
+    var ftMonth = { month: 'numeric', year: 'numeric', timeZone: ftTZ };
+    if (!ftE || ftE.getTime() === ftS.getTime()) {
+      ftDateText = ftS.toLocaleDateString('th-TH', ftFull);
+    } else if (ftS.toLocaleDateString('th-TH', ftMonth) === ftE.toLocaleDateString('th-TH', ftMonth)) {
+      ftDateText = ftS.toLocaleDateString('th-TH', { day: 'numeric', timeZone: ftTZ }) + '–' + ftE.toLocaleDateString('th-TH', ftFull);
+    } else {
+      ftDateText = ftS.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', timeZone: ftTZ }) + ' – ' + ftE.toLocaleDateString('th-TH', ftFull);
+    }
+  }
+%>
+<footer class="contact-section" id="contact">
+  <div class="contact-inner">
+
+    <div class="footer-cta">
+      <div class="footer-cta-text">
+        <span class="footer-cta-icon"><i class="ti ti-messages" aria-hidden="true"></i></span>
+        <div>
+          <strong>มีคำถามเรื่องการแข่งขัน?</strong>
+          <span>สอบถามเรื่องการสมัคร กติกา และการชำระเงินได้ทาง LINE</span>
+        </div>
+      </div>
+      <a class="footer-cta-btn" href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener">
+        <i class="ti ti-brand-line" aria-hidden="true"></i> แชทกับทีมงาน
+      </a>
+    </div>
+
+    <div class="contact-footer-grid">
+
+      <div class="contact-brand">
+        <a href="/" class="contact-brand-logo" aria-label="ROBO Challenge League หน้าแรก">
+          <img src="/RCL Logo.png" alt="ROBO Challenge League" loading="lazy">
+        </a>
+        <p class="contact-tagline">สร้างสรรค์นวัตกรรม พัฒนาทักษะ สู่อนาคต</p>
+        <p class="contact-about">การแข่งขันหุ่นยนต์และการเขียนโปรแกรมสำหรับเยาวชน จัดโดย Growth Power Co., Ltd.</p>
+        <div class="contact-socials">
+          <a class="contact-social" href="https://www.facebook.com/robo.challenge.league" target="_blank"
+            rel="noopener" aria-label="Facebook"><i class="ti ti-brand-facebook" aria-hidden="true"></i></a>
+          <a class="contact-social" href="https://www.youtube.com/channel/UCcJGMXm7mCM4-ZMJi5MWETg" target="_blank"
+            rel="noopener" aria-label="YouTube"><i class="ti ti-brand-youtube" aria-hidden="true"></i></a>
+          <a class="contact-social" href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener"
+            aria-label="LINE"><i class="ti ti-brand-line" aria-hidden="true"></i></a>
+        </div>
+      </div>
+
+      <nav aria-labelledby="ftMenu">
+        <h2 class="contact-column-title" id="ftMenu">เมนู</h2>
+        <div class="contact-links">
+          <a class="contact-link" href="/#about">เกี่ยวกับเรา</a>
+          <a class="contact-link" href="/#tiers">รุ่นการแข่งขัน</a>
+          <a class="contact-link" href="/register">สมัครแข่งขัน</a>
+          <a class="contact-link" href="/competition?view=teams">ทีมที่สมัคร</a>
+          <a class="contact-link" href="/competition?view=board">ผลคะแนน</a>
+          <a class="contact-link" href="/docs">เอกสารการแข่งขัน</a>
+          <a class="contact-link" href="/preorder">Pre-order สนาม</a>
+          <a class="contact-link" href="/certificate">เกียรติบัตร</a>
+        </div>
+      </nav>
+
+      <div>
+        <h2 class="contact-column-title">ติดต่อเรา</h2>
+        <div class="contact-details">
+          <a class="contact-detail" href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener">
+            <i class="ti ti-brand-line" aria-hidden="true"></i>
+            <span><strong>LINE</strong><span class="detail-value">@rcl.robo</span></span>
+          </a>
+          <a class="contact-detail" href="tel:0818820502">
+            <i class="ti ti-phone" aria-hidden="true"></i>
+            <span><strong>โทร</strong><span class="detail-value">081-882-0502</span></span>
+          </a>
+          <a class="contact-detail" href="mailto:growth.power.th@gmail.com">
+            <i class="ti ti-mail" aria-hidden="true"></i>
+            <span><strong>อีเมล</strong><span class="detail-value">growth.power.th@gmail.com</span></span>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="contact-column-title">การแข่งขัน</h2>
+        <div class="contact-details">
+          <div class="contact-detail">
+            <i class="ti ti-calendar-event" aria-hidden="true"></i>
+            <span><strong>วันแข่งขัน</strong><span class="detail-value"><%= ftDateText %></span></span>
+          </div>
+          <div class="contact-detail">
+            <i class="ti ti-map-pin" aria-hidden="true"></i>
+            <span>
+              <strong>สถานที่</strong>
+              <span class="detail-value"><%= ftVenue || 'ยังไม่กำหนด' %></span>
+              <% if (ftVenue) { %>
+                <a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=<%= encodeURIComponent(ftVenue) %>" target="_blank" rel="noopener">
+                  <i class="ti ti-map-2" aria-hidden="true"></i> ดูแผนที่
+                </a>
+              <% } %>
+            </span>
+          </div>
+          <div class="contact-detail">
+            <i class="ti ti-building" aria-hidden="true"></i>
+            <span><strong>สำนักงาน</strong><span class="detail-value">ปัตตานี ประเทศไทย</span></span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="contact-footer-bottom">
+      <div class="contact-copyright">© 2026 ROBO Challenge League · จัดโดย Growth Power Co., Ltd.</div>
+      <a class="back-to-top" href="#top"><i class="ti ti-arrow-up" aria-hidden="true"></i> กลับด้านบน</a>
+    </div>
+  </div>
+</footer>

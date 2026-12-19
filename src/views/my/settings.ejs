@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <%- include('../account/_head', { title: 'ตั้งค่าบัญชี' }) %>
+</head>
+<body class="site-bg">
+  <%- include('../partials/public-topbar', { navActive: 'account' }) %>
+
+  <main class="acc" style="max-width:720px">
+    <a class="crumb" href="/my"><i class="ti ti-arrow-left"></i> บัญชีของฉัน</a>
+    <h1 class="my-name" style="margin-bottom:18px">ตั้งค่าบัญชี</h1>
+
+    <%- include('../account/_flash') %>
+    <% if (welcome) { %>
+      <div class="alert alert-info"><i class="ti ti-hand-finger"></i><span>อีกขั้นเดียว: กรุณาตรวจชื่อและเพิ่มเบอร์โทรศัพท์ เพื่อให้ทีมงานติดต่อได้</span></div>
+    <% } %>
+
+    <div class="my-stack">
+      <section class="card card-pad">
+        <div class="card-head" style="padding:0 0 14px;margin-bottom:16px"><h2><i class="ti ti-user"></i> ข้อมูลผู้ติดต่อ</h2></div>
+        <form method="POST" action="/my/settings/profile">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <input type="hidden" name="next" value="<%= welcome ? next : '/my/settings' %>">
+          <div class="field"><label for="display_name">ชื่อ-นามสกุล</label><input id="display_name" name="display_name" required maxlength="120" value="<%= me.display_name %>"></div>
+          <div class="field"><label for="phone">เบอร์โทรศัพท์</label><input id="phone" name="phone" type="tel" inputmode="numeric" maxlength="12" placeholder="08xxxxxxxx" value="<%= me.phone || '' %>"></div>
+          <button class="btn btn-primary" type="submit"><i class="ti ti-device-floppy"></i> <%= welcome ? 'บันทึกและไปต่อ' : 'บันทึก' %></button>
+        </form>
+      </section>
+
+      <section class="card card-pad" id="line">
+        <div class="card-head" style="padding:0 0 14px;margin-bottom:16px">
+          <h2><i class="ti ti-brand-line" style="color:#06C755"></i> LINE</h2>
+          <% if (me.line_user_id) { %><span class="chip is-ok"><i class="ti ti-check"></i>เชื่อมแล้ว</span><% } %>
+        </div>
+        <% if (me.line_user_id) { %>
+          <p class="row-sub" style="margin:0 0 14px">เข้าสู่ระบบด้วยปุ่ม “เข้าสู่ระบบด้วย LINE” ได้</p>
+          <form method="POST" action="/my/settings/unlink-line" onsubmit="return confirm('ยกเลิกการเชื่อม LINE?')">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="btn btn-danger btn-sm" type="submit">ยกเลิกการเชื่อม LINE</button>
+          </form>
+        <% } else if (lineEnabled) { %>
+          <p class="row-sub" style="margin:0 0 14px">เชื่อม LINE เพื่อเข้าสู่ระบบได้โดยไม่ต้องใช้รหัสผ่าน</p>
+          <a class="btn btn-line" href="/account/line?link=1"><i class="ti ti-brand-line"></i> เชื่อมบัญชี LINE</a>
+        <% } else { %>
+          <p class="row-sub" style="margin:0">ระบบเข้าสู่ระบบด้วย LINE ยังไม่เปิดใช้งาน</p>
+        <% } %>
+      </section>
+
+      <section class="card card-pad" id="google">
+        <div class="card-head" style="padding:0 0 14px;margin-bottom:16px">
+          <h2><i class="ti ti-brand-google" style="color:#EA4335"></i> Google (Gmail)</h2>
+          <% if (me.google_sub) { %><span class="chip is-ok"><i class="ti ti-check"></i>เชื่อมแล้ว</span><% } %>
+        </div>
+        <% if (me.google_sub) { %>
+          <p class="row-sub" style="margin:0 0 14px">เข้าสู่ระบบด้วยปุ่ม “เข้าสู่ระบบด้วย Google” ได้</p>
+          <form method="POST" action="/my/settings/unlink-google" onsubmit="return confirm('ยกเลิกการเชื่อม Google?')">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="btn btn-danger btn-sm" type="submit">ยกเลิกการเชื่อม Google</button>
+          </form>
+        <% } else if (googleEnabled) { %>
+          <p class="row-sub" style="margin:0 0 14px">เชื่อมบัญชี Gmail เพื่อเข้าสู่ระบบได้โดยไม่ต้องใช้รหัสผ่าน</p>
+          <a class="btn btn-ghost" href="/account/google?link=1"><i class="ti ti-brand-google"></i> เชื่อมบัญชี Google</a>
+        <% } else { %>
+          <p class="row-sub" style="margin:0">ระบบเข้าสู่ระบบด้วย Google ยังไม่เปิดใช้งาน</p>
+        <% } %>
+      </section>
+
+      <section class="card card-pad" id="login">
+        <div class="card-head" style="padding:0 0 14px;margin-bottom:16px">
+          <h2><i class="ti ti-mail"></i> อีเมลและรหัสผ่าน</h2>
+          <% if (me.has_password) { %><span class="chip is-ok"><i class="ti ti-check"></i>ตั้งแล้ว</span><% } %>
+        </div>
+        <% if (!me.has_password) { %>
+          <p class="row-sub" style="margin:0 0 14px">ตั้งอีเมลและรหัสผ่านไว้เป็นอีกทางเข้าสู่ระบบ เผื่อใช้ LINE / Google ไม่ได้</p>
+        <% } %>
+        <form method="POST" action="/my/settings/login">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <div class="field"><label for="email">อีเมล</label><input id="email" name="email" type="email" autocomplete="email" required value="<%= me.email || '' %>"></div>
+          <% if (me.has_password) { %>
+            <div class="field"><label for="current_password">รหัสผ่านปัจจุบัน</label><input id="current_password" name="current_password" type="password" autocomplete="current-password" required></div>
+          <% } %>
+          <div class="field-row">
+            <div class="field"><label for="password"><%= me.has_password ? 'รหัสผ่านใหม่' : 'ตั้งรหัสผ่าน' %> <small><%= me.has_password ? '(เว้นว่างถ้าไม่เปลี่ยน)' : '(8 ตัวขึ้นไป)' %></small></label><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" <%= me.has_password ? '' : 'required' %>></div>
+            <div class="field"><label for="password2">ยืนยันรหัสผ่าน</label><input id="password2" name="password2" type="password" autocomplete="new-password" minlength="8"></div>
+          </div>
+          <button class="btn btn-primary" type="submit"><i class="ti ti-device-floppy"></i> บันทึก</button>
+        </form>
+      </section>
+
+      <form method="POST" action="/account/logout">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button class="btn btn-ghost" type="submit"><i class="ti ti-logout"></i> ออกจากระบบ</button>
+      </form>
+    </div>
+  </main>
+
+  <%- include('../partials/public-footer') %>
+</body>
+</html>
