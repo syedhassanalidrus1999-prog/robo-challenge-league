@@ -27,7 +27,7 @@
         </a>
           <% } %>
         </div>
-        <p class="row-sub" style="text-align:center;margin:8px 0 0;font-size:12.5px">กดครั้งเดียว ไม่ต้องตั้งรหัสผ่าน · การสมัครด้วย Google / LINE ถือว่ายินยอมให้ ROBO Challenge League เก็บและใช้ข้อมูลส่วนบุคคลเพื่อการรับสมัคร การจัดการแข่งขัน และการติดต่อที่เกี่ยวข้องเท่านั้น</p>
+        <p class="row-sub" style="text-align:center;margin:8px 0 0;font-size:12.5px">กดครั้งเดียว ไม่ต้องตั้งรหัสผ่าน · การสมัครด้วย <%= [googleEnabled && 'Google', lineEnabled && 'LINE'].filter(Boolean).join(' / ') %> ถือว่ายินยอมให้ ROBO Challenge League เก็บและใช้ข้อมูลส่วนบุคคลเพื่อการรับสมัคร การจัดการแข่งขัน และการติดต่อที่เกี่ยวข้องเท่านั้น (<a href="/privacy" target="_blank">นโยบายความเป็นส่วนตัว</a>)</p>
         <div class="auth-or">หรือสมัครด้วยอีเมล</div>
       <% } %>
 
@@ -58,7 +58,7 @@
         </div>
         <label class="check">
           <input type="checkbox" name="consent" value="1" required>
-          <span>ยินยอมให้ ROBO Challenge League เก็บและใช้ข้อมูลส่วนบุคคลของฉันและสมาชิกทีม เพื่อการรับสมัคร การจัดการแข่งขัน และการติดต่อที่เกี่ยวข้องเท่านั้น</span>
+          <span>ยินยอมให้ ROBO Challenge League เก็บและใช้ข้อมูลส่วนบุคคลของฉันและสมาชิกทีม เพื่อการรับสมัคร การจัดการแข่งขัน และการติดต่อที่เกี่ยวข้องเท่านั้น ตาม<a href="/privacy" target="_blank">นโยบายความเป็นส่วนตัว</a></span>
         </label>
         <button class="btn btn-primary btn-block" type="submit"><i class="ti ti-user-plus"></i> สร้างบัญชี</button>
       </form>

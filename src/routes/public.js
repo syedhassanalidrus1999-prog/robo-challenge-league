@@ -520,6 +520,11 @@ router.get("/competition", async (req, res) => {
 });
 
 // ─── GET /docs ────────────────────────────────────────────────────────────────
+// privacy policy (PDPA) — also the URL given to Google / LINE for the sign-in consent screen
+router.get("/privacy", (req, res) => {
+  res.render("public/privacy", { layout: false });
+});
+
 router.get("/docs", async (req, res) => {
   // ไฟล์เดิมใน public/docs — ลบ object นี้ได้เมื่ออัปโหลดครบผ่านหลังบ้านแล้ว
   var FALLBACK = {
