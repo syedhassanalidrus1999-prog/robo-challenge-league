@@ -12,7 +12,7 @@
 body.site-bg {
   margin: 0;
   color: var(--rcl-text, #334155);
-  font-family: 'Kanit', 'Sarabun', sans-serif;
+  font-family: var(--rcl-font-body, 'Anuphan', sans-serif);
 }
 
 .acc {

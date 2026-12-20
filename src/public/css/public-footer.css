@@ -10,7 +10,7 @@
 }
 
 .contact-section {
-  font-family: 'Kanit', 'Sarabun', sans-serif;
+  font-family: var(--rcl-font-body, 'Anuphan', sans-serif);
   line-height: 1.5;
 }
 

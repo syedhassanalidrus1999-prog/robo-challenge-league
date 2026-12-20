@@ -9,6 +9,11 @@
    ========================================================= */
 
 html:root {
+  /* fonts — Anuphan: Thai + body text · Sora: English headings, menus, numbers
+     (Sora has no Thai glyphs, so Thai inside a Sora element falls back to Anuphan) */
+  --rcl-font-body: 'Anuphan', 'Noto Sans Thai', system-ui, sans-serif;
+  --rcl-font-display: 'Sora', 'Anuphan', 'Noto Sans Thai', system-ui, sans-serif;
+
   /* brand */
   --rcl-blue: #2563EB;        /* main: buttons, links, active items */
   --rcl-blue-dark: #1D4ED8;
@@ -60,4 +65,17 @@ body.site-bg .page-title::before {
 ::selection {
   background: rgba(242, 183, 5, .35);
   color: var(--rcl-ink);
+}
+
+
+/* headings use the display font on every public page */
+h1, h2, h3, .section-title {
+  font-family: var(--rcl-font-display);
+  letter-spacing: -0.01em;
+  text-wrap: balance; /* Sora is wide: split long titles evenly instead of leaving one word alone */
+}
+
+/* form controls don't inherit the page font by default */
+button, input, select, textarea {
+  font-family: inherit;
 }

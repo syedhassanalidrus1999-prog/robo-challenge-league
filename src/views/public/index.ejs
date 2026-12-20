@@ -9,14 +9,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
   <link
-    href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Sora:wght@500;600;700;800&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
   <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
-  <link rel="stylesheet" href="/css/public-topbar.css?v=4">
-  <link rel="stylesheet" href="/css/public-footer.css?v=1">
+  <link rel="stylesheet" href="/css/public-topbar.css?v=5">
+  <link rel="stylesheet" href="/css/public-footer.css?v=2">
   <link rel="stylesheet" href="/css/public-bg.css?v=2">
-  <link rel="stylesheet" href="/css/public-theme.css?v=1">
+  <link rel="stylesheet" href="/css/public-theme.css?v=2">
   <style>
     /* =========================================================
        RCL 2026 — HOME (single source of truth, no override layers)
@@ -69,7 +69,7 @@
       overflow-x: hidden;
       color: var(--text);
       background: var(--page);
-      font-family: 'Kanit', 'Sarabun', sans-serif;
+      font-family: var(--rcl-font-body, 'Anuphan', sans-serif);
     }
 
     a {
@@ -314,7 +314,7 @@
       gap: 9px;
       min-height: 56px;
       border-radius: 16px;
-      font-family: 'Kanit', sans-serif;
+      font-family: var(--rcl-font-display, 'Sora', 'Anuphan', sans-serif);
       line-height: 1;
       white-space: nowrap;
       transition: transform .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease, border-color .2s ease;
@@ -435,7 +435,7 @@
 
     .hero-info-value {
       color: #0F172A;
-      font-family: 'Kanit', sans-serif;
+      font-family: var(--rcl-font-display, 'Sora', 'Anuphan', sans-serif);
       font-size: 17px;
       font-weight: 600;
       line-height: 1.4;
@@ -932,7 +932,6 @@
       background: radial-gradient(circle at 100% 0%, rgba(37, 99, 235, .07), transparent 40%), #fff;
     }
 
-    .about-intro::before,
     .about-tiers::before {
       content: '';
       position: absolute;
@@ -949,42 +948,48 @@
       background: linear-gradient(90deg, #16A34A, #2563EB, #EA580C);
     }
 
-    .about-intro-top {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding-bottom: 14px;
-      border-bottom: 1px dashed #DBE4F0;
-    }
-
-    .about-intro-top img {
-      flex: 0 0 auto;
-      width: 88px;
-      height: 88px;
-      object-fit: contain;
-      filter: drop-shadow(0 10px 14px rgba(15, 23, 42, .12));
-    }
-
+    /* theme of the year: a navy banner (replaces the old robot illustration) */
     .about-theme {
+      position: relative;
+      overflow: hidden;
       min-width: 0;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 3px;
+      gap: 6px;
+      padding: 20px 22px 20px;
+      border-radius: 18px;
+      background:
+        radial-gradient(260px 160px at 100% 0%, rgba(242, 183, 5, .22), transparent 70%),
+        linear-gradient(135deg, #0B1733 0%, #0B2A6B 60%, #12409E 100%);
+      box-shadow: 0 14px 30px rgba(11, 42, 107, .18);
+    }
+
+    .about-theme-art {
+      position: absolute;
+      right: -6px;
+      bottom: -18px;
+      font-size: 128px;
+      line-height: 1;
+      color: rgba(255, 255, 255, .08);
+      pointer-events: none;
     }
 
     .about-theme-label {
+      position: relative;
       padding: 3px 10px;
       border-radius: 999px;
-      background: var(--primary-soft);
-      color: var(--primary);
+      background: rgba(242, 183, 5, .16);
+      border: 1px solid rgba(242, 183, 5, .4);
+      color: #FCD34D;
       font-size: 12px;
       font-weight: 700;
     }
 
     .about-theme-name {
-      color: #0B3B8C;
-      font-family: 'Kanit', sans-serif;
+      position: relative;
+      color: #fff;
+      font-family: var(--rcl-font-display, 'Sora', 'Anuphan', sans-serif);
       font-size: 30px;
       font-weight: 700;
       letter-spacing: 1px;
@@ -992,19 +997,21 @@
     }
 
     .about-theme-name em {
-      color: #F59E0B;
+      color: #F2B705;
       font-style: normal;
     }
 
     .about-theme-tag {
-      color: #475569;
+      position: relative;
+      color: rgba(226, 232, 240, .86);
       font-size: 13px;
       font-weight: 600;
     }
 
     .about-intro-title {
-      color: var(--primary);
-      font-family: 'Kanit', sans-serif;
+      margin-bottom: 4px;
+      color: var(--rcl-navy, #0B2A6B);
+      font-family: var(--rcl-font-display, 'Sora', 'Anuphan', sans-serif);
       font-size: 24px;
       font-weight: 700;
       line-height: 1.2;
@@ -1053,7 +1060,7 @@
       background: #EFF6FF;
       border: 1px solid #BFDBFE;
       color: var(--primary);
-      font-family: 'Kanit', sans-serif;
+      font-family: var(--rcl-font-display, 'Sora', 'Anuphan', sans-serif);
       font-size: 15px;
       font-weight: 700;
     }
@@ -1190,22 +1197,24 @@
 
     .about-tiers-head {
       display: flex;
-      align-items: center;
-      gap: 12px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
     }
 
-    .about-tiers-head img {
-      flex: 0 0 auto;
-      width: 92px;
-      height: 92px;
-      object-fit: contain;
-      filter: drop-shadow(0 10px 14px rgba(15, 23, 42, .12));
+    .about-tiers-kicker {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
     }
 
     .about-tiers-title {
       margin-bottom: 4px;
       color: var(--rcl-navy, #0B2A6B);
-      font-family: 'Kanit', sans-serif;
+      font-family: var(--rcl-font-display, 'Sora', 'Anuphan', sans-serif);
       font-size: 24px;
       font-weight: 700;
       line-height: 1.15;
@@ -1271,7 +1280,7 @@
       flex: 1;
       min-width: 0;
       color: var(--c);
-      font-family: 'Kanit', sans-serif;
+      font-family: var(--rcl-font-display, 'Sora', 'Anuphan', sans-serif);
       font-size: 19px;
       font-weight: 700;
     }
@@ -1387,11 +1396,6 @@
         border-radius: 20px;
       }
 
-      .about-intro-top img {
-        width: 72px;
-        height: 72px;
-      }
-
       .about-theme-name {
         font-size: 25px;
       }
@@ -1433,11 +1437,6 @@
 
       .about-fact strong {
         font-size: 14px;
-      }
-
-      .about-tiers-head img {
-        width: 64px;
-        height: 64px;
       }
 
       .about-tiers-title {
@@ -1562,7 +1561,7 @@
 
     .podium-label {
       color: #334155;
-      font-family: 'Kanit', sans-serif;
+      font-family: var(--rcl-font-display, 'Sora', 'Anuphan', sans-serif);
       font-size: 18px;
       font-weight: 600;
     }
@@ -1573,7 +1572,7 @@
       align-items: baseline;
       gap: 6px;
       color: var(--c);
-      font-family: 'Kanit', sans-serif;
+      font-family: var(--rcl-font-display, 'Sora', 'Anuphan', sans-serif);
       font-size: 40px;
       font-weight: 700;
       line-height: 1.1;
@@ -1644,7 +1643,7 @@
 
     .award-top10 strong {
       color: #1D4ED8;
-      font-family: 'Kanit', sans-serif;
+      font-family: var(--rcl-font-display, 'Sora', 'Anuphan', sans-serif);
       font-size: 20px;
       font-weight: 700;
     }
@@ -1683,7 +1682,7 @@
       align-items: center;
       gap: 10px;
       color: #0F172A;
-      font-family: 'Kanit', sans-serif;
+      font-family: var(--rcl-font-display, 'Sora', 'Anuphan', sans-serif);
       font-size: 19px;
       font-weight: 600;
       line-height: 1.35;
@@ -1832,7 +1831,7 @@
 
     .cert-legend strong {
       color: #0F172A;
-      font-family: 'Kanit', sans-serif;
+      font-family: var(--rcl-font-display, 'Sora', 'Anuphan', sans-serif);
       font-size: 16px;
       font-weight: 600;
       line-height: 1.2;
@@ -2034,7 +2033,7 @@
     .reg-countdown-unit-label {
       margin-top: 6px;
       color: #64748B;
-      font-family: 'Sarabun', sans-serif;
+      font-family: var(--rcl-font-body, 'Anuphan', sans-serif);
       font-size: 13px;
       font-weight: 700;
     }
@@ -2096,7 +2095,7 @@
 
     .registration-label-sub {
       margin-top: 5px;
-      font-family: 'Sarabun', sans-serif;
+      font-family: var(--rcl-font-body, 'Anuphan', sans-serif);
       font-size: 12px;
       font-weight: 500;
       opacity: .9;
@@ -2136,7 +2135,7 @@
 
     .registration-item-label {
       color: #64748B;
-      font-family: 'Sarabun', sans-serif;
+      font-family: var(--rcl-font-body, 'Anuphan', sans-serif);
       font-size: 12px;
       font-weight: 600;
     }
@@ -2269,7 +2268,7 @@
 
     .tier-name {
       color: var(--tier);
-      font-family: 'Kanit', sans-serif;
+      font-family: var(--rcl-font-display, 'Sora', 'Anuphan', sans-serif);
       font-size: 28px;
       font-weight: 700;
       line-height: 1.1;
@@ -2347,7 +2346,7 @@
       border-radius: 14px;
       background: var(--tier);
       color: #fff;
-      font-family: 'Kanit', sans-serif;
+      font-family: var(--rcl-font-display, 'Sora', 'Anuphan', sans-serif);
       font-size: 18px;
       font-weight: 600;
       transition: .2s ease;
@@ -2412,7 +2411,7 @@
       gap: 12px;
       border-bottom: 1px solid #E2E8F0;
       color: var(--navy);
-      font-family: 'Kanit', sans-serif;
+      font-family: var(--rcl-font-display, 'Sora', 'Anuphan', sans-serif);
       font-size: 18px;
     }
 
@@ -2542,7 +2541,7 @@
 
     .winner-tier {
       color: var(--tier);
-      font-family: 'Kanit', sans-serif;
+      font-family: var(--rcl-font-display, 'Sora', 'Anuphan', sans-serif);
       font-size: 22px;
       font-weight: 600;
     }
@@ -2586,7 +2585,7 @@
       border-radius: 50%;
       background: #F1F5F9;
       color: #475569;
-      font-family: 'Kanit', sans-serif;
+      font-family: var(--rcl-font-display, 'Sora', 'Anuphan', sans-serif);
       font-size: 18px;
       font-weight: 700;
     }
@@ -2623,7 +2622,7 @@
       flex-direction: column;
       align-items: flex-end;
       color: var(--navy);
-      font-family: 'Kanit', sans-serif;
+      font-family: var(--rcl-font-display, 'Sora', 'Anuphan', sans-serif);
       font-size: 20px;
       font-weight: 600;
       line-height: 1.1;
@@ -2631,7 +2630,7 @@
 
     .winner-score small {
       color: var(--muted);
-      font-family: 'Sarabun', sans-serif;
+      font-family: var(--rcl-font-body, 'Anuphan', sans-serif);
       font-size: 12px;
       font-weight: 500;
     }
@@ -2654,7 +2653,7 @@
       border-radius: 14px;
       background: #fff;
       color: #334155;
-      font-family: 'Kanit', sans-serif;
+      font-family: var(--rcl-font-display, 'Sora', 'Anuphan', sans-serif);
       font-size: 18px;
       font-weight: 500;
       transition: .2s ease;
@@ -4057,20 +4056,20 @@
 
         <!-- GET TO KNOW US — ข้อมูลจากกติกาทั่วไป 2026 -->
         <div class="about-intro">
-          <div class="about-intro-top">
-            <img src="/images/icon/what is rcl icon.png" alt="" loading="lazy">
-            <!-- ธีมประจำปี (จากคู่มือกติกา RCL 2026) — เปลี่ยนทุกปี -->
-            <div class="about-theme">
-              <span class="about-theme-label">ธีมปี 2026</span>
-              <span class="about-theme-name">SMART <em>CITY</em></span>
-              <span class="about-theme-tag">Building the Cities of Tomorrow</span>
-            </div>
+          <!-- ธีมประจำปี (จากคู่มือกติกา RCL 2026) — เปลี่ยนทุกปี -->
+          <div class="about-theme">
+            <span class="about-theme-label">ธีมปี 2026</span>
+            <span class="about-theme-name">SMART <em>CITY</em></span>
+            <span class="about-theme-tag">Building the Cities of Tomorrow</span>
+            <i class="ti ti-building-skyscraper about-theme-art" aria-hidden="true"></i>
           </div>
 
-          <h3 class="about-intro-title">Get to Know Us</h3>
-          <p class="about-intro-desc">
-            ทุกปี <strong>RCL</strong> มีธีม สนาม และภารกิจใหม่ การแข่งขันแต่ละครั้งมี 3 ขั้นตอน
-          </p>
+          <div>
+            <h3 class="about-intro-title">How It Works</h3>
+            <p class="about-intro-desc">
+              ทุกปี <strong>RCL</strong> มีธีม สนาม และภารกิจใหม่ การแข่งขันแต่ละครั้งมี 3 ขั้นตอน
+            </p>
+          </div>
 
           <ol class="about-steps">
             <li class="about-step">
@@ -4120,11 +4119,9 @@
       %>
       <div class="about-tiers">
         <div class="about-tiers-head">
-          <img src="/images/icon/categorie icon.png" alt="" loading="lazy">
-          <div>
-            <h3 class="about-tiers-title">Competition Categories</h3>
-            <p class="about-tiers-intro">แบ่งเป็น 3 รุ่นตามอายุ ทุกรุ่นมีสนามและภารกิจของตัวเอง</p>
-          </div>
+          <span class="about-tiers-kicker">3 รุ่นการแข่งขัน</span>
+          <h3 class="about-tiers-title">Choose Your Category</h3>
+          <p class="about-tiers-intro">แบ่งตามอายุ ทุกรุ่นมีสนามและภารกิจของตัวเอง กดเพื่อดูรายละเอียดและสมัคร</p>
         </div>
 
         <div class="about-tier-list">

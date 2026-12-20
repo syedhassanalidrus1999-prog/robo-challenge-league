@@ -58,7 +58,7 @@
     border-radius: 11px;
     background: transparent;
     color: #334155;
-    font-family: 'Kanit', sans-serif;
+    font-family: var(--rcl-font-display, 'Sora', 'Anuphan', sans-serif);
     font-weight: 700;
     letter-spacing: 1px;
     line-height: 1.15;
@@ -268,7 +268,7 @@
     border-radius: 12px;
     background: transparent;
     color: #334155;
-    font-family: 'Kanit', sans-serif;
+    font-family: var(--rcl-font-display, 'Sora', 'Anuphan', sans-serif);
     font-size: 15px;
     font-weight: 700;
     text-align: left;
