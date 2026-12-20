@@ -461,3 +461,13 @@
   background: #EFF6FF;
   border-color: #BFDBFE;
 }
+
+/* links in the topbar and mobile menu never underline — some pages (account / my) have no global link reset */
+.topbar a,
+.topbar a:hover,
+.topbar a:focus,
+.mobile-menu a,
+.mobile-menu a:hover,
+.mobile-menu a:focus {
+  text-decoration: none;
+}
