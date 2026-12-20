@@ -79,3 +79,36 @@ document.querySelectorAll('.topbar .dropdown').forEach(function (dd) {
     window.addEventListener('scroll', update, { passive: true });
     update();
 })();
+
+/* Account menu (logged-in applicant): avatar button opens the dropdown card.
+   Closes on outside click, Esc (focus goes back to the button) and when a link is used. */
+(function () {
+    var btn = document.querySelector('.acct-trigger');
+    var panel = document.getElementById('acctPanel');
+    if (!btn || !panel) return;
+
+    function open() {
+        panel.hidden = false;
+        btn.setAttribute('aria-expanded', 'true');
+    }
+    function close(focusBtn) {
+        if (panel.hidden) return;
+        panel.hidden = true;
+        btn.setAttribute('aria-expanded', 'false');
+        if (focusBtn) btn.focus();
+    }
+
+    btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (panel.hidden) open(); else close(false);
+    });
+    document.addEventListener('click', function (e) {
+        if (!panel.contains(e.target) && !btn.contains(e.target)) close(false);
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') close(true);
+    });
+    panel.querySelectorAll('a').forEach(function (a) {
+        a.addEventListener('click', function () { close(false); });
+    });
+})();

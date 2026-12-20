@@ -11,6 +11,23 @@
   var compActive = nav === 'register' || nav === 'teams' || nav === 'board';
   function on(key) { return nav === key ? ' active' : ''; }
   function current(key) { return nav === key ? ' aria-current="page"' : ''; }
+  var ACC = typeof account !== 'undefined' && account ? account : null;
+  var ACC_CSRF = typeof accountCsrf !== 'undefined' ? accountCsrf : '';
+  // avatar: profile picture from Google / LINE, otherwise the first letter of the name
+  function accAvatar(cls) {
+    var letter = '<span class="acct-avatar-letter">' + (ACC.initial || '?').replace(/[<>&"]/g, '') + '</span>';
+    if (!ACC.picture) return '<span class="acct-avatar ' + cls + '" aria-hidden="true">' + letter + '</span>';
+    var src = ACC.picture.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    return '<span class="acct-avatar ' + cls + '" aria-hidden="true">' + letter +
+      '<img src="' + src + '" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()"></span>';
+  }
+  // links in the account menu (desktop dropdown); the mobile menu already lists the site pages
+  var ACC_LINKS = [
+    { href: '/my', icon: 'ti-layout-dashboard', label: 'บัญชีของฉัน', sub: 'สถานะทีม การชำระเงิน คำสั่งซื้อ' },
+    { href: '/#tiers', icon: 'ti-pencil-plus', label: 'สมัครแข่งขัน' },
+    { href: '/preorder', icon: 'ti-shopping-cart', label: 'Pre-order สนามภารกิจ' },
+    { href: '/certificate', icon: 'ti-certificate', label: 'เกียรติบัตร' }
+  ];
 %>
 <!-- TOPBAR -->
 <header class="topbar">
@@ -70,12 +87,39 @@
   </nav>
 
   <div class="topbar-actions">
-    <% var ACC = typeof account !== 'undefined' && account ? account : null; %>
     <% if (ACC) { %>
-      <a href="/my" class="btn-login is-account" title="บัญชีของฉัน">
-        <i class="ti ti-user-circle"></i>
-        <span><%= String(ACC.name || 'บัญชีของฉัน').split(' ')[0].slice(0, 14) %></span>
-      </a>
+      <div class="acct-menu">
+        <button type="button" class="acct-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="acctPanel"
+                aria-label="เมนูบัญชี <%= ACC.name %>">
+          <%- accAvatar('is-sm') %>
+          <i class="ti ti-chevron-down acct-chevron" aria-hidden="true"></i>
+        </button>
+
+        <div class="acct-panel" id="acctPanel" hidden>
+          <div class="acct-head">
+            <%- accAvatar('is-lg') %>
+            <div class="acct-who">
+              <strong title="<%= ACC.name %>"><%= ACC.name || 'บัญชีของฉัน' %></strong>
+              <% if (ACC.email) { %><small title="<%= ACC.email %>"><%= ACC.email %></small><% } %>
+            </div>
+            <a class="acct-gear" href="/my/settings" aria-label="ตั้งค่าบัญชี" title="ตั้งค่าบัญชี"><i class="ti ti-settings" aria-hidden="true"></i></a>
+          </div>
+
+          <nav class="acct-links" aria-label="เมนูบัญชี">
+            <% ACC_LINKS.forEach(function (l) { %>
+              <a href="<%= l.href %>" class="acct-link">
+                <i class="ti <%= l.icon %>" aria-hidden="true"></i>
+                <span><%= l.label %><% if (l.sub) { %><small><%= l.sub %></small><% } %></span>
+              </a>
+            <% }) %>
+          </nav>
+
+          <form class="acct-foot" method="POST" action="/account/logout">
+            <input type="hidden" name="_csrf" value="<%= ACC_CSRF %>">
+            <button type="submit" class="acct-logout"><i class="ti ti-logout" aria-hidden="true"></i> ออกจากระบบ</button>
+          </form>
+        </div>
+      </div>
     <% } else { %>
       <a href="/account/login" class="btn-login" title="ยังไม่มีบัญชี? สมัครฟรีด้วย Google, LINE หรืออีเมล">
         <i class="ti ti-user-plus"></i>
@@ -86,6 +130,23 @@
 
   <!-- MOBILE / TABLET MENU -->
   <div class="mobile-menu" aria-hidden="true">
+    <% if (ACC) { %>
+      <div class="acct-mobile">
+        <a class="acct-head" href="/my">
+          <%- accAvatar('is-lg') %>
+          <span class="acct-who">
+            <strong><%= ACC.name || 'บัญชีของฉัน' %></strong>
+            <% if (ACC.email) { %><small><%= ACC.email %></small><% } %>
+          </span>
+        </a>
+        <div class="acct-mobile-actions">
+          <a href="/my" class="acct-mobile-btn is-primary"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> บัญชีของฉัน</a>
+          <a href="/my/settings" class="acct-mobile-btn"><i class="ti ti-settings" aria-hidden="true"></i> ตั้งค่า</a>
+        </div>
+      </div>
+      <div class="mobile-menu-divider"></div>
+    <% } %>
+
     <a href="/" class="mobile-menu-link">
       <i class="ti ti-home"></i>
       <span class="mobile-menu-link-text"><strong>HOME</strong><small>หน้าหลัก</small></span>
@@ -131,10 +192,13 @@
     <div class="mobile-menu-divider"></div>
 
     <% if (ACC) { %>
-      <a href="/my" class="mobile-menu-link mobile-login">
-        <i class="ti ti-user-circle"></i>
-        <span class="mobile-menu-link-text"><strong>บัญชีของฉัน</strong><small><%= ACC.name %></small></span>
-      </a>
+      <form method="POST" action="/account/logout" class="acct-mobile-logout">
+        <input type="hidden" name="_csrf" value="<%= ACC_CSRF %>">
+        <button type="submit" class="mobile-menu-link mobile-login">
+          <i class="ti ti-logout"></i>
+          <span class="mobile-menu-link-text"><strong>ออกจากระบบ</strong></span>
+        </button>
+      </form>
     <% } else { %>
       <a href="/account/login" class="mobile-menu-link mobile-login">
         <i class="ti ti-user-plus"></i>
@@ -143,4 +207,4 @@
     <% } %>
   </div>
 </header>
-<script src="/js/public-topbar.js?v=2" defer></script>
+<script src="/js/public-topbar.js?v=3" defer></script>

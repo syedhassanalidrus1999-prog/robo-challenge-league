@@ -8,9 +8,42 @@
 const crypto = require("crypto");
 const { getAccount, ensureAccountTables } = require("../utils/accounts");
 
-function accountLocals(req, res, next) {
+// what the topbar account menu needs: name, email, picture (+ the CSRF token for its logout button)
+function setAccountLocals(req, res, a) {
+  const name = String(a.name || "").trim();
+  res.locals.account = {
+    id: a.id,
+    name: name,
+    email: a.email || null,
+    picture: /^https:\/\//.test(a.picture || "") ? a.picture : null,
+    initial: (name.match(/[A-Za-z0-9\u0E01-\u0E2E]/) || ["?"])[0].toUpperCase(),
+  };
+  if (!req.session.csrf) req.session.csrf = crypto.randomBytes(24).toString("hex");
+  res.locals.accountCsrf = req.session.csrf;
+}
+
+// copy email / picture into the session so normal pages need no database query
+function syncSessionAccount(session, row) {
+  session.account.name = row.display_name;
+  session.account.email = row.email || null;
+  session.account.picture = row.picture_url || null;
+}
+
+async function accountLocals(req, res, next) {
   const a = req.session && req.session.account;
-  res.locals.account = a ? { id: a.id, name: a.name } : null;
+  res.locals.account = null;
+  if (!a) return next();
+  // sessions from before the account menu have no email/picture yet: fetch once, then they stay in the session
+  if (a.email === undefined) {
+    try {
+      const row = await getAccount(a.id);
+      if (row) syncSessionAccount(req.session, row);
+      else a.email = null;
+    } catch (e) {
+      a.email = null; // the menu still works with the name only
+    }
+  }
+  setAccountLocals(req, res, req.session.account);
   next();
 }
 
@@ -30,7 +63,8 @@ async function requireAccount(req, res, next) {
       return res.redirect("/account/login");
     }
     req.account = row;
-    res.locals.account = { id: row.id, name: row.display_name };
+    syncSessionAccount(req.session, row);
+    setAccountLocals(req, res, req.session.account);
     next();
   } catch (err) {
     next(err);

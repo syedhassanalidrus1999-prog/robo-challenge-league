@@ -125,7 +125,12 @@ function loginAccount(req, account, cb) {
   req.session.regenerate((err) => {
     if (err) return cb(err);
     if (keepStaff) req.session.user = keepStaff;
-    req.session.account = { id: account.id, name: account.display_name };
+    req.session.account = {
+      id: account.id,
+      name: account.display_name,
+      email: account.email || null,
+      picture: account.picture_url || null, // shown in the topbar account menu
+    };
     req.session.cookie.maxAge = 1000 * 60 * 60 * 24 * 30; // applicants: 30 days
     query("UPDATE accounts SET last_login_at = NOW() WHERE id = $1", [account.id]).catch(() => {});
     req.session.save(cb);
