@@ -1104,6 +1104,46 @@
       line-height: 1.6;
     }
 
+    /* ลิงก์ไปหน้าพรีออเดอร์ ใต้ขั้นตอน "ก่อนวันแข่ง" */
+    .about-step-shop {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border: 1px solid #FDE68A;
+      border-radius: 12px;
+      background: #FFFBEB;
+      color: #78350F;
+      font-size: 13px;
+      line-height: 1.45;
+      text-decoration: none;
+      transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+
+    .about-step-shop:hover {
+      border-color: #F2B705;
+      box-shadow: 0 8px 20px rgba(242, 183, 5, .18);
+      transform: translateY(-1px);
+    }
+
+    .about-step-shop > i:first-child {
+      flex: none;
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: #F2B705;
+      color: #422006;
+      font-size: 17px;
+    }
+
+    .about-step-shop span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .about-step-shop strong { color: #422006; font-size: 13.5px; font-weight: 700; }
+    .about-step-shop-go { flex: none; color: #B45309; font-size: 16px; transition: transform .2s ease; }
+    .about-step-shop:hover .about-step-shop-go { transform: translateX(3px); }
+
     /* แถบกติกาสำคัญ */
     .about-rules {
       margin-bottom: 20px;
@@ -4077,6 +4117,12 @@
                 <span class="about-step-when">ก่อนวันแข่ง</span>
                 <strong>เตรียมหุ่นยนต์และโปรแกรม</strong>
                 <p>ทีมสร้างหุ่นยนต์และเขียนโปรแกรมมาล่วงหน้า ตามสนามและภารกิจของรุ่นที่สมัคร</p>
+                <!-- ของที่ขายในหน้าพรีออเดอร์ (routes/public.js itemDefs): เซตสนาม / สนามไวนิล / ไฟล์สนาม / ชิ้นส่วนภารกิจ -->
+                <a class="about-step-shop" href="/preorder">
+                  <i class="ti ti-shopping-cart" aria-hidden="true"></i>
+                  <span><strong>สั่งซื้อสนามและชุดภารกิจไว้ฝึกซ้อม</strong>สนามไวนิล หรือไฟล์สนามสำหรับพิมพ์เอง</span>
+                  <i class="ti ti-arrow-right about-step-shop-go" aria-hidden="true"></i>
+                </a>
               </div>
             </li>
             <li class="about-step">
