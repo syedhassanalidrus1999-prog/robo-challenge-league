@@ -346,6 +346,24 @@ body.site-bg {
   line-height: 1.6;
 }
 
+/* first-time visitors: the login page also signs you up */
+.auth-new {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: -8px 0 20px !important;
+  padding: 12px 14px;
+  border: 1px solid #BFDBFE;
+  border-radius: 12px;
+  background: #EFF6FF;
+  color: #1E3A8A;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.auth-new i { font-size: 18px; margin-top: 2px; color: var(--rcl-blue, #2563EB); }
+.auth-new a { color: var(--rcl-blue, #2563EB); font-weight: 600; }
+
 .auth-or {
   display: flex;
   align-items: center;

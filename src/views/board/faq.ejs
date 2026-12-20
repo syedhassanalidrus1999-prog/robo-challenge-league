@@ -1,0 +1,137 @@
+<style>
+    .fq-wrap { max-width: 820px; }
+
+    .fq-hint {
+        font-size: 12px;
+        color: #64748B;
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin-bottom: 16px;
+        line-height: 1.7;
+    }
+
+    .fq-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .fq-item {
+        display: grid;
+        grid-template-columns: 34px 1fr auto;
+        gap: 12px;
+        align-items: start;
+        border: 1px solid #E2E8F0;
+        border-radius: 10px;
+        padding: 12px;
+        background: #fff;
+    }
+
+    .fq-item.is-hidden { background: #F8FAFC; }
+    .fq-item.is-hidden .fq-num { background: #E2E8F0; color: #64748B; }
+
+    .fq-num {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+        background: #EFF6FF;
+        color: #2563EB;
+        font-weight: 800;
+        font-size: 14px;
+    }
+
+    .fq-fields { display: grid; gap: 8px; min-width: 0; }
+    .fq-fields .fi { width: 100%; }
+    .fq-fields textarea.fi { min-height: 84px; resize: vertical; line-height: 1.6; font-family: inherit; }
+    .fq-pub { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #334155; }
+
+    .fq-actions { display: flex; flex-direction: column; gap: 6px; }
+    .fq-actions form { margin: 0; }
+    .fq-actions .btn { width: 100%; justify-content: center; }
+    .fq-move { display: flex; gap: 4px; }
+    .fq-move form { flex: 1; }
+
+    .fq-empty {
+        font-size: 13px;
+        color: #94A3B8;
+        text-align: center;
+        padding: 18px 14px;
+        border: 1px dashed #E2E8F0;
+        border-radius: 10px;
+    }
+
+    @media (max-width: 640px) {
+        .fq-item { grid-template-columns: 1fr; }
+        .fq-actions { flex-direction: row; flex-wrap: wrap; }
+    }
+</style>
+
+<div class="page-hd">
+    <div class="page-title"><span>คำถาม</span>ที่พบบ่อย (FAQ)</div>
+</div>
+
+<div class="fq-wrap">
+    <div class="fq-hint">
+        คำถามในส่วน "FAQ · คำถามที่พบบ่อย" บนหน้าแรก (ต่อจากประเภทการแข่งขัน) ·
+        <a href="/#faq" target="_blank">เปิดหน้าแรก</a><br>
+        เอาเครื่องหมายออกจาก "แสดงบนหน้าแรก" เพื่อซ่อนชั่วคราวโดยไม่ต้องลบ ·
+        คำตอบขึ้นบรรทัดใหม่ได้ และลิงก์ที่ขึ้นต้นด้วย https:// จะกดได้บนหน้าแรก
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+        <div class="card-hd">
+            <div class="card-title">คำถามทั้งหมด <span style="color:#94A3B8;font-weight:600">(<%= items.length %>)</span></div>
+        </div>
+        <div class="card-body">
+            <% if (!items.length) { %>
+                <div class="fq-empty">ยังไม่มีคำถาม — เพิ่มคำถามด้านล่าง</div>
+            <% } else { %>
+                <div class="fq-list">
+                    <% items.forEach(function (it, i) { var formId = 'faq-form-' + it.id; %>
+                        <div class="fq-item <%= it.is_published ? '' : 'is-hidden' %>" id="faq-<%= it.id %>">
+                            <div class="fq-num"><%= i + 1 %></div>
+                            <form class="fq-fields" id="<%= formId %>" method="POST" action="/board/faq/<%= it.id %>/update" style="margin:0">
+                                <input class="fi" type="text" name="question" maxlength="<%= qMax %>" required value="<%= it.question %>" placeholder="คำถาม">
+                                <textarea class="fi" name="answer" maxlength="<%= aMax %>" required placeholder="คำตอบ"><%= it.answer %></textarea>
+                                <label class="fq-pub"><input type="checkbox" name="is_published" <%= it.is_published ? 'checked' : '' %>> แสดงบนหน้าแรก</label>
+                            </form>
+                            <div class="fq-actions">
+                                <button type="submit" form="<%= formId %>" class="btn btn-primary btn-sm"><i class="ti ti-device-floppy"></i> บันทึก</button>
+                                <div class="fq-move">
+                                    <form method="POST" action="/board/faq/<%= it.id %>/move">
+                                        <input type="hidden" name="dir" value="up">
+                                        <button type="submit" class="btn btn-sm" style="border-color:#E2E8F0" title="เลื่อนขึ้น" <%= i === 0 ? 'disabled' : '' %>><i class="ti ti-arrow-up"></i></button>
+                                    </form>
+                                    <form method="POST" action="/board/faq/<%= it.id %>/move">
+                                        <input type="hidden" name="dir" value="down">
+                                        <button type="submit" class="btn btn-sm" style="border-color:#E2E8F0" title="เลื่อนลง" <%= i === items.length - 1 ? 'disabled' : '' %>><i class="ti ti-arrow-down"></i></button>
+                                    </form>
+                                </div>
+                                <form method="POST" action="/board/faq/<%= it.id %>/delete" onsubmit="return confirm('ลบคำถามนี้?')">
+                                    <button type="submit" class="btn btn-danger btn-sm"><i class="ti ti-trash"></i> ลบ</button>
+                                </form>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+            <% } %>
+        </div>
+    </div>
+
+    <div class="card" id="add">
+        <div class="card-hd"><div class="card-title"><i class="ti ti-plus"></i> เพิ่มคำถาม</div></div>
+        <div class="card-body">
+            <form method="POST" action="/board/faq">
+                <div class="fg">
+                    <div class="fl">คำถาม</div>
+                    <input class="fi" type="text" name="question" maxlength="<%= qMax %>" required placeholder="เช่น ทีมหนึ่งมีสมาชิกได้กี่คน?">
+                </div>
+                <div class="fg">
+                    <div class="fl">คำตอบ</div>
+                    <textarea class="fi" name="answer" maxlength="<%= aMax %>" required style="width:100%;min-height:96px;font-family:inherit;line-height:1.6"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="ti ti-plus"></i> เพิ่มคำถาม</button>
+            </form>
+        </div>
+    </div>
+</div>

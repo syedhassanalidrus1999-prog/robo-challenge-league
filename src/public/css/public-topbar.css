@@ -184,7 +184,7 @@
     color: var(--primary);
 }
 
-/* ---------- MOBILE / TABLET MENU (shown ≤1100px) ---------- */
+/* ---------- MOBILE / TABLET MENU (shown ≤1150px) ---------- */
 .mobile-menu-toggle,
 .mobile-menu {
     display: none;
@@ -370,7 +370,9 @@
 }
 
 /* ---------- RESPONSIVE ---------- */
-@media (min-width: 1440px) {
+/* breakpoints measured against the real menu (with the "สมัคร / เข้าสู่ระบบ" button): the full-size menu needs ~1410px,
+   the compact one ~1080px — keep some room for a longer account name */
+@media (min-width: 1536px) {
     .topbar {
         padding-inline: 48px;
     }
@@ -385,7 +387,7 @@
     }
 }
 
-@media (max-width: 1199px) {
+@media (max-width: 1535px) {
     .topbar {
         padding-inline: 20px;
     }
@@ -424,7 +426,7 @@
     }
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1150px) {
     .topbar-nav,
     .topbar-actions {
         display: none;
@@ -460,6 +462,13 @@
   color: var(--rcl-blue, #2563EB);
   background: #EFF6FF;
   border-color: #BFDBFE;
+  max-width: 170px;
+}
+
+.btn-login.is-account span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* links in the topbar and mobile menu never underline — some pages (account / my) have no global link reset */

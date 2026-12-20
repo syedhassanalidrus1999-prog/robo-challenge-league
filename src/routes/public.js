@@ -5,6 +5,8 @@ const router = express.Router();
 const { query } = require("../config/database");
 const { buildTierInfo } = require("../utils/tier-info");
 const { getPublicBrands } = require("./brands");
+const { getPublicGallery } = require("./gallery");
+const { getPublicFaq } = require("./faq");
 const { getAboutVideos } = require("../utils/about-videos");
 const { getEventPhase, parseLocal } = require("../utils/event-phase");
 const { getTopWinners, getPublicRanking } = require("../utils/winners");
@@ -215,11 +217,13 @@ async function getPromoSettings() {
 // ─── GET / ───────────────────────────────────────────────────────────────────
 router.get("/", async (req, res) => {
   try {
-    const [teamsAll, scoresAll, settingsResult, brands] = await Promise.all([
+    const [teamsAll, scoresAll, settingsResult, brands, gallery, faq] = await Promise.all([
       query("SELECT COUNT(*) as cnt FROM teams WHERE status = 'approved'", []),
       query("SELECT COUNT(DISTINCT team_id) as cnt FROM scores", []),
       query("SELECT * FROM settings", []),
       getPublicBrands(),
+      getPublicGallery(), // ไม่ throw — โหลดไม่ได้ = []
+      getPublicFaq(), // ไม่ throw — โหลดไม่ได้ = []
     ]);
     const settings = {};
     settingsResult.rows.forEach(function (r) {
@@ -248,6 +252,8 @@ router.get("/", async (req, res) => {
       registrationCloseDate: settings.registration_close_date || null,
       tierInfo: buildTierInfo(settings),
       brands,
+      gallery,
+      faq,
       aboutVideos: getAboutVideos(settings),
     });
   } catch (err) {
@@ -267,6 +273,8 @@ router.get("/", async (req, res) => {
       tierInfo: buildTierInfo({}),
       aboutVideos: getAboutVideos({}),
       brands: await getPublicBrands(), // ไม่ throw — ถ้าโหลดไม่ได้จะคืนโลโก้ชุดเริ่มต้น
+      gallery: await getPublicGallery(),
+      faq: await getPublicFaq(),
     });
   }
 });

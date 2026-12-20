@@ -13,7 +13,7 @@
     rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
   <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
-  <link rel="stylesheet" href="/css/public-topbar.css?v=2">
+  <link rel="stylesheet" href="/css/public-topbar.css?v=4">
   <link rel="stylesheet" href="/css/public-footer.css?v=1">
   <link rel="stylesheet" href="/css/public-bg.css?v=2">
   <link rel="stylesheet" href="/css/public-theme.css?v=1">
@@ -651,23 +651,14 @@
 
     /* 07 — ABOUT
        หัวข้อ → [วิดีโอ | รู้จัก RCL + ขั้นตอนการแข่ง] → แถบกติกาสำคัญ → 3 รุ่น */
+    /* page background = body.site-bg (light + faint grid) runs through every section;
+       sections only add a soft glow behind their heading — no hard edges.
+       The one dark band is Awards. */
     .about-section {
       position: relative;
       overflow: hidden;
-      background: transparent;
-      border-top: 1px solid #E6EDF6;
-    }
-
-    .about-section::before {
-      content: '';
-      position: absolute;
-      top: -150px;
-      left: -210px;
-      width: 420px;
-      height: 420px;
-      border: 1px solid rgba(37, 99, 235, .10);
-      border-radius: 50%;
-      box-shadow: 0 0 0 55px rgba(37, 99, 235, .025), 0 0 0 110px rgba(37, 99, 235, .015);
+      /* glow centred behind the heading and fully faded before the section edge (no visible seam) */
+      background: radial-gradient(640px 230px at 50% 210px, rgba(37, 99, 235, .10), transparent 100%);
     }
 
     .about-section .section-inner {
@@ -1468,8 +1459,15 @@
 
     /* 08 — AWARDS */
     .awards-section {
-      background: rgba(255, 255, 255, .78);
-      border-block: 1px solid #E6EDF6;
+      position: relative;
+      background:
+        radial-gradient(620px 340px at 50% 30%, rgba(242, 183, 5, .20), transparent 70%),
+        radial-gradient(700px 420px at 100% 100%, rgba(37, 99, 235, .35), transparent 70%),
+        linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px),
+        linear-gradient(135deg, #0B1733 0%, #0B2A6B 58%, #12409E 100%);
+      background-size: auto, auto, 44px 44px, 44px 44px, auto;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
     }
 
     .awards-heading {
@@ -1480,17 +1478,19 @@
 
     .awards-heading .section-sub {
       margin-bottom: 0;
+      color: rgba(226, 232, 240, .86);
     }
 
     /* รางวัล = ใช้สีทองเป็นจุดเน้น (ป้าย) หัวข้อยังเป็นน้ำเงินเข้มเหมือนทุกส่วน */
     .awards-label {
-      color: var(--rcl-gold-dark, #8A5A00);
-      background: var(--rcl-gold-soft, #FEF6DC);
-      border-color: var(--rcl-gold-line, #F5D78A);
+      color: #FCD34D;
+      background: rgba(242, 183, 5, .14);
+      border-color: rgba(242, 183, 5, .38);
     }
 
-    .awards-title {
-      color: var(--rcl-navy, #0B2A6B);
+    .awards-title,
+    body.site-bg .awards-section .awards-title {
+      color: #fff;
     }
 
     /* Podium */
@@ -1907,7 +1907,7 @@
 
     /* 09 — COMPETITION */
     .tiers-section {
-      background: transparent;
+      background: radial-gradient(640px 230px at 50% 200px, rgba(37, 99, 235, .09), transparent 100%);
     }
 
     .tiers-section .section-sub {
@@ -2474,6 +2474,29 @@
       background: radial-gradient(circle at 85% 10%, rgba(242, 183, 5, .10), transparent 32%), transparent;
     }
 
+    /* first section under the hero (winners after the event, otherwise about):
+       fade the page grid in instead of starting it on a hard line */
+    .hero + .section,
+    .logo-marquee + .section {
+      position: relative;
+    }
+
+    .hero + .section::before,
+    .logo-marquee + .section::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      height: 200px;
+      background: linear-gradient(180deg, #F3F7FC, rgba(243, 247, 252, 0));
+      pointer-events: none;
+    }
+
+    .hero + .section > .section-inner,
+    .logo-marquee + .section > .section-inner {
+      position: relative;
+      z-index: 1;
+    }
+
     .winners-section .section-sub {
       margin-bottom: 36px;
       color: #64748B;
@@ -2669,11 +2692,432 @@
       }
     }
 
+    /* 01b — LOGO MARQUEE (ใต้ hero) — โลโก้ล้วน ไม่มีพื้นหลัง/กรอบ สีเทาจาง ชี้แล้วเป็นสีจริง */
+    .logo-marquee {
+      position: relative;
+      overflow: hidden;
+      padding: 26px 0 30px;
+      background: #F3F7FC; /* same colour the hero fades into — no seam, no grid behind the logos */
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    }
+
+    .mq-track {
+      display: flex;
+      width: max-content;
+      background: #F3F7FC; /* the moving track is its own layer: give it the page colour so the logos' multiply blend works */
+      animation: mq-scroll var(--mq-duration, 36s) linear infinite;
+    }
+
+    .logo-marquee:hover .mq-track,
+    .logo-marquee:focus-within .mq-track {
+      animation-play-state: paused;
+    }
+
+    .mq-group {
+      display: flex;
+      align-items: center;
+      gap: 72px;
+      padding-right: 72px;
+    }
+
+    .mq-item {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+    }
+
+    .mq-logo {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .mq-logo img {
+      display: block;
+      height: 56px;
+      width: auto;
+      max-width: 180px;
+      object-fit: contain;
+      filter: grayscale(1) contrast(1.05);
+      opacity: .6;
+      mix-blend-mode: multiply; /* white logo backgrounds melt into the page */
+      transition: filter .25s ease, opacity .25s ease;
+    }
+
+    .mq-item:hover .mq-logo img,
+    .mq-item:focus-visible .mq-logo img {
+      filter: none;
+      opacity: 1;
+    }
+
+    @keyframes mq-scroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    @media (max-width: 640px) {
+      .logo-marquee { padding: 18px 0 22px; }
+      .mq-group { gap: 44px; padding-right: 44px; }
+      .mq-logo img { height: 44px; max-width: 140px; }
+    }
+
+    /* no motion: show one static row (wraps on small screens) */
+    @media (prefers-reduced-motion: reduce) {
+      .mq-track { animation: none; width: auto; justify-content: center; }
+      .mq-group { flex-wrap: wrap; justify-content: center; row-gap: 18px; padding: 0 20px; }
+      .mq-group[aria-hidden="true"],
+      .mq-item.is-repeat { display: none; }
+      .logo-marquee { -webkit-mask-image: none; mask-image: none; }
+    }
+
+    /* 07b — HIGHLIGHTS (รูปบรรยากาศ จาก /board/gallery) — กริดรูปเด่น 1 + รูปเล็ก 4 · กดแล้วเปิดดูเต็มจอ */
+    .highlights-section {
+      background: radial-gradient(640px 230px at 50% 200px, rgba(242, 183, 5, .10), transparent 100%);
+    }
+
+    .highlights-section .section-sub {
+      margin-bottom: 32px;
+      color: #64748B;
+      font-size: 15px;
+    }
+
+    .hl-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: clamp(150px, 15vw, 220px);
+      gap: 14px;
+    }
+
+    .hl-tile {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #E2E8F0;
+      cursor: zoom-in;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, .08);
+      font: inherit;
+      text-align: left;
+    }
+
+    .hl-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .5s ease;
+    }
+
+    .hl-tile:hover img,
+    .hl-tile:focus-visible img { transform: scale(1.04); }
+
+    .hl-tile:focus-visible { outline: 3px solid var(--primary, #2563EB); outline-offset: 3px; }
+
+    .hl-cap {
+      position: absolute;
+      inset: auto 0 0;
+      padding: 34px 16px 13px;
+      background: linear-gradient(180deg, transparent, rgba(11, 23, 51, .82));
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.45;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity .25s ease, transform .25s ease;
+    }
+
+    .hl-tile:hover .hl-cap,
+    .hl-tile:focus-visible .hl-cap,
+    .hl-tile.is-feature .hl-cap { opacity: 1; transform: none; }
+
+    .hl-tile.is-feature .hl-cap { padding: 60px 22px 18px; font-size: 17px; }
+
+    .hl-more {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      gap: 2px;
+      background: rgba(11, 23, 51, .58);
+      color: #fff;
+      text-align: center;
+      font-weight: 700;
+      font-size: 15px;
+      transition: background .25s ease;
+    }
+
+    .hl-more strong { font-size: 30px; line-height: 1; }
+    .hl-tile:hover .hl-more { background: rgba(11, 23, 51, .42); }
+
+    /* layouts by photo count (1–5+): the first photo is always the big one */
+    .hl-n1 { grid-template-columns: 1fr; grid-auto-rows: clamp(220px, 38vw, 520px); }
+    .hl-n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(200px, 26vw, 380px); }
+    .hl-n3 .hl-item:nth-child(1),
+    .hl-n4 .hl-item:nth-child(1),
+    .hl-n5 .hl-item:nth-child(1) { grid-column: span 2; grid-row: span 2; }
+    .hl-n3 .hl-item:nth-child(n+2) { grid-column: span 2; }
+    .hl-n4 .hl-item:nth-child(4) { grid-column: span 2; }
+
+    .hl-all {
+      display: flex;
+      justify-content: center;
+      margin-top: 22px;
+    }
+
+    .hl-all-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 0 20px;
+      border: 1px solid #CBD5E1;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--rcl-navy, #0B2A6B);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+
+    .hl-all-btn:hover { border-color: var(--primary, #2563EB); box-shadow: 0 8px 22px rgba(37, 99, 235, .12); transform: translateY(-1px); }
+
+    /* lightbox */
+    .hl-lightbox {
+      width: 100vw;
+      max-width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: rgba(5, 10, 24, .97);
+      color: #fff;
+    }
+
+    .hl-lightbox::backdrop { background: rgba(5, 10, 24, .6); }
+
+    .hl-lb-stage {
+      position: relative;
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    .hl-lb-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, .78);
+    }
+
+    .hl-lb-fig {
+      min-height: 0;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 0 72px;
+    }
+
+    .hl-lb-fig img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 10px;
+      user-select: none;
+    }
+
+    .hl-lb-cap {
+      min-height: 64px;
+      padding: 14px 24px 22px;
+      text-align: center;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .hl-lb-btn {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, .22);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .08);
+      color: #fff;
+      font-size: 22px;
+      cursor: pointer;
+      transition: background .2s ease;
+    }
+
+    .hl-lb-btn:hover,
+    .hl-lb-btn:focus-visible { background: rgba(255, 255, 255, .2); }
+
+    .hl-lb-prev,
+    .hl-lb-next { position: absolute; top: 50%; transform: translateY(-50%); }
+    .hl-lb-prev { left: 14px; }
+    .hl-lb-next { right: 14px; }
+    .hl-lb-close { width: 42px; height: 42px; font-size: 20px; }
+
+    @media (max-width: 640px) {
+      .hl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 132px; gap: 10px; }
+      .hl-n1 { grid-template-columns: 1fr; grid-auto-rows: 230px; }
+      .hl-n2 { grid-auto-rows: 170px; }
+      .hl-n3 .hl-item:nth-child(n+2),
+      .hl-n4 .hl-item:nth-child(4) { grid-column: span 1; }
+      .hl-n4 .hl-item:nth-child(2) { grid-column: span 2; }
+      .hl-tile { border-radius: 14px; }
+      .hl-tile.is-feature .hl-cap { padding: 40px 14px 12px; font-size: 15px; }
+      .hl-cap { display: none; }
+      .hl-tile.is-feature .hl-cap { display: block; }
+      .hl-lb-fig { padding: 0 8px; }
+      .hl-lb-prev, .hl-lb-next { top: auto; bottom: 18px; transform: none; }
+      .hl-lb-cap { padding: 14px 72px 22px; font-size: 14px; }
+    }
+
+    /* 09c — FAQ (จาก /board/faq) — หัวข้อซ้าย + accordion ขวา */
+    .faq-section {
+      background: radial-gradient(640px 230px at 25% 180px, rgba(37, 99, 235, .08), transparent 100%);
+    }
+
+    .faq-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+      gap: 56px;
+      align-items: start;
+    }
+
+    .faq-side { position: sticky; top: calc(var(--topbar-h, 80px) + 24px); }
+    .faq-side .section-label { margin: 0 0 12px; }
+    .faq-side .section-title { text-align: left; }
+    .faq-side .section-sub { margin: 0 0 24px; text-align: left; color: #64748B; font-size: 15px; }
+
+    .faq-help {
+      padding: 18px 18px 16px;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, .05);
+    }
+
+    .faq-help-title { margin: 0 0 4px; color: var(--rcl-navy, #0B2A6B); font-size: 16px; font-weight: 700; }
+    .faq-help p { margin: 0 0 14px; color: #64748B; font-size: 14px; line-height: 1.6; }
+    .faq-help-links { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .faq-help-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .faq-help-links a:hover { transform: translateY(-1px); }
+    .faq-line { background: #06C755; color: #fff; box-shadow: 0 8px 20px rgba(6, 199, 85, .22); }
+    .faq-docs { background: #EFF6FF; color: var(--primary, #2563EB); border: 1px solid #BFDBFE; }
+
+    .faq-list { display: grid; gap: 12px; }
+
+    .faq-item {
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      background: #fff;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .faq-item[open] { border-color: #BFDBFE; box-shadow: 0 12px 30px rgba(37, 99, 235, .08); }
+
+    .faq-q {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 20px;
+      color: var(--rcl-navy, #0B2A6B);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.5;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .faq-q::-webkit-details-marker { display: none; }
+    .faq-q:focus-visible { outline: 3px solid var(--primary, #2563EB); outline-offset: 2px; border-radius: 16px; }
+    .faq-q span { flex: 1; }
+
+    .faq-icon {
+      position: relative;
+      flex: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: #EFF6FF;
+      transition: background .2s ease, transform .25s ease;
+    }
+
+    .faq-icon::before,
+    .faq-icon::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 12px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--primary, #2563EB);
+      transform: translate(-50%, -50%);
+    }
+
+    .faq-icon::after { transform: translate(-50%, -50%) rotate(90deg); transition: transform .25s ease; }
+    .faq-item[open] .faq-icon { background: var(--primary, #2563EB); }
+    .faq-item[open] .faq-icon::before { background: #fff; }
+    .faq-item[open] .faq-icon::after { background: #fff; transform: translate(-50%, -50%) rotate(0deg); }
+
+    .faq-a {
+      padding: 0 64px 20px 20px;
+      color: #475569;
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .faq-a a { color: var(--primary, #2563EB); font-weight: 600; word-break: break-all; }
+
+    /* narrow: heading on top, questions, then the "still have a question?" card last */
+    @media (max-width: 900px) {
+      .faq-layout { grid-template-columns: 1fr; gap: 24px; }
+      .faq-side { display: contents; }
+      .faq-head { order: 1; text-align: center; }
+      .faq-list { order: 2; }
+      .faq-help { order: 3; text-align: center; }
+      .faq-help-links { justify-content: center; }
+      .faq-side .section-label { margin: 0 auto 12px; }
+      .faq-side .section-title,
+      .faq-side .section-sub { text-align: center; }
+      .faq-side .section-sub { margin-bottom: 0; }
+    }
+
+    @media (max-width: 640px) {
+      .faq-q { padding: 16px; font-size: 15.5px; }
+      .faq-a { padding: 0 16px 18px; font-size: 14.5px; }
+    }
+
     /* 10 — ORGANIZERS / PARTNERS / SPONSORS */
     .sponsor-section {
       padding: 72px var(--gutter) 76px;
-      background: #fff;
-      border-top: 1px solid #E6EDF6;
+      background:
+        radial-gradient(620px 220px at 50% 190px, rgba(242, 183, 5, .08), transparent 100%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .85) 60%, #fff);
     }
 
     .sponsor-container {
@@ -3480,6 +3924,33 @@
     </a>
   </section>
 
+  <!-- LOGO MARQUEE — แถบโลโก้เลื่อนใต้ hero
+       โลโก้มาจาก /board/brands (ผู้จัด + พันธมิตร + ผู้สนับสนุน) ไม่มีโลโก้ = ไม่แสดงแถบ
+       รายการถูกทำซ้ำให้ยาวพอ แล้วต่อด้วยชุดเดียวกันอีกชุด เลื่อน -50% จึงวนต่อเนื่องไม่มีรอยต่อ -->
+  <%
+    var MQB = typeof brands !== 'undefined' && brands ? brands : {};
+    var mqLogos = [].concat(MQB.organizer || [], MQB.partner || [], MQB.sponsor || []).filter(function (l) { return l && l.image_url; });
+    function mqEsc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  %>
+  <% if (mqLogos.length) {
+    var mqSet = [];
+    while (mqSet.length < 10) mqSet = mqSet.concat(mqLogos);
+    function mqItem(logo, hidden, repeat) {
+      var cls = 'mq-item' + (repeat ? ' is-repeat' : '');
+      var inner = '<span class="mq-logo"><img src="' + mqEsc(logo.image_url) + '" alt="' + (hidden ? '' : mqEsc(logo.name)) + '" title="' + mqEsc(logo.name) + '" loading="lazy" decoding="async"></span>';
+      return logo.link_url
+        ? '<a class="' + cls + '" href="' + mqEsc(logo.link_url) + '" target="_blank" rel="noopener"' + (hidden ? ' tabindex="-1"' : '') + '>' + inner + '</a>'
+        : '<span class="' + cls + '">' + inner + '</span>';
+    }
+  %>
+    <section class="logo-marquee" aria-label="ผู้จัดและผู้สนับสนุน" style="--mq-duration: <%= Math.max(24, mqSet.length * 3.2) %>s">
+      <div class="mq-track">
+        <div class="mq-group"><% mqSet.forEach(function (l, i) { %><%- mqItem(l, i >= mqLogos.length, i >= mqLogos.length) %><% }) %></div>
+        <div class="mq-group" aria-hidden="true"><% mqSet.forEach(function (l) { %><%- mqItem(l, true) %><% }) %></div>
+      </div>
+    </section>
+  <% } %>
+
   <!-- WINNERS (เฉพาะหลังจบงาน และมีคะแนนที่เผยแพร่แล้ว) -->
   <% if (W) {
     var winYear = eventDate ? String(eventDate).slice(0, 4) : '';
@@ -3673,6 +4144,117 @@
       </div>
     </div><!-- /.section-inner -->
   </section>
+
+  <!-- HIGHLIGHTS — รูปจาก /board/gallery (routes/gallery.js) · ไม่มีรูป = ไม่แสดงส่วนนี้ -->
+  <%
+    var HL = typeof gallery !== 'undefined' && Array.isArray(gallery) ? gallery : [];
+    var HL_SHOW = 5;
+  %>
+  <% if (HL.length) {
+    var hlShown = HL.slice(0, HL_SHOW);
+    var hlMore = HL.length - hlShown.length;
+    var hlData = JSON.stringify(HL.map(function (p) { return { src: p.full, cap: p.caption || '' }; })).replace(/</g, '\\u003c');
+  %>
+    <section class="section highlights-section" id="highlights" aria-labelledby="hlTitle">
+      <div class="section-inner">
+        <div class="section-label">ไฮไลต์</div>
+        <h2 class="section-title" id="hlTitle">Competition Highlights</h2>
+        <p class="section-sub">บรรยากาศจากสนามแข่งขัน ROBO Challenge League</p>
+
+        <div class="hl-grid hl-n<%= hlShown.length %>">
+          <% hlShown.forEach(function (p, i) {
+            var isLastWithMore = i === hlShown.length - 1 && hlMore > 0;
+            var label = p.caption ? p.caption : 'รูปบรรยากาศการแข่งขัน ' + (i + 1);
+          %>
+            <div class="hl-item">
+              <button type="button" class="hl-tile<%= i === 0 ? ' is-feature' : '' %>" data-hl-index="<%= i %>"
+                      aria-label="<%= isLastWithMore ? 'ดูรูปทั้งหมด ' + HL.length + ' รูป' : 'เปิดดูรูป: ' + label %>">
+                <img src="<%= p.thumb %>" alt="<%= p.caption || '' %>" loading="lazy" decoding="async"
+                     <% if (p.width && p.height) { %>width="<%= p.width %>" height="<%= p.height %>"<% } %>>
+                <% if (isLastWithMore) { %>
+                  <span class="hl-more" aria-hidden="true"><strong>+<%= hlMore %></strong>ดูทั้งหมด</span>
+                <% } else if (p.caption) { %>
+                  <span class="hl-cap"><%= p.caption %></span>
+                <% } %>
+              </button>
+            </div>
+          <% }) %>
+        </div>
+
+        <% if (HL.length > 1) { %>
+          <div class="hl-all">
+            <button type="button" class="hl-all-btn" data-hl-index="0">
+              <i class="ti ti-photo" aria-hidden="true"></i> ดูรูปทั้งหมด (<%= HL.length %>)
+            </button>
+          </div>
+        <% } %>
+      </div>
+
+      <dialog class="hl-lightbox" id="hlLightbox" aria-label="รูปบรรยากาศการแข่งขัน">
+        <div class="hl-lb-stage">
+          <div class="hl-lb-top">
+            <span id="hlCount" aria-live="polite"></span>
+            <button type="button" class="hl-lb-btn hl-lb-close" data-hl-close aria-label="ปิด"><i class="ti ti-x" aria-hidden="true"></i></button>
+          </div>
+          <figure class="hl-lb-fig"><img id="hlImg" src="" alt=""></figure>
+          <div class="hl-lb-cap" id="hlCap"></div>
+          <% if (HL.length > 1) { %>
+            <button type="button" class="hl-lb-btn hl-lb-prev" data-hl-step="-1" aria-label="รูปก่อนหน้า"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+            <button type="button" class="hl-lb-btn hl-lb-next" data-hl-step="1" aria-label="รูปถัดไป"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+          <% } %>
+        </div>
+      </dialog>
+      <script type="application/json" id="hlData"><%- hlData %></script>
+      <script>
+        (function () {
+          var dlg = document.getElementById('hlLightbox');
+          if (!dlg || typeof dlg.showModal !== 'function') return;
+          var photos = JSON.parse(document.getElementById('hlData').textContent);
+          var img = document.getElementById('hlImg'), cap = document.getElementById('hlCap'), count = document.getElementById('hlCount');
+          var cur = 0, opener = null;
+          function show(i) {
+            cur = (i + photos.length) % photos.length;
+            var p = photos[cur];
+            img.src = p.src;
+            img.alt = p.cap || ('รูปที่ ' + (cur + 1));
+            cap.textContent = p.cap || '';
+            count.textContent = (cur + 1) + ' / ' + photos.length;
+            [cur + 1, cur - 1].forEach(function (k) { var n = photos[(k + photos.length) % photos.length]; if (n) (new Image()).src = n.src; });
+          }
+          document.querySelectorAll('[data-hl-index]').forEach(function (b) {
+            b.addEventListener('click', function () {
+              opener = b;
+              show(parseInt(b.getAttribute('data-hl-index'), 10) || 0);
+              dlg.showModal();
+              document.documentElement.style.overflow = 'hidden';
+            });
+          });
+          dlg.addEventListener('close', function () {
+            document.documentElement.style.overflow = '';
+            img.src = '';
+            if (opener) opener.focus();
+          });
+          dlg.addEventListener('click', function (e) {
+            var step = e.target.closest('[data-hl-step]');
+            if (step) return show(cur + parseInt(step.getAttribute('data-hl-step'), 10));
+            if (e.target.closest('[data-hl-close]') || e.target === dlg || e.target.classList.contains('hl-lb-fig')) dlg.close();
+          });
+          dlg.addEventListener('keydown', function (e) {
+            if (photos.length < 2) return;
+            if (e.key === 'ArrowRight') { e.preventDefault(); show(cur + 1); }
+            if (e.key === 'ArrowLeft') { e.preventDefault(); show(cur - 1); }
+          });
+          var x0 = null;
+          dlg.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+          dlg.addEventListener('touchend', function (e) {
+            if (x0 === null || photos.length < 2) return;
+            var dx = e.changedTouches[0].clientX - x0; x0 = null;
+            if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
+          });
+        })();
+      </script>
+    </section>
+  <% } %>
 
   <!-- AWARDS -->
   <section class="section awards-section" id="awards">
@@ -4005,6 +4587,55 @@
             </dialog>
       </div>
     </section>
+
+    <!-- FAQ — คำถามจาก /board/faq (routes/faq.js) · ไม่มีคำถามที่เปิดแสดง = ไม่แสดงส่วนนี้ -->
+    <%
+      var FAQ = typeof faq !== 'undefined' && Array.isArray(faq) ? faq : [];
+      function faqEsc(v) {
+        return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      // escape ก่อน แล้วค่อยทำลิงก์ https:// ให้กดได้ + ขึ้นบรรทัดใหม่
+      function faqAnswer(v) {
+        return faqEsc(v)
+          .replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; })
+          .replace(/\n/g, '<br>');
+      }
+    %>
+    <% if (FAQ.length) { %>
+      <section class="section faq-section" id="faq" aria-labelledby="faqTitle">
+        <div class="section-inner faq-layout">
+          <div class="faq-side">
+            <div class="faq-head">
+              <div class="section-label">คำถามที่พบบ่อย</div>
+              <h2 class="section-title" id="faqTitle">FAQ</h2>
+              <p class="section-sub">รวมคำถามเรื่องการสมัคร การชำระเงิน และการแข่งขัน</p>
+            </div>
+            <div class="faq-help">
+              <h3 class="faq-help-title">ยังมีคำถามอื่น?</h3>
+              <p>ทักทีมงานทาง LINE ได้เลย หรืออ่านกติกาฉบับเต็มในหน้าเอกสาร</p>
+              <div class="faq-help-links">
+                <a class="faq-line" href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener"><i class="ti ti-brand-line" aria-hidden="true"></i> ถามทาง LINE</a>
+                <a class="faq-docs" href="/docs"><i class="ti ti-file-text" aria-hidden="true"></i> กติกา / เอกสาร</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-list">
+            <% FAQ.forEach(function (it, i) { %>
+              <details class="faq-item"<%= i === 0 ? ' open' : '' %>>
+                <summary class="faq-q"><span><%= it.question %></span><i class="faq-icon" aria-hidden="true"></i></summary>
+                <div class="faq-a"><%- faqAnswer(it.answer) %></div>
+              </details>
+            <% }) %>
+          </div>
+        </div>
+        <script type="application/ld+json"><%- JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: FAQ.map(function (it) { return { '@type': 'Question', name: it.question, acceptedAnswer: { '@type': 'Answer', text: it.answer } }; })
+        }).replace(/</g, '\\u003c') %></script>
+      </section>
+    <% } %>
 
     <!-- ORGANIZERS / PARTNERS / SPONSORS -->
     <section class="sponsor-section" id="partners" aria-labelledby="partnersTitle">

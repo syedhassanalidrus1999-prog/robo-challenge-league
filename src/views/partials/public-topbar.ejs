@@ -77,9 +77,9 @@
         <span><%= String(ACC.name || 'บัญชีของฉัน').split(' ')[0].slice(0, 14) %></span>
       </a>
     <% } else { %>
-      <a href="/account/login" class="btn-login">
-        <i class="ti ti-lock"></i>
-        <span>เข้าสู่ระบบ</span>
+      <a href="/account/login" class="btn-login" title="ยังไม่มีบัญชี? สมัครฟรีด้วย Google, LINE หรืออีเมล">
+        <i class="ti ti-user-plus"></i>
+        <span>สมัคร / เข้าสู่ระบบ</span>
       </a>
     <% } %>
   </div>
@@ -137,10 +137,10 @@
       </a>
     <% } else { %>
       <a href="/account/login" class="mobile-menu-link mobile-login">
-        <i class="ti ti-lock"></i>
-        <span class="mobile-menu-link-text"><strong>เข้าสู่ระบบ</strong><small>สมัครทีม · ชำระเงิน · ติดตามสถานะ</small></span>
+        <i class="ti ti-user-plus"></i>
+        <span class="mobile-menu-link-text"><strong>สมัคร / เข้าสู่ระบบ</strong><small>ยังไม่มีบัญชี? สมัครฟรีด้วย Google, LINE หรืออีเมล</small></span>
       </a>
     <% } %>
   </div>
 </header>
-<script src="/js/public-topbar.js?v=1" defer></script>
+<script src="/js/public-topbar.js?v=2" defer></script>

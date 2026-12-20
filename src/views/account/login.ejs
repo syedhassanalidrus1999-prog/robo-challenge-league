@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <%- include('_head', { title: 'เข้าสู่ระบบ' }) %>
+  <%- include('_head', { title: 'สมัคร / เข้าสู่ระบบ' }) %>
 </head>
 <body class="site-bg">
   <%- include('../partials/public-topbar', { navActive: 'account' }) %>
@@ -9,8 +9,12 @@
   <main class="acc auth-wrap">
     <div class="card auth-card">
       <img src="/RCL Logo.png" alt="Robo Challenge League" class="auth-logo">
-      <h1 class="auth-title">เข้าสู่ระบบ</h1>
+      <h1 class="auth-title">สมัคร / เข้าสู่ระบบ</h1>
       <p class="auth-sub">สำหรับครู ผู้ปกครอง และผู้สมัครทีม<br>ดูสถานะทีม ชำระค่าสมัคร และติดตามคำสั่งซื้อ</p>
+      <% var socialNames = [googleEnabled ? 'Google' : null, lineEnabled ? 'LINE' : null].filter(Boolean).join(' หรือ '); %>
+      <p class="auth-new"><i class="ti ti-user-plus"></i><span>ยังไม่มีบัญชี?
+        <% if (socialNames) { %>กดปุ่ม <%= socialNames %> ด้านล่างได้เลย ระบบจะสร้างบัญชีให้อัตโนมัติ หรือ<% } %>
+        <a href="/account/register?next=<%= encodeURIComponent(next) %>">สมัครด้วยอีเมล</a></span></p>
 
       <%- include('_flash') %>
       <% if (typeof oauthError !== 'undefined' && oauthError) { %>
@@ -50,7 +54,7 @@
 
       <div class="auth-links">
         <a href="/account/forgot">ลืมรหัสผ่าน?</a>
-        <a href="/account/register?next=<%= encodeURIComponent(next) %>">สร้างบัญชีด้วยอีเมล</a>
+        <a href="/account/register?next=<%= encodeURIComponent(next) %>"><strong>ยังไม่มีบัญชี? สมัครด้วยอีเมล</strong></a>
       </div>
 
       <p class="auth-foot">ทีมงาน / กรรมการ <a href="/auth/login">เข้าสู่ระบบหลังบ้านที่นี่</a></p>
