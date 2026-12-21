@@ -1,6 +1,7 @@
 <% var canPublish=!!(locals.isAdmin); %>
   <% var hasFmt=typeof locals.formatTime==="function" ; %>
 
+    <%- include('../partials/comp-nav') %>
     <div class="page-hd">
       <div class="page-title">สรุปผล — <span
           style="color:<%= tier==='beginner'?'#16A34A':tier==='intermediate'?'#2563EB':'#EA580C' %>">

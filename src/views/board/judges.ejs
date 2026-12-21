@@ -203,9 +203,9 @@
             }
         </style>
 
-        <div class="jg-title">มอบหมายกรรมการ · <%= tierLabel %>
-        </div>
-        <div class="jg-sub">แต่ละทีมมีกรรมการผู้ดูแล 1 คน · กรรมการจะเห็น "ทีมที่ดูแล" ก่อนในหน้าลงคะแนน</div>
+        <%- include('../partials/comp-nav') %>
+        <div class="wb-hint">รุ่น <b><%= tierLabel %></b> · แต่ละทีมมีกรรมการผู้ดูแล 1 คน · กรรมการจะเห็น "ทีมที่ดูแล" ก่อนในหน้าลงคะแนน ·
+            เพิ่มกรรมการได้ที่ <a href="/board/users">จัดการผู้ใช้</a> (บทบาท "กรรมการ" และเลือกรุ่น)</div>
 
         <div class="jg-judges">
             <% judges.forEach(function (j) { %>
@@ -231,8 +231,10 @@
         <% if (!judges.length) { %>
             <div class="jg-card">
                 <div class="jg-empty">
+                    <i class="ti ti-user-plus" style="font-size:30px;display:block;margin-bottom:6px;opacity:.6"></i>
                     ยังไม่มีบัญชีกรรมการรุ่น <%= tierLabel %><br>
-                        สร้างบัญชีที่มี role = judge และ tier = <%= tier %> ก่อน
+                    สร้างบัญชีผู้ใช้บทบาท "กรรมการ" แล้วเลือกรุ่น <%= tierLabel %> ก่อน จึงจะมอบหมายทีมได้
+                    <div style="margin-top:12px"><a class="btn btn-primary btn-sm" href="/board/users"><i class="ti ti-user-plus"></i> ไปหน้าจัดการผู้ใช้</a></div>
                 </div>
             </div>
             <% } else { %>

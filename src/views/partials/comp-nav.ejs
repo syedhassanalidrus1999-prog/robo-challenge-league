@@ -1,0 +1,23 @@
+<%
+  // Tabs shared by the back-office "การแข่งขัน" pages (admin only). Keeps the selected tier between pages.
+  var cnTier = ['beginner', 'intermediate', 'advance'].indexOf(locals.activeTier || locals.tier) > -1 ? (locals.activeTier || locals.tier) : '';
+  var cnQ = cnTier ? '?tier=' + cnTier : '';
+  var CN = [
+    { href: '/scores', icon: 'ti-clipboard-check', label: 'ลงคะแนน' },
+    { href: '/board/criteria', icon: 'ti-list-check', label: 'เกณฑ์คะแนน' },
+    { href: '/board/judges', icon: 'ti-user-check', label: 'มอบหมายกรรมการ' },
+    { href: '/board', icon: 'ti-chart-bar', label: 'สรุปผลคะแนน', exact: true }
+  ];
+  var cnPath = locals.currentPath || '';
+  var cnIsAdmin = locals.user && locals.user.role === 'admin';
+%>
+<% if (cnIsAdmin) { %>
+<div class="wn-bar">
+  <nav class="wn-tabs" aria-label="การแข่งขัน">
+    <% CN.forEach(function (c) { var on = c.exact ? cnPath === c.href : (cnPath === c.href || cnPath.indexOf(c.href + '/') === 0); %>
+      <a class="wn-tab<%= on ? ' on' : '' %>" href="<%= c.href + cnQ %>"<%- on ? ' aria-current="page"' : '' %>><i class="ti <%= c.icon %>" aria-hidden="true"></i><span><%= c.label %></span></a>
+    <% }) %>
+  </nav>
+  <a class="btn btn-secondary btn-sm wn-view" href="/screen/control" target="_blank" rel="noopener"><i class="ti ti-device-tv"></i> ควบคุมจอแสดงผล</a>
+</div>
+<% } %>

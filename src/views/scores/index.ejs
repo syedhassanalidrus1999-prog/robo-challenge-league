@@ -186,11 +186,42 @@
               }
 
               .sc-btn.add.r1 {
-                background: #7C3AED;
+                background: #F5F3FF;
+                border-color: #DDD6FE;
+                color: #6D28D9;
               }
 
               .sc-btn.add.r2 {
-                background: #D97706;
+                background: #FFFBEB;
+                border-color: #FDE68A;
+                color: #B45309;
+              }
+
+              .sc-btn.add.r1:hover { background: #7C3AED; border-color: #7C3AED; color: #fff; }
+              .sc-btn.add.r2:hover { background: #D97706; border-color: #D97706; color: #fff; }
+
+              .sc-prog { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+              .sc-prog-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13.5px; color: #475569; margin-bottom: 10px; }
+              .sc-prog-tier { font-weight: 800; font-size: 16px; }
+              .sc-prog-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; }
+              .sc-prog-row { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; align-items: center; font-size: 13px; color: #475569; }
+              .sc-prog-row b { color: #0F172A; font-variant-numeric: tabular-nums; }
+              .sc-prog-bar { height: 8px; background: #F1F5F9; border-radius: 99px; overflow: hidden; }
+              .sc-prog-bar i { display: block; height: 100%; border-radius: 99px; }
+              .sc-prog-row.r1 .sc-prog-bar i { background: #7C3AED; }
+              .sc-prog-row.r2 .sc-prog-bar i { background: #D97706; }
+              .sc-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+              .sc-tools .sc-search { flex: 1 1 260px; margin-bottom: 0; }
+              .sc-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+              .sc-chip { border: 1px solid #E2E8F0; background: #fff; color: #475569; border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; min-height: 36px; }
+              .sc-chip b { color: #94A3B8; margin-left: 2px; }
+              .sc-chip.on { background: #0F172A; border-color: #0F172A; color: #fff; }
+              .sc-chip.on b { color: #CBD5E1; }
+              .sc-nomatch { text-align: center; color: #94A3B8; font-size: 13.5px; padding: 16px; background: #fff; border: 1px dashed #E2E8F0; border-radius: 12px; margin-bottom: 12px; }
+              @media (max-width: 640px) {
+                .sc-prog-rows { grid-template-columns: 1fr; }
+                .sc-chips { flex-wrap: nowrap; overflow-x: auto; width: 100%; scrollbar-width: none; }
+                .sc-chip { flex: 0 0 auto; }
               }
 
               .sc-btn.edit:hover {
@@ -469,21 +500,43 @@
               }
             </style>
 
-            <div class="sc-hd">
-              <div class="sc-title">ลงคะแนน — <span style="color:<%= tierColor %>">
-                  <%= tier==='beginner' ? 'Beginner' : tier==='intermediate' ? 'Intermediate' : 'Advance' %>
-                </span></div>
-              <div class="sc-max">คะแนนสูงสุด <strong style="color:#2563EB">
-                  <%= maxScore %> คะแนน
-                </strong> ต่อรอบ</div>
+            <%- include('../partials/comp-nav') %>
+            <%
+              var scAll = {}; groups.forEach(function (g) { g.teams.forEach(function (t) { scAll[t.id] = t; }); });
+              var scList = Object.keys(scAll).map(function (k) { return scAll[k]; });
+              var scHas = function (t, r) { var v = t['r' + r + '_score']; return v !== null && v !== undefined; };
+              var scN = scList.length;
+              var scR1 = scList.filter(function (t) { return scHas(t, 1); }).length;
+              var scR2 = scList.filter(function (t) { return scHas(t, 2); }).length;
+              var scBoth = scList.filter(function (t) { return scHas(t, 1) && scHas(t, 2); }).length;
+              var scTierName = tier==='beginner' ? 'Beginner' : tier==='intermediate' ? 'Intermediate' : 'Advance';
+            %>
+            <div class="sc-prog">
+              <div class="sc-prog-head">
+                <div><span class="sc-prog-tier" style="color:<%= tierColor %>">รุ่น <%= scTierName %></span> · <%= scN %> ทีม</div>
+                <div class="sc-max">คะแนนสูงสุด <strong style="color:#2563EB"><%= maxScore %> คะแนน</strong> ต่อรอบ</div>
+              </div>
+              <div class="sc-prog-rows">
+                <div class="sc-prog-row r1"><span>รอบที่ 1</span><div class="sc-prog-bar"><i style="width:<%= scN ? Math.round(scR1 / scN * 100) : 0 %>%"></i></div><b><%= scR1 %>/<%= scN %></b></div>
+                <div class="sc-prog-row r2"><span>รอบที่ 2</span><div class="sc-prog-bar"><i style="width:<%= scN ? Math.round(scR2 / scN * 100) : 0 %>%"></i></div><b><%= scR2 %>/<%= scN %></b></div>
+              </div>
             </div>
 
-            <% if (teams.length> 6) { %>
-              <div class="sc-search">
-                <i class="ti ti-search"></i>
-                <input type="search" id="scSearch" placeholder="ค้นหาชื่อทีม / รหัสทีม / สถาบัน" autocomplete="off">
+            <% if (scN) { %>
+              <div class="sc-tools">
+                <div class="sc-search">
+                  <i class="ti ti-search"></i>
+                  <input type="search" id="scSearch" placeholder="ค้นหาชื่อทีม / รหัสทีม / สถาบัน" autocomplete="off">
+                </div>
+                <div class="sc-chips" role="group" aria-label="กรองทีม">
+                  <button type="button" class="sc-chip on" data-f="">ทั้งหมด <b><%= scN %></b></button>
+                  <button type="button" class="sc-chip" data-f="no1">ยังไม่ลงรอบ 1 <b><%= scN - scR1 %></b></button>
+                  <button type="button" class="sc-chip" data-f="no2">ยังไม่ลงรอบ 2 <b><%= scN - scR2 %></b></button>
+                  <button type="button" class="sc-chip" data-f="done">ครบ 2 รอบ <b><%= scBoth %></b></button>
+                </div>
               </div>
-              <% } %>
+              <div class="sc-nomatch" id="scNoMatch" hidden><i class="ti ti-filter-off"></i> ไม่พบทีมที่ตรงกับคำค้นหรือตัวกรอง</div>
+            <% } %>
 
                 <% groups.forEach(function (g) { %>
                   <% if (g.title) { %>
@@ -529,7 +582,8 @@
                                         <% var s2=parseFloat(t.r2_score) || 0; %>
                                           <% var best=Math.max(s1, s2); %>
                                             <tr
-                                              data-search="<%= (t.name + ' ' + t.id + ' ' + (t.institution || '')).toLowerCase() %>">
+                                              data-search="<%= (t.name + ' ' + t.id + ' ' + (t.institution || '')).toLowerCase() %>"
+                                              data-r1="<%= scHas(t, 1) ? 1 : 0 %>" data-r2="<%= scHas(t, 2) ? 1 : 0 %>">
                                               <td class="sc-col-team">
                                                 <div class="sc-team">
                                                   <b>
@@ -619,15 +673,31 @@
                             var input = document.getElementById('scSearch');
                             if (!input) return;
                             var rows = document.querySelectorAll('.sc-body tr[data-search]');
-                            input.addEventListener('input', function () {
-                              var q = input.value.trim().toLowerCase();
+                            var chips = document.querySelectorAll('.sc-chip');
+                            var none = document.getElementById('scNoMatch');
+                            var f = '';
+                            function match(r) {
+                              var a = r.getAttribute('data-r1') === '1', b = r.getAttribute('data-r2') === '1';
+                              return !f || (f === 'no1' && !a) || (f === 'no2' && !b) || (f === 'done' && a && b);
+                            }
+                            function apply() {
+                              var q = input.value.trim().toLowerCase(), shown = 0;
                               for (var i = 0; i < rows.length; i++) {
-                                rows[i].style.display = !q || rows[i].getAttribute('data-search').indexOf(q) !== -1 ? '' : 'none';
+                                var ok = (!q || rows[i].getAttribute('data-search').indexOf(q) !== -1) && match(rows[i]);
+                                rows[i].style.display = ok ? '' : 'none';
+                                if (ok) shown++;
                               }
-                              if (q) {
+                              if (q || f) {
                                 var gs = document.querySelectorAll('details.sc-group');
                                 for (var k = 0; k < gs.length; k++) gs[k].open = true;
                               }
+                              if (none) none.hidden = shown > 0;
+                            }
+                            input.addEventListener('input', apply);
+                            for (var c = 0; c < chips.length; c++) chips[c].addEventListener('click', function () {
+                              f = this.getAttribute('data-f') === f ? '' : this.getAttribute('data-f');
+                              for (var j = 0; j < chips.length; j++) chips[j].classList.toggle('on', chips[j].getAttribute('data-f') === f);
+                              apply();
                             });
                           })();
                         </script>

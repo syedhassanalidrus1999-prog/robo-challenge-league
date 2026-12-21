@@ -1,12 +1,16 @@
-<% ['beginner','intermediate','advance'].forEach(function(t) { %>
+<%- include('../partials/comp-nav') %>
+<div class="wb-hint">เกณฑ์ของรุ่นที่เลือกด้านบน · คะแนนเต็มต่อรอบ = คะแนนเต็มต่อชิ้น × จำนวนชิ้นสูงสุด รวมทุกภารกิจ (ใช้ในหน้าลงคะแนนและรายงาน) ·
+    แก้เกณฑ์หลังเริ่มลงคะแนนแล้ว คะแนนที่บันทึกไปจะไม่ถูกคำนวณใหม่</div>
+<% [ (['beginner','intermediate','advance'].indexOf(tier) > -1 ? tier : 'beginner') ].forEach(function(t) {
+     var crT = criteria.filter(function(c){ return c.tier === t; });
+     var crMax = crT.reduce(function(s, c){ return s + (parseFloat(c.max_score) || 0) * (parseInt(c.max_pieces, 10) || 1); }, 0); %>
     <div class="card" style="margin-bottom:16px">
         <div class="card-hd">
             <div class="card-title"
                 style="color:<%= t==='beginner'?'#16A34A':t==='intermediate'?'#2563EB':'#EA580C' %>">
                 <%= t==='beginner' ?'Beginner':t==='intermediate' ?'Intermediate':'Advance' %>
                     <span style="font-size:12px;color:#64748B;font-weight:400;margin-left:8px">
-                        รวม <%= criteria.filter(function(c){return c.tier===t}).reduce(function(s,c){return
-                            s+parseFloat(c.max_score)},0) %> คะแนน
+                        <%= crT.length %> รายการ · คะแนนเต็มต่อรอบ <b style="color:#0F172A"><%= Math.round(crMax * 100) / 100 %></b> คะแนน
                     </span>
             </div>
             <button class="btn btn-primary btn-sm" onclick="openAddModal('<%= t %>')">
