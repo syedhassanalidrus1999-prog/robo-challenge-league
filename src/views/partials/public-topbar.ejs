@@ -1,16 +1,23 @@
 <%#
-  Public-site topbar (desktop nav + mobile/tablet menu).
+  Public-site topbar (desktop nav + mobile/tablet menu + TH / EN switch).
   Styles: /css/public-topbar.css (link it in the page <head>, before the page's own <style>)
   Script: /js/public-topbar.js (loaded below)
 
-  Usage (in an EJS output tag):  include('../partials/public-topbar', { navActive: 'docs' })
+  Usage (in an EJS output tag):  include('../partials/public-topbar', { navActive: 'docs', i18n: true })
   navActive: '' (none) | 'register' | 'teams' | 'board' | 'docs' | 'preorder' | 'certificate'
+  i18n:      true on pages that have an English version (shows the TH / EN switch)
+  Language helpers (tt, lang, langHref) come from middleware/lang.js
 %>
 <%
   var nav = (typeof navActive !== 'undefined' && navActive) ? navActive : '';
   var compActive = nav === 'register' || nav === 'teams' || nav === 'board';
   function on(key) { return nav === key ? ' active' : ''; }
   function current(key) { return nav === key ? ' aria-current="page"' : ''; }
+  var T = typeof tt === 'function' ? tt : function (th) { return th; };
+  var EN = typeof isEn !== 'undefined' && isEn;
+  var LH = typeof langHref !== 'undefined' && langHref ? langHref : { th: '?lang=th', en: '?lang=en' };
+  // the switch shows on translated pages, and on every page while English is on (so you can always go back)
+  var showLang = (typeof i18n !== 'undefined' && i18n) || EN;
   var ACC = typeof account !== 'undefined' && account ? account : null;
   var ACC_CSRF = typeof accountCsrf !== 'undefined' ? accountCsrf : '';
   // avatar: profile picture from Google / LINE, otherwise the first letter of the name
@@ -23,74 +30,65 @@
   }
   // links in the account menu (desktop dropdown); the mobile menu already lists the site pages
   var ACC_LINKS = [
-    { href: '/my', icon: 'ti-layout-dashboard', label: 'บัญชีของฉัน', sub: 'สถานะทีม การชำระเงิน คำสั่งซื้อ' },
-    { href: '/#tiers', icon: 'ti-pencil-plus', label: 'สมัครแข่งขัน' },
-    { href: '/preorder', icon: 'ti-shopping-cart', label: 'Pre-order สนามภารกิจ' },
-    { href: '/certificate', icon: 'ti-certificate', label: 'เกียรติบัตร' }
+    { href: '/my', icon: 'ti-layout-dashboard', label: T('บัญชีของฉัน', 'My account'), sub: T('สถานะทีม การชำระเงิน คำสั่งซื้อ', 'Teams, payments and orders') },
+    { href: '/#tiers', icon: 'ti-pencil-plus', label: T('สมัครแข่งขัน', 'Register a team') },
+    { href: '/preorder', icon: 'ti-shopping-cart', label: T('Pre-order สนามภารกิจ', 'Pre-order mission fields') },
+    { href: '/certificate', icon: 'ti-certificate', label: T('เกียรติบัตร', 'Certificates') }
   ];
+  // desktop nav: English title + Thai subtitle (in English the subtitle is left out)
+  function navText(en, th, extra) {
+    return '<span>' + en + '</span>' + (EN ? (extra ? '<span>' + extra + '</span>' : '') : '<span>' + th + (extra || '') + '</span>');
+  }
+  var loginText = T('สมัคร / เข้าสู่ระบบ', 'Sign up / Log in');
+  var loginHint = T('ยังไม่มีบัญชี? สมัครฟรีด้วย Google, LINE หรืออีเมล', 'No account yet? Sign up free with Google, LINE or email');
 %>
 <!-- TOPBAR -->
-<header class="topbar">
+<header class="topbar<%= EN ? ' is-en' : '' %>">
   <a href="/" class="topbar-logo">
     <img src="/RCL Logo.png" alt="RCL">
   </a>
 
-  <button class="mobile-menu-toggle" type="button" aria-label="เปิดเมนู" aria-expanded="false">
+  <button class="mobile-menu-toggle" type="button" aria-label="<%= T('เปิดเมนู', 'Open menu') %>" aria-expanded="false">
     <span></span>
     <span></span>
     <span></span>
   </button>
 
   <nav class="topbar-nav">
-    <a href="/" class="nav-link">
-      <span>HOME</span>
-      <span>หน้าหลัก</span>
-    </a>
-
-    <a href="/#about" class="nav-link">
-      <span>ABOUT US</span>
-      <span>เกี่ยวกับเรา</span>
-    </a>
-
-    <a href="/#awards" class="nav-link">
-      <span>AWARDS</span>
-      <span>รางวัล</span>
-    </a>
+    <a href="/" class="nav-link"><%- navText('HOME', 'หน้าหลัก') %></a>
+    <a href="/#about" class="nav-link"><%- navText('ABOUT US', 'เกี่ยวกับเรา') %></a>
+    <a href="/#awards" class="nav-link"><%- navText('AWARDS', 'รางวัล') %></a>
 
     <div class="dropdown">
       <button class="nav-link<%= compActive ? ' active' : '' %>" type="button">
-        <span>COMPETITION</span>
-        <span>การแข่งขัน <i class="ti ti-chevron-down"></i></span>
+        <span>COMPETITION<% if (EN) { %> <i class="ti ti-chevron-down"></i><% } %></span>
+        <% if (!EN) { %><span>การแข่งขัน <i class="ti ti-chevron-down"></i></span><% } %>
       </button>
 
       <div class="dropdown-menu">
-        <a href="/#tiers" class="dropdown-item<%= on('register') %>"><i class="ti ti-pencil-plus"></i>สมัครแข่งขัน</a>
-        <a href="/competition?view=teams" class="dropdown-item<%= on('teams') %>"><i class="ti ti-users"></i>ทีมที่สมัคร</a>
-        <a href="/competition?view=board" class="dropdown-item<%= on('board') %>"><i class="ti ti-chart-bar"></i>ผลสรุปคะแนน</a>
+        <a href="/#tiers" class="dropdown-item<%= on('register') %>"><i class="ti ti-pencil-plus"></i><%= T('สมัครแข่งขัน', 'Register') %></a>
+        <a href="/competition?view=teams" class="dropdown-item<%= on('teams') %>"><i class="ti ti-users"></i><%= T('ทีมที่สมัคร', 'Registered teams') %></a>
+        <a href="/competition?view=board" class="dropdown-item<%= on('board') %>"><i class="ti ti-chart-bar"></i><%= T('ผลสรุปคะแนน', 'Scoreboard') %></a>
       </div>
     </div>
 
-    <a href="/docs" class="nav-link<%= on('docs') %>"<%- current('docs') %>>
-      <span>DOCUMENT</span>
-      <span>เอกสาร</span>
-    </a>
-
-    <a href="/preorder" class="nav-link<%= on('preorder') %>"<%- current('preorder') %>>
-      <span>PRE-ORDER MISSION</span>
-      <span>พรีออเดอร์สนามภารกิจ</span>
-    </a>
-
-    <a href="/certificate" class="nav-link certificate-btn<%= on('certificate') %>"<%- current('certificate') %>>
-      <span>CERTIFICATE</span>
-      <span>เกียรติบัตร</span>
-    </a>
+    <a href="/docs" class="nav-link<%= on('docs') %>"<%- current('docs') %>><%- navText(EN ? 'DOCUMENTS' : 'DOCUMENT', 'เอกสาร') %></a>
+    <a href="/preorder" class="nav-link<%= on('preorder') %>"<%- current('preorder') %>><%- navText(EN ? 'PRE-ORDER' : 'PRE-ORDER MISSION', 'พรีออเดอร์สนามภารกิจ') %></a>
+    <a href="/certificate" class="nav-link certificate-btn<%= on('certificate') %>"<%- current('certificate') %>><%- navText('CERTIFICATE', 'เกียรติบัตร') %></a>
   </nav>
+
+  <% if (showLang) { %>
+    <div class="lang-switch" role="group" aria-label="<%= T('เลือกภาษา', 'Language') %>">
+      <a href="<%= LH.th %>" lang="th" hreflang="th" class="<%= EN ? '' : 'is-on' %>"<%- EN ? '' : ' aria-current="true"' %> title="ภาษาไทย">TH</a>
+      <a href="<%= LH.en %>" lang="en" hreflang="en" class="<%= EN ? 'is-on' : '' %>"<%- EN ? ' aria-current="true"' : '' %> title="English">EN</a>
+    </div>
+  <% } %>
 
   <div class="topbar-actions">
     <% if (ACC) { %>
       <div class="acct-menu">
         <button type="button" class="acct-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="acctPanel"
-                aria-label="เมนูบัญชี <%= ACC.name %>">
+                aria-label="<%= T('เมนูบัญชี', 'Account menu') %> <%= ACC.name %>">
           <%- accAvatar('is-sm') %>
           <i class="ti ti-chevron-down acct-chevron" aria-hidden="true"></i>
         </button>
@@ -99,13 +97,13 @@
           <div class="acct-head">
             <%- accAvatar('is-lg') %>
             <div class="acct-who">
-              <strong title="<%= ACC.name %>"><%= ACC.name || 'บัญชีของฉัน' %></strong>
+              <strong title="<%= ACC.name %>"><%= ACC.name || T('บัญชีของฉัน', 'My account') %></strong>
               <% if (ACC.email) { %><small title="<%= ACC.email %>"><%= ACC.email %></small><% } %>
             </div>
-            <a class="acct-gear" href="/my/settings" aria-label="ตั้งค่าบัญชี" title="ตั้งค่าบัญชี"><i class="ti ti-settings" aria-hidden="true"></i></a>
+            <a class="acct-gear" href="/my/settings" aria-label="<%= T('ตั้งค่าบัญชี', 'Account settings') %>" title="<%= T('ตั้งค่าบัญชี', 'Account settings') %>"><i class="ti ti-settings" aria-hidden="true"></i></a>
           </div>
 
-          <nav class="acct-links" aria-label="เมนูบัญชี">
+          <nav class="acct-links" aria-label="<%= T('เมนูบัญชี', 'Account menu') %>">
             <% ACC_LINKS.forEach(function (l) { %>
               <a href="<%= l.href %>" class="acct-link">
                 <i class="ti <%= l.icon %>" aria-hidden="true"></i>
@@ -116,14 +114,14 @@
 
           <form class="acct-foot" method="POST" action="/account/logout">
             <input type="hidden" name="_csrf" value="<%= ACC_CSRF %>">
-            <button type="submit" class="acct-logout"><i class="ti ti-logout" aria-hidden="true"></i> ออกจากระบบ</button>
+            <button type="submit" class="acct-logout"><i class="ti ti-logout" aria-hidden="true"></i> <%= T('ออกจากระบบ', 'Log out') %></button>
           </form>
         </div>
       </div>
     <% } else { %>
-      <a href="/account/login" class="btn-login" title="ยังไม่มีบัญชี? สมัครฟรีด้วย Google, LINE หรืออีเมล">
+      <a href="/account/login" class="btn-login" title="<%= loginHint %>">
         <i class="ti ti-user-plus"></i>
-        <span>สมัคร / เข้าสู่ระบบ</span>
+        <span><%= loginText %></span>
       </a>
     <% } %>
   </div>
@@ -135,58 +133,53 @@
         <a class="acct-head" href="/my">
           <%- accAvatar('is-lg') %>
           <span class="acct-who">
-            <strong><%= ACC.name || 'บัญชีของฉัน' %></strong>
+            <strong><%= ACC.name || T('บัญชีของฉัน', 'My account') %></strong>
             <% if (ACC.email) { %><small><%= ACC.email %></small><% } %>
           </span>
         </a>
         <div class="acct-mobile-actions">
-          <a href="/my" class="acct-mobile-btn is-primary"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> บัญชีของฉัน</a>
-          <a href="/my/settings" class="acct-mobile-btn"><i class="ti ti-settings" aria-hidden="true"></i> ตั้งค่า</a>
+          <a href="/my" class="acct-mobile-btn is-primary"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> <%= T('บัญชีของฉัน', 'My account') %></a>
+          <a href="/my/settings" class="acct-mobile-btn"><i class="ti ti-settings" aria-hidden="true"></i> <%= T('ตั้งค่า', 'Settings') %></a>
         </div>
       </div>
       <div class="mobile-menu-divider"></div>
     <% } %>
 
-    <a href="/" class="mobile-menu-link">
-      <i class="ti ti-home"></i>
-      <span class="mobile-menu-link-text"><strong>HOME</strong><small>หน้าหลัก</small></span>
-    </a>
-
-    <a href="/#about" class="mobile-menu-link">
-      <i class="ti ti-info-circle"></i>
-      <span class="mobile-menu-link-text"><strong>ABOUT US</strong><small>เกี่ยวกับเรา</small></span>
-    </a>
-
-    <a href="/#awards" class="mobile-menu-link">
-      <i class="ti ti-award"></i>
-      <span class="mobile-menu-link-text"><strong>AWARDS</strong><small>รางวัล</small></span>
-    </a>
+    <%
+      function mItem(href, icon, en, th, extra) {
+        return '<a href="' + href + '" class="mobile-menu-link' + (extra || '') + '"><i class="ti ' + icon + '"></i>' +
+          '<span class="mobile-menu-link-text"><strong>' + en + '</strong>' + (EN ? '' : '<small>' + th + '</small>') + '</span></a>';
+      }
+    %>
+    <%- mItem('/', 'ti-home', 'HOME', 'หน้าหลัก') %>
+    <%- mItem('/#about', 'ti-info-circle', 'ABOUT US', 'เกี่ยวกับเรา') %>
+    <%- mItem('/#awards', 'ti-award', 'AWARDS', 'รางวัล') %>
 
     <button class="mobile-menu-competition-toggle<%= compActive ? ' active' : '' %>" type="button" aria-expanded="false">
       <i class="ti ti-trophy"></i>
-      <span class="mobile-menu-link-text"><strong>COMPETITION</strong><small>การแข่งขัน</small></span>
+      <span class="mobile-menu-link-text"><strong>COMPETITION</strong><% if (!EN) { %><small>การแข่งขัน</small><% } %></span>
       <i class="ti ti-chevron-down mobile-chevron"></i>
     </button>
 
     <div class="mobile-submenu">
-      <a href="/#tiers"<%- nav === 'register' ? ' class="active"' : '' %>><i class="ti ti-pencil-plus"></i>สมัครแข่งขัน</a>
-      <a href="/competition?view=teams"<%- nav === 'teams' ? ' class="active"' : '' %>><i class="ti ti-users"></i>ทีมที่สมัคร</a>
-      <a href="/competition?view=board"<%- nav === 'board' ? ' class="active"' : '' %>><i class="ti ti-chart-bar"></i>ผลสรุปคะแนน</a>
+      <a href="/#tiers"<%- nav === 'register' ? ' class="active"' : '' %>><i class="ti ti-pencil-plus"></i><%= T('สมัครแข่งขัน', 'Register') %></a>
+      <a href="/competition?view=teams"<%- nav === 'teams' ? ' class="active"' : '' %>><i class="ti ti-users"></i><%= T('ทีมที่สมัคร', 'Registered teams') %></a>
+      <a href="/competition?view=board"<%- nav === 'board' ? ' class="active"' : '' %>><i class="ti ti-chart-bar"></i><%= T('ผลสรุปคะแนน', 'Scoreboard') %></a>
     </div>
 
     <a href="/docs" class="mobile-menu-link<%= on('docs') %>"<%- current('docs') %>>
       <i class="ti ti-file-text"></i>
-      <span class="mobile-menu-link-text"><strong>DOCUMENT</strong><small>เอกสาร</small></span>
+      <span class="mobile-menu-link-text"><strong><%= EN ? 'DOCUMENTS' : 'DOCUMENT' %></strong><% if (!EN) { %><small>เอกสาร</small><% } %></span>
     </a>
 
     <a href="/preorder" class="mobile-menu-link<%= on('preorder') %>"<%- current('preorder') %>>
       <i class="ti ti-shopping-cart"></i>
-      <span class="mobile-menu-link-text"><strong>PRE-ORDER MISSION</strong><small>พรีออเดอร์สนามภารกิจ</small></span>
+      <span class="mobile-menu-link-text"><strong><%= EN ? 'PRE-ORDER' : 'PRE-ORDER MISSION' %></strong><% if (!EN) { %><small>พรีออเดอร์สนามภารกิจ</small><% } else { %><small>Competition fields and mission kits</small><% } %></span>
     </a>
 
     <a href="/certificate" class="mobile-menu-link<%= on('certificate') %>"<%- nav === 'certificate' ? current('certificate') : ' target="_blank"' %>>
       <i class="ti ti-certificate"></i>
-      <span class="mobile-menu-link-text"><strong>CERTIFICATE</strong><small>เกียรติบัตร</small></span>
+      <span class="mobile-menu-link-text"><strong>CERTIFICATE</strong><% if (!EN) { %><small>เกียรติบัตร</small><% } %></span>
     </a>
 
     <div class="mobile-menu-divider"></div>
@@ -196,15 +189,15 @@
         <input type="hidden" name="_csrf" value="<%= ACC_CSRF %>">
         <button type="submit" class="mobile-menu-link mobile-login">
           <i class="ti ti-logout"></i>
-          <span class="mobile-menu-link-text"><strong>ออกจากระบบ</strong></span>
+          <span class="mobile-menu-link-text"><strong><%= T('ออกจากระบบ', 'Log out') %></strong></span>
         </button>
       </form>
     <% } else { %>
       <a href="/account/login" class="mobile-menu-link mobile-login">
         <i class="ti ti-user-plus"></i>
-        <span class="mobile-menu-link-text"><strong>สมัคร / เข้าสู่ระบบ</strong><small>ยังไม่มีบัญชี? สมัครฟรีด้วย Google, LINE หรืออีเมล</small></span>
+        <span class="mobile-menu-link-text"><strong><%= loginText %></strong><small><%= loginHint %></small></span>
       </a>
     <% } %>
   </div>
 </header>
-<script src="/js/public-topbar.js?v=3" defer></script>
+<script src="/js/public-topbar.js?v=4" defer></script>

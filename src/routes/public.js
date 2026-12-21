@@ -239,7 +239,7 @@ router.get("/", async (req, res) => {
       }
     }
     return res.render("public/index", {
-      layout: "layouts/public",
+      layout: false, // the page is a full HTML document (its own <html lang>, <title>, styles)
       title: "หน้าหลัก",
       phase,
       winners,
@@ -259,7 +259,7 @@ router.get("/", async (req, res) => {
   } catch (err) {
     console.error(err);
     return res.render("public/index", {
-      layout: "layouts/public",
+      layout: false, // the page is a full HTML document (its own <html lang>, <title>, styles)
       title: "หน้าหลัก",
       phase: "open",
       winners: null,

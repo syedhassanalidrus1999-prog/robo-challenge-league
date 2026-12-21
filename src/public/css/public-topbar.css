@@ -770,3 +770,119 @@
 @media (prefers-reduced-motion: reduce) {
     .acct-panel { animation: none; }
 }
+
+/* ---------- TH / EN SWITCH ----------
+   Markup: partials/public-topbar.ejs (.lang-switch) · languages: middleware/lang.js */
+.lang-switch {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: 8px;
+    padding: 3px;
+    border: 1px solid #E2E8F0;
+    border-radius: 999px;
+    background: #F8FAFC;
+}
+
+.lang-switch a {
+    min-width: 38px;
+    height: 32px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    color: #64748B;
+    font-family: var(--rcl-font-display, 'Sora', sans-serif);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    transition: background .15s ease, color .15s ease;
+}
+
+.lang-switch a:hover {
+    color: var(--primary);
+}
+
+.lang-switch a.is-on {
+    background: #fff;
+    color: var(--rcl-navy, #0B2A6B);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .12);
+}
+
+.lang-switch a:focus-visible {
+    outline: 3px solid var(--rcl-blue, #2563EB);
+    outline-offset: 2px;
+}
+
+.lang-switch + .topbar-actions {
+    margin-left: 10px;
+}
+
+/* English nav: one line per link (the only span is also :last-child, so restore the title size) */
+.topbar.is-en .nav-link span:only-child {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+@media (max-width: 1535px) {
+    .topbar.is-en .nav-link span:only-child {
+        font-size: 15px;
+        letter-spacing: .5px;
+    }
+}
+
+/* the actions box pushes itself right; when the switch is there, the switch does it */
+@media (min-width: 1321px) {
+    .topbar:has(.lang-switch) .topbar-actions {
+        margin-left: 10px;
+    }
+
+    .topbar .lang-switch {
+        margin-left: auto;
+    }
+}
+
+/* the switch needs ~90px: with it, the full menu only fits from 1321px,
+   so 1151–1320px uses the mobile menu too (pages without the switch keep 1150px) */
+@media (min-width: 1151px) and (max-width: 1320px) {
+    .topbar:has(.lang-switch) .topbar-nav,
+    .topbar:has(.lang-switch) .topbar-actions {
+        display: none;
+    }
+
+    .topbar:has(.lang-switch) .mobile-menu-toggle {
+        display: flex;
+    }
+
+    .topbar:has(.lang-switch) .mobile-menu {
+        display: block;
+    }
+}
+
+@media (max-width: 1320px) {
+    .lang-switch {
+        order: 1;
+        margin-left: auto;
+    }
+
+    .mobile-menu-toggle {
+        order: 2;
+    }
+
+    .topbar:has(.lang-switch) .mobile-menu-toggle {
+        margin-left: 10px;
+    }
+
+    .lang-switch a {
+        min-width: 34px;
+        height: 30px;
+        padding: 0 8px;
+    }
+}

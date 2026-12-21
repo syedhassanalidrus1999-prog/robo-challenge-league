@@ -69,6 +69,7 @@ app.use((req, res, next) => {
 
 // ข้อมูลงาน (วัน / สถานที่) สำหรับ footer กลางของหน้าสาธารณะ — แคช 60 วินาที
 app.use(require("./utils/event-info").footerEventLocals);
+app.use(require("./middleware/lang").langLocals); // Thai / English (?lang=en, remembered in a cookie)
 
 // Applicant accounts: res.locals.account for the topbar on every page
 app.use(require("./middleware/account").accountLocals);

@@ -11,11 +11,12 @@
     var competitionToggle = document.querySelector('.mobile-menu-competition-toggle');
     var subMenu = document.querySelector('.mobile-submenu');
     if (!toggle || !mobileMenu) return;
+    var EN = document.documentElement.lang === 'en' || !!document.querySelector('.topbar.is-en');
 
     function closeMobileMenu() {
         toggle.classList.remove('is-open');
         toggle.setAttribute('aria-expanded', 'false');
-        toggle.setAttribute('aria-label', 'เปิดเมนู');
+        toggle.setAttribute('aria-label', EN ? 'Open menu' : 'เปิดเมนู');
         mobileMenu.classList.remove('is-open');
         mobileMenu.setAttribute('aria-hidden', 'true');
     }
@@ -25,7 +26,7 @@
         var isOpen = mobileMenu.classList.toggle('is-open');
         toggle.classList.toggle('is-open', isOpen);
         toggle.setAttribute('aria-expanded', String(isOpen));
-        toggle.setAttribute('aria-label', isOpen ? 'ปิดเมนู' : 'เปิดเมนู');
+        toggle.setAttribute('aria-label', isOpen ? (EN ? 'Close menu' : 'ปิดเมนู') : (EN ? 'Open menu' : 'เปิดเมนู'));
         mobileMenu.setAttribute('aria-hidden', String(!isOpen));
     });
 
@@ -50,7 +51,7 @@
     });
 
     window.addEventListener('resize', function () {
-        if (window.innerWidth > 1150) closeMobileMenu();
+        if (getComputedStyle(toggle).display === 'none') closeMobileMenu(); // desktop menu is showing (1150px, or 1320px with the TH / EN switch)
     });
 })();
 

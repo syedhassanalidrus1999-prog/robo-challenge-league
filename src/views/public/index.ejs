@@ -1,10 +1,21 @@
 <!DOCTYPE html>
-<html lang="th">
+<%
+  // language: middleware/lang.js (tt / isEn / dateLocale); fallbacks keep the page working without it
+  var T = typeof tt === 'function' ? tt : function (th) { return th; };
+  var EN = typeof isEn !== 'undefined' && isEn;
+  var LOC = typeof dateLocale !== 'undefined' && dateLocale ? dateLocale : 'th-TH';
+  var TRT = typeof trTier === 'function' ? trTier : function (x) { return x; };
+%>
+<html lang="<%= EN ? 'en' : 'th' %>">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Robo Challenge League 2026</title>
+  <title>Robo Challenge League 2026<%= EN ? ' — Robotics & Coding Competition' : '' %></title>
+  <meta name="description" content="<%= T('ROBO Challenge League (RCL) การแข่งขันหุ่นยนต์อัตโนมัติและการเขียนโปรแกรมสำหรับนักเรียน 3 รุ่น: Beginner, Intermediate, Advance', 'ROBO Challenge League (RCL) is an autonomous robotics and coding competition for students in three categories: Beginner, Intermediate and Advance.') %>">
+  <link rel="alternate" hreflang="th" href="https://www.robochallengeleague.com/?lang=th">
+  <link rel="alternate" hreflang="en" href="https://www.robochallengeleague.com/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://www.robochallengeleague.com/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
@@ -13,7 +24,7 @@
     rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
   <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
-  <link rel="stylesheet" href="/css/public-topbar.css?v=7">
+  <link rel="stylesheet" href="/css/public-topbar.css?v=8">
   <link rel="stylesheet" href="/css/public-footer.css?v=2">
   <link rel="stylesheet" href="/css/public-bg.css?v=3">
   <link rel="stylesheet" href="/css/public-theme.css?v=2">
@@ -3813,7 +3824,7 @@
 
 <body class="site-bg">
 
-  <%- include('../partials/public-topbar', { navActive: '' }) %>
+  <%- include('../partials/public-topbar', { navActive: '', i18n: true }) %>
 
   <!-- HERO -->
   <%
@@ -3827,7 +3838,7 @@
       var d = new Date(s.length === 10 ? s + 'T00:00:00+07:00' : (/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? s : s + '+07:00'));
       return isNaN(d) ? null : d;
     }
-    function heroFmt(d, o) { return d.toLocaleDateString('th-TH', Object.assign({ timeZone: TZ }, o)); }
+    function heroFmt(d, o) { return d.toLocaleDateString(LOC, Object.assign({ timeZone: TZ }, o)); }
 
     var regOpenD = heroParse(registrationOpenDate);
     var regCloseD = heroParse(typeof registrationCloseDate !== 'undefined' ? registrationCloseDate : null);
@@ -3852,37 +3863,37 @@
     var evWeekday = evS ? heroFmt(evS, { weekday: 'long' }) + (evE && evDays > 1 ? '–' + heroFmt(evE, { weekday: 'long' }) : '') : '';
 
     var heroStatus = {
-      upcoming: { html: regOpenLabel ? 'เปิดรับสมัคร <b>' + regOpenLabel + '</b>' : 'เปิดรับสมัคร <b>เร็วๆ นี้</b>' },
-      open:     { html: regCloseLabel ? '<b>เปิดรับสมัครแล้ว</b> · ถึง ' + regCloseLabel : '<b>เปิดรับสมัครแล้ว</b>' },
-      closed:   { html: '<b>ปิดรับสมัครแล้ว</b> · พบกันวันแข่งขัน' },
-      live:     { html: '<b>กำลังแข่งขัน</b> · ติดตามผลคะแนนสด' },
-      done:     { html: '<b>การแข่งขันจบแล้ว</b> · ขอบคุณทุกทีมที่ร่วมแข่งขัน' }
+      upcoming: { html: regOpenLabel ? T('เปิดรับสมัคร <b>', 'Registration opens <b>') + regOpenLabel + '</b>' : T('เปิดรับสมัคร <b>เร็วๆ นี้</b>', 'Registration opens <b>soon</b>') },
+      open:     { html: regCloseLabel ? T('<b>เปิดรับสมัครแล้ว</b> · ถึง ', '<b>Registration is open</b> · until ') + regCloseLabel : T('<b>เปิดรับสมัครแล้ว</b>', '<b>Registration is open</b>') },
+      closed:   { html: T('<b>ปิดรับสมัครแล้ว</b> · พบกันวันแข่งขัน', '<b>Registration closed</b> · see you on competition day') },
+      live:     { html: T('<b>กำลังแข่งขัน</b> · ติดตามผลคะแนนสด', '<b>Competition in progress</b> · follow the live scores') },
+      done:     { html: T('<b>การแข่งขันจบแล้ว</b> · ขอบคุณทุกทีมที่ร่วมแข่งขัน', '<b>The competition has ended</b> · thank you to every team') }
     }[PH];
 
     var heroMain = {
-      upcoming: { href: '/docs', icon: 'ti-file-text', text: 'อ่านกติกาการแข่งขัน' },
-      open:     { href: '#tiers', icon: 'ti-pencil-plus', text: 'สมัครแข่งขัน' },
-      closed:   { href: '/competition?view=teams', icon: 'ti-users', text: 'ดูทีมแข่งขัน' },
-      live:     { href: '/competition?view=board', icon: 'ti-trophy', text: 'ดูผลคะแนนสด' },
-      done:     { href: W ? '#winners' : '/competition?view=board', icon: 'ti-trophy', text: 'ดูผลการแข่งขัน' }
+      upcoming: { href: '/docs', icon: 'ti-file-text', text: T('อ่านกติกาการแข่งขัน', 'Read the rules') },
+      open:     { href: '#tiers', icon: 'ti-pencil-plus', text: T('สมัครแข่งขัน', 'Register now') },
+      closed:   { href: '/competition?view=teams', icon: 'ti-users', text: T('ดูทีมแข่งขัน', 'See the teams') },
+      live:     { href: '/competition?view=board', icon: 'ti-trophy', text: T('ดูผลคะแนนสด', 'Live scores') },
+      done:     { href: W ? '#winners' : '/competition?view=board', icon: 'ti-trophy', text: T('ดูผลการแข่งขัน', 'See the results') }
     }[PH];
     var heroSub = {
-      upcoming: [['#tiers', 'ti-category', 'รุ่นการแข่งขัน'], ['/competition?view=teams', 'ti-users', 'ทีมที่สมัคร']],
-      open:     [['/docs', 'ti-file-text', 'เอกสารการแข่งขัน'], ['/competition?view=teams', 'ti-users', 'ทีมที่สมัคร']],
-      closed:   [['/docs', 'ti-file-text', 'เอกสารการแข่งขัน'], ['/competition?view=board', 'ti-list-numbers', 'ผลคะแนน']],
-      live:     [['/competition?view=teams', 'ti-users', 'ทีมแข่งขัน'], ['/docs', 'ti-file-text', 'เอกสารการแข่งขัน']],
-      done:     [['/certificate', 'ti-certificate', 'รับเกียรติบัตร'], ['/competition?view=board', 'ti-list-numbers', 'ผลคะแนนทั้งหมด']]
+      upcoming: [['#tiers', 'ti-category', T('รุ่นการแข่งขัน', 'Categories')], ['/competition?view=teams', 'ti-users', T('ทีมที่สมัคร', 'Registered teams')]],
+      open:     [['/docs', 'ti-file-text', T('เอกสารการแข่งขัน', 'Documents & rules')], ['/competition?view=teams', 'ti-users', T('ทีมที่สมัคร', 'Registered teams')]],
+      closed:   [['/docs', 'ti-file-text', T('เอกสารการแข่งขัน', 'Documents & rules')], ['/competition?view=board', 'ti-list-numbers', T('ผลคะแนน', 'Scoreboard')]],
+      live:     [['/competition?view=teams', 'ti-users', T('ทีมแข่งขัน', 'Teams')], ['/docs', 'ti-file-text', T('เอกสารการแข่งขัน', 'Documents & rules')]],
+      done:     [['/certificate', 'ti-certificate', T('รับเกียรติบัตร', 'Get your certificate')], ['/competition?view=board', 'ti-list-numbers', T('ผลคะแนนทั้งหมด', 'All scores')]]
     }[PH];
 
     // ช่องที่ 3 ของแถบข้อมูล
     var tCount = typeof teamCount !== 'undefined' ? teamCount : 0;
     var heroExtra = (PH === 'upcoming' || PH === 'open')
-      ? { icon: 'ti-clock-hour-4', label: PH === 'open' ? 'ปิดรับสมัคร' : 'เปิดรับสมัคร',
-          value: PH === 'open' ? (regCloseLabel || 'ติดตามประกาศ') : (regOpenD ? heroFmt(regOpenD, { day: 'numeric', month: 'long', year: 'numeric' }) : 'เร็วๆ นี้'),
-          sub: "เปิดรับสมัคร 3 รุ่นการแข่งขัน" }
-      : { icon: 'ti-users-group', label: 'ทีมที่เข้าแข่งขัน',
-          value: tCount > 0 ? tCount + ' ทีม' : '3 รุ่น',
-          sub: tCount > 0 ? "จาก 3 รุ่นการแข่งขัน" : "Beginner · Intermediate · Advance" };
+      ? { icon: 'ti-clock-hour-4', label: PH === 'open' ? T('ปิดรับสมัคร', 'Registration closes') : T('เปิดรับสมัคร', 'Registration opens'),
+          value: PH === 'open' ? (regCloseLabel || T('ติดตามประกาศ', 'To be announced')) : (regOpenD ? heroFmt(regOpenD, { day: 'numeric', month: 'long', year: 'numeric' }) : T('เร็วๆ นี้', 'Soon')),
+          sub: T('เปิดรับสมัคร 3 รุ่นการแข่งขัน', 'Open to 3 categories') }
+      : { icon: 'ti-users-group', label: T('ทีมที่เข้าแข่งขัน', 'Competing teams'),
+          value: tCount > 0 ? tCount + T(' ทีม', ' teams') : T('3 รุ่น', '3 categories'),
+          sub: tCount > 0 ? T('จาก 3 รุ่นการแข่งขัน', 'across 3 categories') : 'Beginner · Intermediate · Advance' };
     var mapHref = eventDateLabel ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(eventDateLabel) : '';
   %>
   <section class="hero" id="home">
@@ -3892,16 +3903,22 @@
         <span><%- heroStatus.html %></span>
       </div>
 
-      <h1 class="sr-only">Robo Challenge League 2026 — การแข่งขันหุ่นยนต์และการเขียนโปรแกรม</h1>
+      <h1 class="sr-only">Robo Challenge League 2026 — <%= T('การแข่งขันหุ่นยนต์และการเขียนโปรแกรม', 'Robotics and Coding Competition') %></h1>
       <picture class="hero-logo-pic">
         <source srcset="/images/rcl-home.webp" type="image/webp">
-        <img src="/RCL home.png" alt="Robo Challenge League 2026 เวทีแข่งขันหุ่นยนต์ระดับภูมิภาค" class="hero-logo" width="3448" height="1417" fetchpriority="high">
+        <img src="/RCL home.png" alt="<%= T('Robo Challenge League 2026 เวทีแข่งขันหุ่นยนต์ระดับภูมิภาค', 'Robo Challenge League 2026, a regional robotics competition') %>" class="hero-logo" width="3448" height="1417" fetchpriority="high">
       </picture>
 
       <p class="hero-desc">
+        <% if (EN) { %>
+        An engineering-style robotics and coding competition that builds skills in <b>Coding</b>, <b>Robotics</b>, <b>STEM</b>
+        and problem solving through challenging, real-world missions, encouraging creativity and teamwork
+        and preparing students for a future shaped by technology.
+        <% } else { %>
         การแข่งขันหุ่นยนต์และการเขียนโปรแกรมเชิงวิศวกรรม ที่มุ่งพัฒนาทักษะด้าน <b>Coding</b>, <b>Robotics</b>, <b>STEM</b>
         และการแก้ปัญหา ผ่านภารกิจที่ท้าทายจากสถานการณ์จริง เพื่อส่งเสริมความคิดสร้างสรรค์ การทำงานเป็นทีม
         และเตรียมความพร้อมสู่โลกแห่งเทคโนโลยีในอนาคต
+        <% } %>
       </p>
 
       <div class="hero-actions">
@@ -3922,12 +3939,12 @@
         <div class="hero-info-item is-date">
           <div class="hero-info-icon"><i class="ti ti-calendar-event"></i></div>
           <div>
-            <div class="hero-info-label"><%= PH === 'done' ? 'จัดการแข่งขันเมื่อ' : 'วันแข่งขัน' %></div>
+            <div class="hero-info-label"><%= PH === 'done' ? T('จัดการแข่งขันเมื่อ', 'Held on') : T('วันแข่งขัน', 'Competition date') %></div>
             <% if (evLabel) { %>
               <div class="hero-info-value"><%= evLabel %></div>
-              <div class="hero-info-sub"><%= evWeekday %><%= evDays > 1 ? ' · ' + evDays + ' วัน' : '' %></div>
+              <div class="hero-info-sub"><%= evWeekday %><%= evDays > 1 ? ' · ' + evDays + T(' วัน', ' days') : '' %></div>
             <% } else { %>
-              <div class="hero-info-value is-empty">ยังไม่กำหนด</div>
+              <div class="hero-info-value is-empty"><%= T('ยังไม่กำหนด', 'To be announced') %></div>
             <% } %>
           </div>
         </div>
@@ -3935,14 +3952,14 @@
         <div class="hero-info-item is-venue">
           <div class="hero-info-icon"><i class="ti ti-map-pin"></i></div>
           <div>
-            <div class="hero-info-label">สถานที่จัดการแข่งขัน</div>
+            <div class="hero-info-label"><%= T('สถานที่จัดการแข่งขัน', 'Venue') %></div>
             <% if (eventDateLabel) { %>
               <div class="hero-info-value"><%= eventDateLabel %></div>
               <a class="hero-info-link" href="<%= mapHref %>" target="_blank" rel="noopener">
-                <i class="ti ti-map-2"></i> ดูแผนที่
+                <i class="ti ti-map-2"></i> <%= T('ดูแผนที่', 'View map') %>
               </a>
             <% } else { %>
-              <div class="hero-info-value is-empty">ยังไม่กำหนด</div>
+              <div class="hero-info-value is-empty"><%= T('ยังไม่กำหนด', 'To be announced') %></div>
             <% } %>
           </div>
         </div>
@@ -3958,7 +3975,7 @@
       </div>
     </div>
 
-    <a class="hero-scroll" href="#<%= W ? 'winners' : 'about' %>" aria-label="เลื่อนลงไปส่วนถัดไป">
+    <a class="hero-scroll" href="#<%= W ? 'winners' : 'about' %>" aria-label="<%= T('เลื่อนลงไปส่วนถัดไป', 'Scroll to the next section') %>">
       <i class="ti ti-chevron-down"></i>
     </a>
   </section>
@@ -3982,7 +3999,7 @@
         : '<span class="' + cls + '">' + inner + '</span>';
     }
   %>
-    <section class="logo-marquee" aria-label="ผู้จัดและผู้สนับสนุน" style="--mq-duration: <%= Math.max(24, mqSet.length * 3.2) %>s">
+    <section class="logo-marquee" aria-label="<%= T('ผู้จัดและผู้สนับสนุน', 'Organizers and sponsors') %>" style="--mq-duration: <%= Math.max(24, mqSet.length * 3.2) %>s">
       <div class="mq-track">
         <div class="mq-group"><% mqSet.forEach(function (l, i) { %><%- mqItem(l, i >= mqLogos.length, i >= mqLogos.length) %><% }) %></div>
         <div class="mq-group" aria-hidden="true"><% mqSet.forEach(function (l) { %><%- mqItem(l, true) %><% }) %></div>
@@ -3998,20 +4015,20 @@
       { key: 'intermediate', cls: 't-i', name: 'Intermediate' },
       { key: 'advance', cls: 't-a', name: 'Advance' }
     ].filter(function (t) { return (W[t.key] || []).length; });
-    var medal = { 1: 'อันดับ 1', 2: 'อันดับ 2', 3: 'อันดับ 3' };
+    var medal = { 1: T('อันดับ 1', '1st place'), 2: T('อันดับ 2', '2nd place'), 3: T('อันดับ 3', '3rd place') };
   %>
     <section class="section winners-section" id="winners">
       <div class="section-inner">
-        <div class="section-label">ผลการแข่งขัน</div>
-        <h2 class="section-title">ผู้ชนะ RCL <%= winYear %></h2>
-        <p class="section-sub">ขอแสดงความยินดีกับทุกทีม และขอบคุณทุกทีมที่ร่วมการแข่งขัน</p>
+        <div class="section-label"><%= T('ผลการแข่งขัน', 'Results') %></div>
+        <h2 class="section-title"><%= T('ผู้ชนะ RCL', 'RCL Winners') %> <%= winYear %></h2>
+        <p class="section-sub"><%= T('ขอแสดงความยินดีกับทุกทีม และขอบคุณทุกทีมที่ร่วมการแข่งขัน', 'Congratulations to the winners, and thank you to every team that took part') %></p>
 
         <div class="winners-grid">
           <% winTiers.forEach(function (t) { %>
             <div class="winner-card <%= t.cls %>">
               <div class="winner-card-head">
                 <span class="winner-tier"><%= t.name %></span>
-                <a class="winner-more" href="/competition?view=board&amp;tier=<%= t.key %>">ดูทั้งหมด <i class="ti ti-chevron-right" aria-hidden="true"></i></a>
+                <a class="winner-more" href="/competition?view=board&amp;tier=<%= t.key %>"><%= T('ดูทั้งหมด', 'See all') %> <i class="ti ti-chevron-right" aria-hidden="true"></i></a>
               </div>
               <ol class="winner-list">
                 <% W[t.key].forEach(function (w) { %>
@@ -4021,7 +4038,7 @@
                       <span class="winner-name"><%= w.name %></span>
                       <% if (w.institution) { %><span class="winner-school"><%= w.institution %></span><% } %>
                     </span>
-                    <span class="winner-score"><%= w.score %><small>คะแนน</small></span>
+                    <span class="winner-score"><%= w.score %><small><%= T('คะแนน', 'pts') %></small></span>
                   </li>
                 <% }) %>
               </ol>
@@ -4030,8 +4047,8 @@
         </div>
 
         <div class="winners-actions">
-          <a class="winners-btn is-primary" href="/certificate"><i class="ti ti-certificate" aria-hidden="true"></i> ดาวน์โหลดเกียรติบัตร</a>
-          <a class="winners-btn" href="/competition?view=board"><i class="ti ti-list-numbers" aria-hidden="true"></i> ดูผลคะแนนทุกทีม</a>
+          <a class="winners-btn is-primary" href="/certificate"><i class="ti ti-certificate" aria-hidden="true"></i> <%= T('ดาวน์โหลดเกียรติบัตร', 'Download certificates') %></a>
+          <a class="winners-btn" href="/competition?view=board"><i class="ti ti-list-numbers" aria-hidden="true"></i> <%= T('ดูผลคะแนนทุกทีม', 'All team scores') %></a>
         </div>
       </div>
     </section>
@@ -4042,12 +4059,18 @@
     <div class="section-inner">
 
       <div class="about-heading">
-        <div class="section-label">เกี่ยวกับเรา</div>
+        <div class="section-label"><%= T('เกี่ยวกับเรา', 'About us') %></div>
         <h2 class="section-title">What is ROBO CHALLENGE LEAGUE?</h2>
         <p class="section-sub">
+          <% if (EN) { %>
+          <strong>ROBO Challenge League (RCL)</strong> is an autonomous robotics competition for students of all ages.
+          Teams design, build and program their own robots to complete missions on a field that is new every year,
+          practising STEM skills alongside teamwork and problem solving.
+          <% } else { %>
           <strong>ROBO Challenge League (RCL)</strong> คือการแข่งขันหุ่นยนต์อัตโนมัติสำหรับนักเรียนทุกช่วงวัย
           ทีมต้องออกแบบ สร้าง และเขียนโปรแกรมหุ่นยนต์เอง เพื่อทำภารกิจบนสนามที่ออกแบบใหม่ทุกปี
           ฝึกทักษะ STEM ควบคู่กับการทำงานเป็นทีมและการคิดแก้ปัญหา
+          <% } %>
         </p>
       </div>
 
@@ -4059,7 +4082,7 @@
         <% if (VIDS.length) { var V0 = VIDS[0]; var V0T = V0.title || 'ROBO Challenge League'; %>
           <div class="about-video-wrap" id="aboutVideo" data-video="<%= V0.id %>">
             <div class="about-video" id="aboutVideoBox">
-              <button type="button" class="about-video-poster" id="aboutVideoPlay" aria-label="เล่นวิดีโอ <%= V0T %>">
+              <button type="button" class="about-video-poster" id="aboutVideoPlay" aria-label="<%= T('เล่นวิดีโอ', 'Play video') %> <%= V0T %>">
                 <img src="https://i.ytimg.com/vi/<%= V0.id %>/maxresdefault.jpg" alt="" loading="lazy" id="aboutVideoImg"
                   onload="if(this.naturalWidth<=120&&!this.dataset.fb){this.dataset.fb=1;this.src=this.src.replace('maxresdefault','hqdefault')}"
                   onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=this.src.replace('maxresdefault','hqdefault')}">
@@ -4073,12 +4096,12 @@
                 <div class="about-video-title" id="aboutVideoTitle"><%= V0T %></div>
               </div>
               <a class="about-video-yt" id="aboutVideoLink" href="https://www.youtube.com/watch?v=<%= V0.id %>" target="_blank" rel="noopener">
-                <i class="ti ti-brand-youtube-filled"></i><span>ดูบน YouTube</span>
+                <i class="ti ti-brand-youtube-filled"></i><span><%= T('ดูบน YouTube', 'Watch on YouTube') %></span>
               </a>
             </div>
 
             <% if (VIDS.length > 1) { %>
-              <div class="about-video-list" role="list" aria-label="วิดีโออื่น ๆ">
+              <div class="about-video-list" role="list" aria-label="<%= T('วิดีโออื่น ๆ', 'More videos') %>">
                 <% VIDS.forEach(function (v, i) { %>
                   <button type="button" class="about-video-item" role="listitem" data-video="<%= v.id %>"
                     data-title="<%= v.title || 'ROBO Challenge League' %>" aria-current="<%= i === 0 ? 'true' : 'false' %>">
@@ -4098,7 +4121,7 @@
         <div class="about-intro">
           <!-- ธีมประจำปี (จากคู่มือกติกา RCL 2026) — เปลี่ยนทุกปี -->
           <div class="about-theme">
-            <span class="about-theme-label">ธีมปี 2026</span>
+            <span class="about-theme-label"><%= T('ธีมปี 2026', '2026 theme') %></span>
             <span class="about-theme-name">SMART <em>CITY</em></span>
             <span class="about-theme-tag">Building the Cities of Tomorrow</span>
             <i class="ti ti-building-skyscraper about-theme-art" aria-hidden="true"></i>
@@ -4107,36 +4130,36 @@
           <div>
             <h3 class="about-intro-title">How It Works</h3>
             <p class="about-intro-desc">
-              ทุกปี <strong>RCL</strong> มีธีม สนาม และภารกิจใหม่ การแข่งขันแต่ละครั้งมี 3 ขั้นตอน
+              <% if (EN) { %>Every year <strong>RCL</strong> has a new theme, field and missions. Each competition has 3 stages.<% } else { %>ทุกปี <strong>RCL</strong> มีธีม สนาม และภารกิจใหม่ การแข่งขันแต่ละครั้งมี 3 ขั้นตอน<% } %>
             </p>
           </div>
 
           <ol class="about-steps">
             <li class="about-step">
               <div>
-                <span class="about-step-when">ก่อนวันแข่ง</span>
-                <strong>เตรียมหุ่นยนต์และโปรแกรม</strong>
-                <p>ทีมสร้างหุ่นยนต์และเขียนโปรแกรมมาล่วงหน้า ตามสนามและภารกิจของรุ่นที่สมัคร</p>
+                <span class="about-step-when"><%= T('ก่อนวันแข่ง', 'Before the event') %></span>
+                <strong><%= T('เตรียมหุ่นยนต์และโปรแกรม', 'Build and program your robot') %></strong>
+                <p><%= T('ทีมสร้างหุ่นยนต์และเขียนโปรแกรมมาล่วงหน้า ตามสนามและภารกิจของรุ่นที่สมัคร', 'Teams build their robot and write its program in advance, for the field and missions of their category.') %></p>
                 <!-- ของที่ขายในหน้าพรีออเดอร์ (routes/public.js itemDefs): เซตสนาม / สนามไวนิล / ไฟล์สนาม / ชิ้นส่วนภารกิจ -->
                 <a class="about-step-shop" href="/preorder">
                   <i class="ti ti-shopping-cart" aria-hidden="true"></i>
-                  <span><strong>สั่งซื้อสนามและชุดภารกิจไว้ฝึกซ้อม</strong>สนามไวนิล หรือไฟล์สนามสำหรับพิมพ์เอง</span>
+                  <span><strong><%= T('สั่งซื้อสนามและชุดภารกิจไว้ฝึกซ้อม', 'Order a field and mission kit to practise') %></strong><%= T('สนามไวนิล หรือไฟล์สนามสำหรับพิมพ์เอง', 'A vinyl field, or a field file to print yourself') %></span>
                   <i class="ti ti-arrow-right about-step-shop-go" aria-hidden="true"></i>
                 </a>
               </div>
             </li>
             <li class="about-step">
               <div>
-                <span class="about-step-when">วันที่ 1</span>
-                <strong>ซ้อมบนสนามจริง</strong>
-                <p>ปรับหุ่นยนต์และโปรแกรมให้เข้ากับสนามจริงในวันแข่ง</p>
+                <span class="about-step-when"><%= T('วันที่ 1', 'Day 1') %></span>
+                <strong><%= T('ซ้อมบนสนามจริง', 'Practice on the real field') %></strong>
+                <p><%= T('ปรับหุ่นยนต์และโปรแกรมให้เข้ากับสนามจริงในวันแข่ง', 'Tune your robot and program on the competition field.') %></p>
               </div>
             </li>
             <li class="about-step">
               <div>
-                <span class="about-step-when">วันที่ 2</span>
-                <strong>แข่ง 2 รอบ</strong>
-                <p>ใช้คะแนนรอบที่ดีที่สุดจัดอันดับ พร้อมภารกิจพิเศษที่เปิดเผยในวันแข่ง</p>
+                <span class="about-step-when"><%= T('วันที่ 2', 'Day 2') %></span>
+                <strong><%= T('แข่ง 2 รอบ', 'Two competition rounds') %></strong>
+                <p><%= T('ใช้คะแนนรอบที่ดีที่สุดจัดอันดับ พร้อมภารกิจพิเศษที่เปิดเผยในวันแข่ง', 'Teams are ranked by their best round, with a surprise mission revealed on the day.') %></p>
               </div>
             </li>
           </ol>
@@ -4145,12 +4168,12 @@
 
       <div class="about-rules">
         <ul class="about-facts">
-          <li class="about-fact"><i class="ti ti-users" aria-hidden="true"></i><span><strong>ทีมละ 2–3 คน</strong><small>+ ครูผู้ควบคุม 1 คน</small></span></li>
-          <li class="about-fact"><i class="ti ti-robot" aria-hidden="true"></i><span><strong>หุ่นยนต์อัตโนมัติ</strong><small>ห้ามใช้รีโมต</small></span></li>
-          <li class="about-fact"><i class="ti ti-dimensions" aria-hidden="true"></i><span><strong>≤ 25×25×25 ซม.</strong><small>ขนาดก่อนเริ่มทำงาน</small></span></li>
-          <li class="about-fact"><i class="ti ti-calendar-event" aria-hidden="true"></i><span><strong>แข่ง 2 วัน</strong><small>ซ้อม 1 วัน แข่ง 2 รอบ</small></span></li>
+          <li class="about-fact"><i class="ti ti-users" aria-hidden="true"></i><span><strong><%= T('ทีมละ 2–3 คน', '2–3 students per team') %></strong><small><%= T('+ ครูผู้ควบคุม 1 คน', '+ 1 teacher or coach') %></small></span></li>
+          <li class="about-fact"><i class="ti ti-robot" aria-hidden="true"></i><span><strong><%= T('หุ่นยนต์อัตโนมัติ', 'Autonomous robots') %></strong><small><%= T('ห้ามใช้รีโมต', 'No remote control') %></small></span></li>
+          <li class="about-fact"><i class="ti ti-dimensions" aria-hidden="true"></i><span><strong><%= T('≤ 25×25×25 ซม.', '≤ 25×25×25 cm') %></strong><small><%= T('ขนาดก่อนเริ่มทำงาน', 'Size at the start') %></small></span></li>
+          <li class="about-fact"><i class="ti ti-calendar-event" aria-hidden="true"></i><span><strong><%= T('แข่ง 2 วัน', '2-day event') %></strong><small><%= T('ซ้อม 1 วัน แข่ง 2 รอบ', '1 practice day, 2 rounds') %></small></span></li>
         </ul>
-        <a class="about-rules-link" href="/docs">อ่านกติกาฉบับเต็ม <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+        <a class="about-rules-link" href="/docs"><%= T('อ่านกติกาฉบับเต็ม', 'Read the full rules') %> <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
       </div>
 
       <%
@@ -4165,9 +4188,9 @@
       %>
       <div class="about-tiers">
         <div class="about-tiers-head">
-          <span class="about-tiers-kicker">3 รุ่นการแข่งขัน</span>
+          <span class="about-tiers-kicker"><%= T('3 รุ่นการแข่งขัน', '3 categories') %></span>
           <h3 class="about-tiers-title">Choose Your Category</h3>
-          <p class="about-tiers-intro">แบ่งตามอายุ ทุกรุ่นมีสนามและภารกิจของตัวเอง กดเพื่อดูรายละเอียดและสมัคร</p>
+          <p class="about-tiers-intro"><%= T('แบ่งตามอายุ ทุกรุ่นมีสนามและภารกิจของตัวเอง กดเพื่อดูรายละเอียดและสมัคร', 'Grouped by age. Each category has its own field and missions. Tap one for details and registration.') %></p>
         </div>
 
         <div class="about-tier-list">
@@ -4178,9 +4201,9 @@
                 <span class="about-tier-name"><%= t.name %></span>
                 <i class="ti ti-arrow-right about-tier-go" aria-hidden="true"></i>
               </span>
-              <% if (info.age) { %><span class="about-tier-info"><i class="ti ti-cake" aria-hidden="true"></i>อายุ<%= info.age %></span><% } %>
-              <% if (robot) { %><span class="about-tier-info"><i class="ti ti-robot" aria-hidden="true"></i><%= /หุ่นยนต์/.test(robot) ? robot : 'หุ่นยนต์ ' + robot %></span><% } %>
-              <span class="about-tier-info"><i class="ti ti-clock" aria-hidden="true"></i>แข่งรอบละ <%= t.time %> วินาที</span>
+              <% if (info.age) { %><span class="about-tier-info"><i class="ti ti-cake" aria-hidden="true"></i><%= EN ? TRT(info.age) : 'อายุ' + info.age %></span><% } %>
+              <% if (robot) { %><span class="about-tier-info"><i class="ti ti-robot" aria-hidden="true"></i><%= EN ? TRT(robot) : (/หุ่นยนต์/.test(robot) ? robot : 'หุ่นยนต์ ' + robot) %></span><% } %>
+              <span class="about-tier-info"><i class="ti ti-clock" aria-hidden="true"></i><%= EN ? t.time + ' seconds per round' : 'แข่งรอบละ ' + t.time + ' วินาที' %></span>
             </a>
           <% }) %>
         </div>
@@ -4200,22 +4223,22 @@
   %>
     <section class="section highlights-section" id="highlights" aria-labelledby="hlTitle">
       <div class="section-inner">
-        <div class="section-label">ไฮไลต์</div>
+        <div class="section-label"><%= T('ไฮไลต์', 'Highlights') %></div>
         <h2 class="section-title" id="hlTitle">Competition Highlights</h2>
-        <p class="section-sub">บรรยากาศจากสนามแข่งขัน ROBO Challenge League</p>
+        <p class="section-sub"><%= T('บรรยากาศจากสนามแข่งขัน ROBO Challenge League', 'Moments from the ROBO Challenge League arena') %></p>
 
         <div class="hl-grid hl-n<%= hlShown.length %>">
           <% hlShown.forEach(function (p, i) {
             var isLastWithMore = i === hlShown.length - 1 && hlMore > 0;
-            var label = p.caption ? p.caption : 'รูปบรรยากาศการแข่งขัน ' + (i + 1);
+            var label = p.caption ? p.caption : T('รูปบรรยากาศการแข่งขัน ', 'Competition photo ') + (i + 1);
           %>
             <div class="hl-item">
               <button type="button" class="hl-tile<%= i === 0 ? ' is-feature' : '' %>" data-hl-index="<%= i %>"
-                      aria-label="<%= isLastWithMore ? 'ดูรูปทั้งหมด ' + HL.length + ' รูป' : 'เปิดดูรูป: ' + label %>">
+                      aria-label="<%= isLastWithMore ? T('ดูรูปทั้งหมด ' + HL.length + ' รูป', 'See all ' + HL.length + ' photos') : T('เปิดดูรูป: ', 'Open photo: ') + label %>">
                 <img src="<%= p.thumb %>" alt="<%= p.caption || '' %>" loading="lazy" decoding="async"
                      <% if (p.width && p.height) { %>width="<%= p.width %>" height="<%= p.height %>"<% } %>>
                 <% if (isLastWithMore) { %>
-                  <span class="hl-more" aria-hidden="true"><strong>+<%= hlMore %></strong>ดูทั้งหมด</span>
+                  <span class="hl-more" aria-hidden="true"><strong>+<%= hlMore %></strong><%= T('ดูทั้งหมด', 'See all') %></span>
                 <% } else if (p.caption) { %>
                   <span class="hl-cap"><%= p.caption %></span>
                 <% } %>
@@ -4227,23 +4250,23 @@
         <% if (HL.length > 1) { %>
           <div class="hl-all">
             <button type="button" class="hl-all-btn" data-hl-index="0">
-              <i class="ti ti-photo" aria-hidden="true"></i> ดูรูปทั้งหมด (<%= HL.length %>)
+              <i class="ti ti-photo" aria-hidden="true"></i> <%= T('ดูรูปทั้งหมด', 'See all photos') %> (<%= HL.length %>)
             </button>
           </div>
         <% } %>
       </div>
 
-      <dialog class="hl-lightbox" id="hlLightbox" aria-label="รูปบรรยากาศการแข่งขัน">
+      <dialog class="hl-lightbox" id="hlLightbox" aria-label="<%= T('รูปบรรยากาศการแข่งขัน', 'Competition photos') %>">
         <div class="hl-lb-stage">
           <div class="hl-lb-top">
             <span id="hlCount" aria-live="polite"></span>
-            <button type="button" class="hl-lb-btn hl-lb-close" data-hl-close aria-label="ปิด"><i class="ti ti-x" aria-hidden="true"></i></button>
+            <button type="button" class="hl-lb-btn hl-lb-close" data-hl-close aria-label="<%= T('ปิด', 'Close') %>"><i class="ti ti-x" aria-hidden="true"></i></button>
           </div>
           <figure class="hl-lb-fig"><img id="hlImg" src="" alt=""></figure>
           <div class="hl-lb-cap" id="hlCap"></div>
           <% if (HL.length > 1) { %>
-            <button type="button" class="hl-lb-btn hl-lb-prev" data-hl-step="-1" aria-label="รูปก่อนหน้า"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
-            <button type="button" class="hl-lb-btn hl-lb-next" data-hl-step="1" aria-label="รูปถัดไป"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="hl-lb-btn hl-lb-prev" data-hl-step="-1" aria-label="<%= T('รูปก่อนหน้า', 'Previous photo') %>"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+            <button type="button" class="hl-lb-btn hl-lb-next" data-hl-step="1" aria-label="<%= T('รูปถัดไป', 'Next photo') %>"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
           <% } %>
         </div>
       </dialog>
@@ -4259,7 +4282,7 @@
             cur = (i + photos.length) % photos.length;
             var p = photos[cur];
             img.src = p.src;
-            img.alt = p.cap || ('รูปที่ ' + (cur + 1));
+            img.alt = p.cap || (<%- JSON.stringify(T('รูปที่ ', 'Photo ')) %> + (cur + 1));
             cap.textContent = p.cap || '';
             count.textContent = (cur + 1) + ' / ' + photos.length;
             [cur + 1, cur - 1].forEach(function (k) { var n = photos[(k + photos.length) % photos.length]; if (n) (new Image()).src = n.src; });
@@ -4303,30 +4326,31 @@
   <section class="section awards-section" id="awards">
     <div class="section-inner">
       <div class="awards-heading">
-        <div class="section-label awards-label">รางวัล</div>
+        <div class="section-label awards-label"><%= T('รางวัล', 'Awards') %></div>
         <h2 class="section-title awards-title">Awards and Achievements</h2>
-        <p class="section-sub">รางวัลสำหรับทีมที่ทำผลงานได้ดีที่สุดในแต่ละรุ่นการแข่งขัน</p>
+        <p class="section-sub"><%= T('รางวัลสำหรับทีมที่ทำผลงานได้ดีที่สุดในแต่ละรุ่นการแข่งขัน', 'Prizes for the best-performing teams in each category') %></p>
       </div>
 
       <%
         var podium = [
-          { cls: 'is-silver', img: '/images/icon/second place.png', alt: 'Second Place', rank: 'อันดับ 2', label: 'รองชนะเลิศอันดับ 1', value: '2,000', gets: ['ถ้วยรางวัล', 'เหรียญรางวัล', 'เกียรติบัตร'] },
-          { cls: 'is-gold', img: '/images/icon/first place.png', alt: 'First Place', rank: 'อันดับ 1', label: 'รางวัลชนะเลิศ', value: '3,000', gets: ['ถ้วยรางวัล', 'เหรียญรางวัล', 'เกียรติบัตร'] },
-          { cls: 'is-bronze', img: '/images/icon/third place.png', alt: 'Third Place', rank: 'อันดับ 3', label: 'รองชนะเลิศอันดับ 2', value: '1,000', gets: ['ถ้วยรางวัล', 'เหรียญรางวัล', 'เกียรติบัตร'] }
+          { cls: 'is-silver', img: '/images/icon/second place.png', alt: 'Second Place', rank: T('อันดับ 2', '2nd'), label: T('รองชนะเลิศอันดับ 1', '1st runner-up'), value: '2,000', gets: ['trophy', 'medal', 'cert'] },
+          { cls: 'is-gold', img: '/images/icon/first place.png', alt: 'First Place', rank: T('อันดับ 1', '1st'), label: T('รางวัลชนะเลิศ', 'Champion'), value: '3,000', gets: ['trophy', 'medal', 'cert'] },
+          { cls: 'is-bronze', img: '/images/icon/third place.png', alt: 'Third Place', rank: T('อันดับ 3', '3rd'), label: T('รองชนะเลิศอันดับ 2', '2nd runner-up'), value: '1,000', gets: ['trophy', 'medal', 'cert'] }
         ];
-        var getIcon = { 'ถ้วยรางวัล': 'ti-trophy', 'เหรียญรางวัล': 'ti-medal', 'เกียรติบัตร': 'ti-certificate' };
+        var getIcon = { trophy: 'ti-trophy', medal: 'ti-medal', cert: 'ti-certificate' };
+        var getName = { trophy: T('ถ้วยรางวัล', 'Trophy'), medal: T('เหรียญรางวัล', 'Medal'), cert: T('เกียรติบัตร', 'Certificate') };
         var tierChip = { B: ['is-b', 'Beginner'], I: ['is-i', 'Intermediate'], A: ['is-a', 'Advance'] };
         var bonus = [
-          { icon: 'ti-color-swatch', html: 'ชุด <strong>Botzees Color Sensor Kit</strong>', tiers: ['B', 'I'] },
-          { icon: 'ti-cpu', html: 'ชุด <strong>Arduino Education Set</strong>', tiers: ['A'] },
-          { icon: 'ti-world', html: 'โอกาสได้รับการสนับสนุนเข้าร่วม <strong>WRO: WORLD ROBOT OLYMPIAD 2027</strong> ตามเงื่อนไขการแข่งขัน', tiers: ['I', 'A'] }
+          { icon: 'ti-color-swatch', html: T('ชุด <strong>Botzees Color Sensor Kit</strong>', 'A <strong>Botzees Color Sensor Kit</strong>'), tiers: ['B', 'I'] },
+          { icon: 'ti-cpu', html: T('ชุด <strong>Arduino Education Set</strong>', 'An <strong>Arduino Education Set</strong>'), tiers: ['A'] },
+          { icon: 'ti-world', html: T('โอกาสได้รับการสนับสนุนเข้าร่วม <strong>WRO: WORLD ROBOT OLYMPIAD 2027</strong> ตามเงื่อนไขการแข่งขัน', 'A chance of support to join <strong>WRO: WORLD ROBOT OLYMPIAD 2027</strong>, subject to the competition terms'), tiers: ['I', 'A'] }
         ];
         // เกณฑ์เกียรติบัตร — กติกาทั่วไป 2026 ข้อ 6.3.8 (w = ความกว้างช่วงบนแถบ 0–100%)
         var certs = [
-          { cls: 'is-join', name: 'เข้าร่วม', range: 'น้อยกว่า 30%', w: 30 },
-          { cls: 'is-bronze', name: 'ทองแดง', range: '30–50%', w: 20 },
-          { cls: 'is-silver', name: 'เงิน', range: '51–80%', w: 30 },
-          { cls: 'is-gold', name: 'ทอง', range: 'มากกว่า 80%', w: 20 }
+          { cls: 'is-join', name: T('เข้าร่วม', 'Participation'), range: T('น้อยกว่า 30%', 'below 30%'), w: 30 },
+          { cls: 'is-bronze', name: T('ทองแดง', 'Bronze'), range: '30–50%', w: 20 },
+          { cls: 'is-silver', name: T('เงิน', 'Silver'), range: '51–80%', w: 30 },
+          { cls: 'is-gold', name: T('ทอง', 'Gold'), range: T('มากกว่า 80%', 'above 80%'), w: 20 }
         ];
       %>
 
@@ -4337,10 +4361,10 @@
             <span class="podium-rank"><%= p.rank %></span>
             <img src="<%= p.img %>" alt="<%= p.alt %>" loading="lazy">
             <div class="podium-label"><%= p.label %></div>
-            <div class="podium-value"><%= p.value %><small>บาท</small></div>
+            <div class="podium-value"><%= p.value %><small><%= T('บาท', 'THB') %></small></div>
             <ul class="podium-gets">
               <% p.gets.forEach(function (g) { %>
-                <li><i class="ti <%= getIcon[g] %>" aria-hidden="true"></i><%= g %></li>
+                <li><i class="ti <%= getIcon[g] %>" aria-hidden="true"></i><%= getName[g] %></li>
               <% }) %>
             </ul>
           </div>
@@ -4351,7 +4375,7 @@
         <img src="/images/icon/top ten.png" alt="" loading="lazy">
         <div>
           <strong>TOP 10</strong>
-          <span>เกียรติบัตรชมเชย พร้อมเหรียญรางวัล</span>
+          <span><%= T('เกียรติบัตรชมเชย พร้อมเหรียญรางวัล', 'Honorable mention certificate and medal') %></span>
         </div>
       </div>
 
@@ -4359,7 +4383,7 @@
         <div class="award-panel award-bonus">
           <div class="award-panel-title">
             <i class="ti ti-gift" aria-hidden="true"></i>
-            <span>รางวัลเพิ่มเติมสำหรับทีมชนะเลิศของแต่ละรุ่น</span>
+            <span><%= T('รางวัลเพิ่มเติมสำหรับทีมชนะเลิศของแต่ละรุ่น', 'Extra prizes for each category champion') %></span>
           </div>
           <ul class="award-bonus-list">
             <% bonus.forEach(function (x) { %>
@@ -4379,9 +4403,9 @@
         <div class="award-panel award-cert">
           <div class="award-panel-title">
             <i class="ti ti-certificate" aria-hidden="true"></i>
-            <span>เกียรติบัตรสำหรับผู้เข้าแข่งขันทุกคน</span>
+            <span><%= T('เกียรติบัตรสำหรับผู้เข้าแข่งขันทุกคน', 'Certificates for every participant') %></span>
           </div>
-          <p class="award-cert-sub">พิจารณาจากคะแนนรอบที่ดีที่สุด เทียบกับคะแนนเต็มของรุ่น</p>
+          <p class="award-cert-sub"><%= T('พิจารณาจากคะแนนรอบที่ดีที่สุด เทียบกับคะแนนเต็มของรุ่น', 'Based on your best round compared with the maximum score for the category') %></p>
           <div class="cert-scale" aria-hidden="true">
             <% certs.forEach(function (c) { %><span class="<%= c.cls %>" style="flex: <%= c.w %>"></span><% }) %>
           </div>
@@ -4408,17 +4432,17 @@
     var tiers = [
     {
     cls: 't-b', emoji: '🌱', name: 'Beginner', key: 'beginner', href: '/register/beginner',
-    desc: 'สำหรับผู้เริ่มต้น เหมาะกับนักเรียนที่เพิ่งเริ่มเรียนรู้การเขียนโปรแกรมและหุ่นยนต์',
+    desc: T('สำหรับผู้เริ่มต้น เหมาะกับนักเรียนที่เพิ่งเริ่มเรียนรู้การเขียนโปรแกรมและหุ่นยนต์', 'For beginners: students who are just starting to learn coding and robotics.'),
     img: TI.beginner.img, age: TI.beginner.age, robot: TI.beginner.robot, score: TI.beginner.score, time: 240
     },
     {
     cls: 't-i', emoji: '🔥', name: 'Intermediate', key: 'intermediate', href: '/register/intermediate',
-    desc: 'สำหรับระดับกลาง เหมาะกับนักเรียนที่มีประสบการณ์และต้องการความท้าทายมากขึ้น',
+    desc: T('สำหรับระดับกลาง เหมาะกับนักเรียนที่มีประสบการณ์และต้องการความท้าทายมากขึ้น', 'For intermediate students with some experience who want a bigger challenge.'),
     img: TI.intermediate.img, age: TI.intermediate.age, robot: TI.intermediate.robot, score: TI.intermediate.score, time: 150
     },
     {
     cls: 't-a', emoji: '🚀', name: 'Advance', key: 'advance', href: '/register/advance',
-    desc: 'สำหรับระดับสูง เหมาะกับนักเรียนที่มีทักษะและประสบการณ์สูง พร้อมรับความท้าทาย',
+    desc: T('สำหรับระดับสูง เหมาะกับนักเรียนที่มีทักษะและประสบการณ์สูง พร้อมรับความท้าทาย', 'For advanced students with strong skills and experience, ready for the toughest challenge.'),
     img: TI.advance.img, age: TI.advance.age, robot: TI.advance.robot, score: TI.advance.score, time: 150
     }
     ];
@@ -4426,9 +4450,9 @@
 
     <section class="section tiers-section" id="tiers">
       <div class="section-inner">
-        <div class="section-label">ประเภทการแข่งขัน</div>
+        <div class="section-label"><%= T('ประเภทการแข่งขัน', 'Categories') %></div>
         <h2 class="section-title">Competition Categories</h2>
-        <p class="section-sub">3 รุ่นการแข่งขัน ออกแบบมาสำหรับทุกระดับความสามารถ</p>
+        <p class="section-sub"><%= T('3 รุ่นการแข่งขัน ออกแบบมาสำหรับทุกระดับความสามารถ', 'Three categories, designed for every skill level') %></p>
 
         <!-- Registration countdown: เฉพาะก่อนเปิดและระหว่างเปิดรับสมัคร -->
         <% var showRegInfo = PH === 'upcoming' || PH === 'open'; %>
@@ -4447,6 +4471,17 @@
               var openDate = <%- regOpen ? ("new Date('" + regOpen + "')") : 'null' %>;
               var closeDate = <%- regClose ? ("new Date('" + regClose + "')") : 'null' %>;
 
+              var L = <%- JSON.stringify({
+                opensIn: T('เปิดรับสมัครใน', 'Registration opens in'),
+                opensMsg: T('เตรียมพร้อมได้เลย! การรับสมัครจะเปิดในอีกไม่ช้า', 'Get ready! Registration opens soon.'),
+                closesIn: T('ปิดรับสมัครใน', 'Registration closes in'),
+                closesMsg: T('🔥 เปิดรับสมัครแล้ว! สมัครก่อนหมดเขต', '🔥 Registration is open! Sign up before the deadline.'),
+                closed: T('หมดเขตรับสมัครแล้ว', 'Registration has closed'),
+                closedMsg: T('ขอบคุณทุกทีมที่สมัครเข้าร่วมการแข่งขัน', 'Thank you to every team that registered.'),
+                open: T('เปิดรับสมัครแล้ว', 'Registration is open'),
+                openMsg: T('🔥 สมัครได้เลยทันที!', '🔥 Sign up now!'),
+                d: T('วัน', 'days'), h: T('ชั่วโมง', 'hours'), m: T('นาที', 'min'), s: T('วินาที', 'sec')
+              }).replace(/</g, '\u003c') %>;
               var cardEl = document.getElementById('registration-countdown-card');
               var labelEl = document.getElementById('reg-status-label');
               var countEl = document.getElementById('reg-countdown');
@@ -4488,17 +4523,17 @@
                 if (openDate && now < openDate) {
                   setState('is-upcoming');
                   target = openDate;
-                  label = 'เปิดรับสมัครใน';
-                  msg = 'เตรียมพร้อมได้เลย! การรับสมัครจะเปิดในอีกไม่ช้า';
+                  label = L.opensIn;
+                  msg = L.opensMsg;
                 } else if (closeDate && now < closeDate) {
                   setState('is-closing');
                   target = closeDate;
-                  label = 'ปิดรับสมัครใน';
-                  msg = '🔥 เปิดรับสมัครแล้ว! สมัครก่อนหมดเขต';
+                  label = L.closesIn;
+                  msg = L.closesMsg;
                 } else if (closeDate && now >= closeDate) {
-                  return showStatic('is-closed', 'หมดเขตรับสมัครแล้ว', 'ขอบคุณทุกทีมที่สมัครเข้าร่วมการแข่งขัน');
+                  return showStatic('is-closed', L.closed, L.closedMsg);
                 } else {
-                  return showStatic('is-open', 'เปิดรับสมัครแล้ว', '🔥 สมัครได้เลยทันที!');
+                  return showStatic('is-open', L.open, L.openMsg);
                 }
 
                 var diff = Math.max(0, target - now);
@@ -4509,10 +4544,10 @@
 
                 labelEl.textContent = label;
                 countEl.innerHTML =
-                  makeUnit(days, 'วัน', true) +
-                  makeUnit(hours, 'ชั่วโมง', true) +
-                  makeUnit(mins, 'นาที', true) +
-                  makeUnit(secs, 'วินาที', false);
+                  makeUnit(days, L.d, true) +
+                  makeUnit(hours, L.h, true) +
+                  makeUnit(mins, L.m, true) +
+                  makeUnit(secs, L.s, false);
                 msgEl.textContent = msg;
               }
 
@@ -4525,7 +4560,7 @@
             <% if (PH === 'closed' || PH === 'live') { %>
               <div class="reg-closed-note" role="status">
                 <i class="ti ti-info-circle" aria-hidden="true"></i>
-                <span><strong>ปิดรับสมัครแล้ว</strong> ขอบคุณทุกทีมที่สมัครเข้าร่วมการแข่งขัน</span>
+                <span><strong><%= T('ปิดรับสมัครแล้ว', 'Registration closed.') %></strong> <%= T('ขอบคุณทุกทีมที่สมัครเข้าร่วมการแข่งขัน', 'Thank you to every team that registered.') %></span>
               </div>
             <% } %>
 
@@ -4535,32 +4570,32 @@
               <div class="registration-label">
                 <div class="registration-label-icon"><i class="ti ti-ticket"></i></div>
                 <div>
-                  <div class="registration-label-title">ค่าลงทะเบียน</div>
-                  <div class="registration-label-sub">ต่อทีม / การแข่งขัน</div>
+                  <div class="registration-label-title"><%= T('ค่าลงทะเบียน', 'Registration') %></div>
+                  <div class="registration-label-sub"><%= T('ต่อทีม / การแข่งขัน', 'per team / competition') %></div>
                 </div>
               </div>
 
               <div class="registration-item">
                 <div class="registration-item-icon"><i class="ti ti-wallet"></i></div>
                 <div>
-                  <div class="registration-item-label">ค่าลงทะเบียน</div>
-                  <div class="registration-item-value">2,000 บาท/ทีม</div>
+                  <div class="registration-item-label"><%= T('ค่าลงทะเบียน', 'Fee') %></div>
+                  <div class="registration-item-value"><%= T('2,000 บาท/ทีม', '2,000 THB / team') %></div>
                 </div>
               </div>
 
               <div class="registration-item">
                 <div class="registration-item-icon"><i class="ti ti-users"></i></div>
                 <div>
-                  <div class="registration-item-label">สมาชิกในทีม</div>
-                  <div class="registration-item-value">2–3 คน/ทีม</div>
+                  <div class="registration-item-label"><%= T('สมาชิกในทีม', 'Team members') %></div>
+                  <div class="registration-item-value"><%= T('2–3 คน/ทีม', '2–3 students') %></div>
                 </div>
               </div>
 
               <div class="registration-item">
                 <div class="registration-item-icon"><i class="ti ti-file-description"></i></div>
                 <div>
-                  <div class="registration-item-label">ครูผู้ควบคุมทีม</div>
-                  <div class="registration-item-value">1 คน/ทีม</div>
+                  <div class="registration-item-label"><%= T('ครูผู้ควบคุมทีม', 'Teacher / coach') %></div>
+                  <div class="registration-item-value"><%= T('1 คน/ทีม', '1 per team') %></div>
                 </div>
               </div>
             </div>
@@ -4570,10 +4605,10 @@
             <div class="tiers-grid">
               <% tiers.forEach(function (t) { %>
                 <article class="tier-card <%= t.cls %>">
-                  <button type="button" class="tier-arena" data-arena-src="<%= t.img %>" data-arena-title="สนามแข่งขันรุ่น <%= t.name %>"
-                    aria-label="ดูรูปสนามแข่งขันรุ่น <%= t.name %> แบบขยาย">
-                    <img src="<%= t.img %>" alt="สนามแข่งขันรุ่น <%= t.name %>" loading="lazy">
-                    <span class="tier-arena-zoom"><i class="ti ti-zoom-in" aria-hidden="true"></i> ดูสนาม</span>
+                  <button type="button" class="tier-arena" data-arena-src="<%= t.img %>" data-arena-title="<%= T('สนามแข่งขันรุ่น ' + t.name, t.name + ' competition field') %>"
+                    aria-label="<%= T('ดูรูปสนามแข่งขันรุ่น ' + t.name + ' แบบขยาย', 'View the ' + t.name + ' field larger') %>">
+                    <img src="<%= t.img %>" alt="<%= T('สนามแข่งขันรุ่น ' + t.name, t.name + ' competition field') %>" loading="lazy">
+                    <span class="tier-arena-zoom"><i class="ti ti-zoom-in" aria-hidden="true"></i> <%= T('ดูสนาม', 'View field') %></span>
                   </button>
 
                   <div class="tier-body">
@@ -4581,38 +4616,38 @@
                       <span class="tier-emoji" aria-hidden="true"><%= t.emoji %></span>
                       <div>
                         <h3 class="tier-name"><%= t.name %></h3>
-                        <span class="tier-age">อายุ<%= t.age %></span>
+                        <span class="tier-age"><%= EN ? TRT(t.age) : 'อายุ' + t.age %></span>
                       </div>
                     </div>
 
                     <p class="tier-desc"><%= t.desc %></p>
 
                     <dl class="tier-specs">
-                      <div><dt><i class="ti ti-robot" aria-hidden="true"></i>หุ่นยนต์</dt><dd><%= t.robot %></dd></div>
-                      <div><dt><i class="ti ti-clock" aria-hidden="true"></i>เวลาต่อรอบ</dt><dd><%= t.time %> วินาที</dd></div>
-                      <div><dt><i class="ti ti-trophy" aria-hidden="true"></i>คะแนนเต็ม</dt><dd><%= t.score %> คะแนน</dd></div>
+                      <div><dt><i class="ti ti-robot" aria-hidden="true"></i><%= T('หุ่นยนต์', 'Robot') %></dt><dd><%= TRT(t.robot) %></dd></div>
+                      <div><dt><i class="ti ti-clock" aria-hidden="true"></i><%= T('เวลาต่อรอบ', 'Time per round') %></dt><dd><%= t.time %> <%= T('วินาที', 'seconds') %></dd></div>
+                      <div><dt><i class="ti ti-trophy" aria-hidden="true"></i><%= T('คะแนนเต็ม', 'Max score') %></dt><dd><%= t.score %> <%= T('คะแนน', 'points') %></dd></div>
                     </dl>
 
                     <div class="tier-footer">
                       <% if (PH === 'done') { %>
                         <a href="/competition?view=board&amp;tier=<%= t.key %>" class="tier-reg-btn is-result">
-                          <i class="ti ti-trophy"></i> ดูผลรุ่นนี้
+                          <i class="ti ti-trophy"></i> <%= T('ดูผลรุ่นนี้', 'See results') %>
                         </a>
                       <% } else if (PH === 'closed' || PH === 'live') { %>
                         <a href="/competition?view=teams&amp;tier=<%= t.key %>" class="tier-reg-btn is-result">
-                          <i class="ti ti-users"></i> ดูทีมรุ่นนี้
+                          <i class="ti ti-users"></i> <%= T('ดูทีมรุ่นนี้', 'See teams') %>
                         </a>
                       <% } else if (regNotYet) { %>
                         <span class="tier-reg-btn is-disabled" aria-disabled="true">
-                          <i class="ti ti-clock"></i> เปิดรับสมัครเร็วๆ นี้
+                          <i class="ti ti-clock"></i> <%= T('เปิดรับสมัครเร็วๆ นี้', 'Registration opens soon') %>
                         </span>
                       <% } else if (regClosed) { %>
                         <span class="tier-reg-btn is-disabled is-closed" aria-disabled="true">
-                          <i class="ti ti-x"></i> หมดเขตการสมัคร
+                          <i class="ti ti-x"></i> <%= T('หมดเขตการสมัคร', 'Registration closed') %>
                         </span>
                       <% } else { %>
                         <a href="<%= t.href %>" class="tier-reg-btn">
-                          <i class="ti ti-pencil-plus"></i> สมัครรุ่นนี้
+                          <i class="ti ti-pencil-plus"></i> <%= T('สมัครรุ่นนี้', 'Register for this category') %>
                         </a>
                       <% } %>
                     </div>
@@ -4623,8 +4658,8 @@
 
             <dialog class="arena-dialog" id="arenaDialog" aria-labelledby="arenaDialogTitle">
               <div class="arena-dialog-head">
-                <strong id="arenaDialogTitle">สนามแข่งขัน</strong>
-                <button type="button" class="arena-dialog-close" aria-label="ปิด"><i class="ti ti-x"></i></button>
+                <strong id="arenaDialogTitle"><%= T('สนามแข่งขัน', 'Competition field') %></strong>
+                <button type="button" class="arena-dialog-close" aria-label="<%= T('ปิด', 'Close') %>"><i class="ti ti-x"></i></button>
               </div>
               <img id="arenaDialogImg" src="" alt="">
             </dialog>
@@ -4649,23 +4684,23 @@
         <div class="section-inner faq-layout">
           <div class="faq-side">
             <div class="faq-head">
-              <div class="section-label">คำถามที่พบบ่อย</div>
+              <div class="section-label"><%= T('คำถามที่พบบ่อย', 'Frequently asked questions') %></div>
               <h2 class="section-title" id="faqTitle">FAQ</h2>
-              <p class="section-sub">รวมคำถามเรื่องการสมัคร การชำระเงิน และการแข่งขัน</p>
+              <p class="section-sub"><%= T('รวมคำถามเรื่องการสมัคร การชำระเงิน และการแข่งขัน', 'Questions about registration, payment and the competition. Answers are in Thai for now.') %></p>
             </div>
             <div class="faq-help">
-              <h3 class="faq-help-title">ยังมีคำถามอื่น?</h3>
-              <p>ทักทีมงานทาง LINE ได้เลย หรืออ่านกติกาฉบับเต็มในหน้าเอกสาร</p>
+              <h3 class="faq-help-title"><%= T('ยังมีคำถามอื่น?', 'Still have a question?') %></h3>
+              <p><%= T('ทักทีมงานทาง LINE ได้เลย หรืออ่านกติกาฉบับเต็มในหน้าเอกสาร', 'Message us on LINE, or read the full rules on the documents page.') %></p>
               <div class="faq-help-links">
-                <a class="faq-line" href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener"><i class="ti ti-brand-line" aria-hidden="true"></i> ถามทาง LINE</a>
-                <a class="faq-docs" href="/docs"><i class="ti ti-file-text" aria-hidden="true"></i> กติกา / เอกสาร</a>
+                <a class="faq-line" href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener"><i class="ti ti-brand-line" aria-hidden="true"></i> <%= T('ถามทาง LINE', 'Ask on LINE') %></a>
+                <a class="faq-docs" href="/docs"><i class="ti ti-file-text" aria-hidden="true"></i> <%= T('กติกา / เอกสาร', 'Rules / documents') %></a>
               </div>
             </div>
           </div>
 
           <div class="faq-list">
             <% FAQ.forEach(function (it, i) { %>
-              <details class="faq-item"<%= i === 0 ? ' open' : '' %>>
+              <details class="faq-item"<%= i === 0 ? ' open' : '' %><%- EN ? ' lang="th"' : '' %>>
                 <summary class="faq-q"><span><%= it.question %></span><i class="faq-icon" aria-hidden="true"></i></summary>
                 <div class="faq-a"><%- faqAnswer(it.answer) %></div>
               </details>
@@ -4703,15 +4738,15 @@
 
         <div class="brand-heading">
           <div class="brand-eyebrow">ORGANIZERS · PARTNERS · SPONSORS</div>
-          <h2 id="partnersTitle">ผู้จัดและผู้สนับสนุน</h2>
-          <p>ขอบคุณทุกองค์กรที่ร่วมขับเคลื่อน Robo Challenge League 2026</p>
+          <h2 id="partnersTitle"><%= T('ผู้จัดและผู้สนับสนุน', 'Organizers & Sponsors') %></h2>
+          <p><%= T('ขอบคุณทุกองค์กรที่ร่วมขับเคลื่อน Robo Challenge League 2026', 'Thank you to every organization behind Robo Challenge League 2026') %></p>
         </div>
 
         <% if (orgList.length || partnerList.length) { %>
           <div class="brand-panels<%= orgList.length && partnerList.length ? '' : ' is-single' %>">
             <% if (orgList.length) { %>
               <div class="brand-panel is-organizer">
-                <h3 class="brand-group-title"><span>ORGANIZED BY</span><small>ผู้จัดการแข่งขัน</small></h3>
+                <h3 class="brand-group-title"><span>ORGANIZED BY</span><% if (!EN) { %><small>ผู้จัดการแข่งขัน</small><% } %></h3>
                 <div class="brand-grid">
                   <% orgList.forEach(function (logo) { %><%- brandCard(logo) %><% }) %>
                 </div>
@@ -4719,7 +4754,7 @@
             <% } %>
             <% if (partnerList.length) { %>
               <div class="brand-panel is-partner">
-                <h3 class="brand-group-title"><span>OFFICIAL PARTNERS</span><small>พันธมิตรร่วมจัด</small></h3>
+                <h3 class="brand-group-title"><span>OFFICIAL PARTNERS</span><% if (!EN) { %><small>พันธมิตรร่วมจัด</small><% } %></h3>
                 <div class="brand-grid">
                   <% partnerList.forEach(function (logo) { %><%- brandCard(logo) %><% }) %>
                 </div>
@@ -4730,7 +4765,7 @@
 
         <% if (sponsorList.length) { %>
           <div class="brand-panel is-sponsor">
-            <h3 class="brand-group-title"><span>SPONSORS</span><small>ผู้สนับสนุน</small></h3>
+            <h3 class="brand-group-title"><span>SPONSORS</span><% if (!EN) { %><small>ผู้สนับสนุน</small><% } %></h3>
             <div class="brand-grid">
               <% sponsorList.forEach(function (logo) { %><%- brandCard(logo) %><% }) %>
             </div>
@@ -4740,8 +4775,8 @@
             <div class="sponsor-cta-text">
               <span class="sponsor-cta-icon"><i class="ti ti-heart-handshake" aria-hidden="true"></i></span>
               <div>
-                <h3>ร่วมเป็นผู้สนับสนุน</h3>
-                <p>สนับสนุนเยาวชนด้านหุ่นยนต์และการเขียนโปรแกรม พร้อมโลโก้บนเว็บไซต์และในงานแข่งขัน</p>
+                <h3><%= T('ร่วมเป็นผู้สนับสนุน', 'Become a sponsor') %></h3>
+                <p><%= T('สนับสนุนเยาวชนด้านหุ่นยนต์และการเขียนโปรแกรม พร้อมโลโก้บนเว็บไซต์และในงานแข่งขัน', 'Support young people in robotics and coding, with your logo on our website and at the event.') %></p>
               </div>
             </div>
             <div class="sponsor-cta-actions">
