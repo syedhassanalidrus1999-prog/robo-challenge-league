@@ -876,3 +876,28 @@ details.edit-box summary::-webkit-details-marker {
     min-width: 600px;
   }
 }
+
+/* order page: buyer cancels an order (only before a slip is sent) */
+.btn-cancel {
+  background: #fff;
+  border-color: #FECACA;
+  color: #DC2626 !important;
+}
+
+.btn-cancel:hover {
+  background: #FEF2F2;
+  border-color: #F87171;
+}
+
+.order-cancel-note {
+  margin: 10px 0 0;
+  color: var(--rcl-muted, #64748B);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.order-cancel-note:first-child {
+  margin-top: 0;
+  text-align: left;
+}

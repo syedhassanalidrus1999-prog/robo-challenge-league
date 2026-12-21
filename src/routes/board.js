@@ -637,10 +637,14 @@ router.post(
   requireAdmin,
   async (req, res) => {
     try {
-      await query("UPDATE preorders SET status = $1 WHERE id = $2", [
-        req.body.status,
-        req.params.id,
-      ]);
+      // cancelled by the team → record it; any other status clears the cancel record
+      await query(
+        `UPDATE preorders SET status = $1::varchar,
+           cancelled_at = CASE WHEN $1::varchar = 'cancelled' THEN COALESCE(cancelled_at, NOW()) ELSE NULL END,
+           cancelled_by = CASE WHEN $1::varchar = 'cancelled' THEN COALESCE(cancelled_by, 'admin') ELSE NULL END
+         WHERE id = $2`,
+        [req.body.status, req.params.id],
+      );
       req.flash("success", "อัปเดตสถานะแล้ว");
     } catch (err) {
       console.error(err);

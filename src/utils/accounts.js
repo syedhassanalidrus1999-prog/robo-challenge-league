@@ -50,6 +50,9 @@ function ensureAccountTables() {
       await query(`CREATE INDEX IF NOT EXISTS teams_account_idx ON teams (account_id)`);
       await query(`ALTER TABLE preorders ADD COLUMN IF NOT EXISTS account_id INTEGER`);
       await query(`ALTER TABLE preorders ADD COLUMN IF NOT EXISTS tracking_no VARCHAR(60)`);
+      // who cancelled and when: 'customer' = the buyer used "ยกเลิกคำสั่งซื้อ" in /my
+      await query(`ALTER TABLE preorders ADD COLUMN IF NOT EXISTS cancelled_at TIMESTAMPTZ`);
+      await query(`ALTER TABLE preorders ADD COLUMN IF NOT EXISTS cancelled_by VARCHAR(20)`);
       await query(`CREATE INDEX IF NOT EXISTS preorders_account_idx ON preorders (account_id)`);
 
       await query(`

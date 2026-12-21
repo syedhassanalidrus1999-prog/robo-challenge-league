@@ -196,7 +196,34 @@ router.get("/orders/:id", async (req, res, next) => {
     try { items = JSON.parse(order.items_json || "{}"); } catch (e) { items = {}; }
     const payState = order.status === "cancelled" ? null : A.paymentState(payments, order.total_price);
     const due = Math.max(0, Number(order.total_price) - sumApproved(payments));
-    render(res, "order", { me: req.account, order, items, payments, payState, pay, due });
+    render(res, "order", { me: req.account, order, items, payments, payState, pay, due, canCancel: canCancelOrder(order, payments) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// the buyer may cancel only while nothing is in motion: still "pending" and no slip sent
+// (a rejected slip is fine). Once a slip is waiting or approved, money has moved, so the team handles it.
+function canCancelOrder(order, payments) {
+  if (order.status !== "pending") return false;
+  return !payments.some((p) => p.status === "pending" || p.status === "approved");
+}
+
+router.post("/orders/:id/cancel", async (req, res, next) => {
+  try {
+    const order = await ownOrder(req);
+    if (!order) return res.redirect("/my");
+    const back = "/my/orders/" + order.id;
+    // one statement re-checks the same rule, so a slip uploaded in another tab can't slip through
+    const r = await query(
+      `UPDATE preorders SET status = 'cancelled', cancelled_at = NOW(), cancelled_by = 'customer'
+        WHERE id = $1 AND account_id = $2 AND status = 'pending'
+          AND NOT EXISTS (SELECT 1 FROM payments WHERE kind = 'preorder' AND preorder_id = $1 AND status IN ('pending', 'approved'))`,
+      [order.id, req.account.id],
+    );
+    if (r.rowCount) req.flash("success", "ยกเลิกคำสั่งซื้อ #" + order.id + " แล้ว");
+    else req.flash("error", "ยกเลิกเองไม่ได้แล้ว เพราะส่งสลิปหรือทีมงานยืนยันคำสั่งซื้อแล้ว กรุณาติดต่อ LINE @rcl.robo");
+    res.redirect(back);
   } catch (err) {
     next(err);
   }

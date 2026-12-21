@@ -37,7 +37,7 @@
         <section class="card card-pad">
           <div class="card-head" style="padding:0 0 14px;margin-bottom:16px"><h2><i class="ti ti-truck-delivery"></i> สถานะคำสั่งซื้อ</h2></div>
           <% if (order.status === 'cancelled') { %>
-            <div class="alert alert-error" style="margin:0"><i class="ti ti-circle-x"></i><span>คำสั่งซื้อนี้ถูกยกเลิก หากมีข้อสงสัยติดต่อ LINE @rcl.robo</span></div>
+            <div class="alert alert-error" style="margin:0"><i class="ti ti-circle-x"></i><span><%= order.cancelled_by === 'customer' ? 'คุณยกเลิกคำสั่งซื้อนี้แล้ว' : 'คำสั่งซื้อนี้ถูกยกเลิก' %><% if (order.cancelled_at) { %> (<%= fmtDate(order.cancelled_at, true) %>)<% } %> หากมีข้อสงสัยติดต่อ LINE @rcl.robo</span></div>
           <% } else { %>
             <ol class="track">
               <li class="done"><div>ส่งคำสั่งซื้อแล้ว<small><%= fmtDate(order.created_at, true) %></small></div></li>
@@ -86,6 +86,22 @@
           <div class="card-head"><h2><i class="ti ti-receipt"></i> ประวัติการชำระ</h2></div>
           <%- include('_history', { list: payments, showItem: false }) %>
         </section>
+
+        <% if (order.status !== 'cancelled') { %>
+          <section class="card card-pad order-cancel">
+            <% if (canCancel) { %>
+              <form method="POST" action="/my/orders/<%= order.id %>/cancel"
+                    onsubmit="return confirm('ยกเลิกคำสั่งซื้อ #<%= order.id %> ใช่ไหม?\nยกเลิกแล้วกู้คืนไม่ได้ ถ้าต้องการสินค้าต้องสั่งใหม่')">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <button type="submit" class="btn btn-cancel btn-block"><i class="ti ti-circle-x"></i> ยกเลิกคำสั่งซื้อ</button>
+              </form>
+              <p class="order-cancel-note">ยกเลิกเองได้จนกว่าจะส่งสลิปการโอน</p>
+            <% } else if (order.status === 'pending' || order.status === 'confirmed') { %>
+              <p class="order-cancel-note"><i class="ti ti-info-circle"></i> ต้องการยกเลิก? ส่งสลิปหรือทีมงานยืนยันแล้ว กรุณาติดต่อ
+                <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener">LINE @rcl.robo</a> พร้อมรหัสคำสั่งซื้อ #<%= order.id %></p>
+            <% } %>
+          </section>
+        <% } %>
       </div>
     </div>
   </main>
