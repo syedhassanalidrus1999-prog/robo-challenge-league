@@ -3,68 +3,112 @@
 <head>
   <%- include('../account/_head', { title: 'บัญชีของฉัน' }) %>
 </head>
-<body class="site-bg">
+<%
+  var unpaid = function (s) { return s === 'unpaid' || s === 'rejected'; };
+  var teamsApproved = teams.filter(function (t) { return t.status === 'approved'; }).length;
+  var reviewing = teams.filter(function (t) { return t.status !== 'rejected' && t.payState === 'reviewing'; }).length +
+                  orders.filter(function (o) { return o.payState === 'reviewing'; }).length;
+  var ordersOpen = orders.filter(function (o) { return o.status === 'pending' || o.status === 'confirmed'; }).length;
+  var phoneFmt = me.phone ? String(me.phone).replace(/^(\d{3})(\d{3})(\d+)$/, '$1-$2-$3') : '';
+%>
+<body class="site-bg has-band">
   <%- include('../partials/public-topbar', { navActive: 'account' }) %>
 
-  <main class="acc">
-    <div class="my-head">
+  <main class="acc my-page">
+    <!-- PROFILE (navy band) -->
+    <section class="my-hero rcl-band">
       <div class="my-who">
         <div class="my-avatar">
-          <% if (me.picture_url) { %><img src="<%= me.picture_url %>" alt=""><% } else { %><%= (me.display_name || '?').trim().charAt(0) %><% } %>
+          <% if (me.picture_url) { %><img src="<%= me.picture_url %>" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><% } %>
+          <span><%= (me.display_name || '?').trim().charAt(0) %></span>
         </div>
-        <div>
-          <div class="my-hello">สวัสดี</div>
+        <div class="my-who-text">
+          <div class="my-eyebrow">บัญชีของฉัน</div>
           <h1 class="my-name"><%= me.display_name %></h1>
+          <div class="my-meta">
+            <% if (me.email) { %><span><i class="ti ti-mail" aria-hidden="true"></i><%= me.email %></span><% } %>
+            <% if (phoneFmt) { %><span><i class="ti ti-phone" aria-hidden="true"></i><%= phoneFmt %></span><% } %>
+          </div>
         </div>
       </div>
       <div class="my-actions">
-        <a class="btn btn-primary" href="/register"><i class="ti ti-pencil-plus"></i> สมัครทีมใหม่</a>
-        <a class="btn btn-ghost" href="/my/settings"><i class="ti ti-settings"></i> ตั้งค่าบัญชี</a>
+        <a class="btn btn-gold" href="/register"><i class="ti ti-pencil-plus" aria-hidden="true"></i> สมัครทีมใหม่</a>
+        <a class="btn btn-on-dark" href="/my/settings"><i class="ti ti-settings" aria-hidden="true"></i> ตั้งค่าบัญชี</a>
       </div>
-    </div>
+    </section>
+
+    <!-- SUMMARY -->
+    <nav class="my-stats" aria-label="สรุปบัญชี">
+      <a class="my-stat" href="#teams">
+        <span class="my-stat-icon"><i class="ti ti-users-group" aria-hidden="true"></i></span>
+        <span class="my-stat-body">
+          <span class="my-stat-label">ทีมของฉัน</span>
+          <strong><%= teams.length %> <small>ทีม</small></strong>
+          <span class="my-stat-sub"><%= teams.length ? 'อนุมัติแล้ว ' + teamsApproved + ' ทีม' : 'ยังไม่มีทีม' %></span>
+        </span>
+      </a>
+      <a class="my-stat<%= todo ? ' is-todo' : ' is-clear' %>" href="<%= todo ? '#teams' : '#history' %>">
+        <span class="my-stat-icon"><i class="ti <%= todo ? 'ti-wallet' : 'ti-circle-check' %>" aria-hidden="true"></i></span>
+        <span class="my-stat-body">
+          <span class="my-stat-label">รอชำระเงิน</span>
+          <strong><%= todo %> <small>รายการ</small></strong>
+          <span class="my-stat-sub"><%= reviewing ? 'รอตรวจสลิป ' + reviewing + ' รายการ' : (todo ? 'กดปุ่มชำระที่รายการเพื่อส่งสลิป' : 'ไม่มียอดค้างชำระ') %></span>
+        </span>
+      </a>
+      <a class="my-stat" href="#orders">
+        <span class="my-stat-icon"><i class="ti ti-shopping-cart" aria-hidden="true"></i></span>
+        <span class="my-stat-body">
+          <span class="my-stat-label">Pre-order</span>
+          <strong><%= orders.length %> <small>รายการ</small></strong>
+          <span class="my-stat-sub"><%= orders.length ? 'กำลังดำเนินการ ' + ordersOpen + ' รายการ' : 'ยังไม่มีคำสั่งซื้อ' %></span>
+        </span>
+      </a>
+    </nav>
 
     <%- include('../account/_flash') %>
 
     <% if (needPhone) { %>
       <div class="alert alert-warn"><i class="ti ti-phone"></i><span>ยังไม่มีเบอร์โทรในบัญชี <a href="/my/settings">เพิ่มเบอร์โทร</a> เพื่อให้ทีมงานติดต่อได้</span></div>
     <% } %>
-    <% if (todo) { %>
-      <div class="alert alert-info"><i class="ti ti-wallet"></i><span>มี <strong><%= todo %></strong> รายการที่ยังไม่ได้ชำระเงิน กดที่รายการเพื่อดูยอดและส่งสลิป</span></div>
-    <% } %>
 
     <div class="my-stack">
       <!-- TEAMS -->
-      <section class="card">
+      <section class="card" id="teams">
         <div class="card-head">
           <h2><i class="ti ti-users-group"></i> ทีมของฉัน</h2>
           <a class="btn btn-ghost btn-sm" href="/my/claim"><i class="ti ti-link"></i> เพิ่มทีมที่สมัครไว้แล้ว</a>
         </div>
         <% if (!teams.length) { %>
-          <div class="empty">
+          <div class="empty empty-cta">
             <i class="ti ti-users"></i>
-            ยังไม่มีทีมในบัญชีนี้<br>
-            <a href="/register">สมัครทีมใหม่</a> หรือ <a href="/my/claim">เพิ่มทีมที่เคยสมัครไว้</a> ด้วยรหัสทีม + เบอร์โทร
+            <strong>ยังไม่มีทีมในบัญชีนี้</strong>
+            <p>สมัครทีมใหม่ หรือเพิ่มทีมที่เคยสมัครไว้ก่อนมีระบบบัญชี ด้วยรหัสทีม + เบอร์โทรที่ใช้สมัคร</p>
+            <div class="empty-actions">
+              <a class="btn btn-primary btn-sm" href="/register"><i class="ti ti-pencil-plus"></i> สมัครทีมใหม่</a>
+              <a class="btn btn-ghost btn-sm" href="/my/claim"><i class="ti ti-link"></i> เพิ่มทีมที่สมัครไว้แล้ว</a>
+            </div>
           </div>
         <% } else { %>
           <ul class="row-list">
-            <% teams.forEach(function (t) { var TL = TEAM_LABEL[t.status] || TEAM_LABEL.pending; var PL = PAY_LABEL[t.payState]; %>
-              <li class="row-item">
-                <div>
+            <% teams.forEach(function (t) { var TL = TEAM_LABEL[t.status] || TEAM_LABEL.pending; var PL = PAY_LABEL[t.payState]; var url = '/my/teams/' + encodeURIComponent(t.id); %>
+              <li class="row-item is-link<%= t.status === 'rejected' ? ' is-muted' : '' %>">
+                <span class="row-icon t-<%= t.tier %>" aria-hidden="true"><i class="ti ti-robot"></i></span>
+                <div class="row-main">
                   <div class="row-title">
-                    <a href="/my/teams/<%= encodeURIComponent(t.id) %>"><%= t.name %></a>
+                    <a class="row-link" href="<%= url %>"><%= t.name %></a>
                     <span class="tier-tag t-<%= t.tier %>"><%= TIER_NAME[t.tier] || t.tier %></span>
                   </div>
-                  <div class="row-sub"><%= t.id %> · <%= t.institution %></div>
+                  <div class="row-sub"><span class="mono"><%= t.id %></span> · <%= t.institution %></div>
                   <div class="row-chips">
                     <span class="chip <%= TL.cls %>"><i class="ti <%= TL.icon %>"></i>ทีม: <%= TL.text %></span>
                     <% if (t.status !== 'rejected') { %><span class="chip <%= PL.cls %>"><i class="ti <%= PL.icon %>"></i>ค่าสมัคร: <%= PL.text %></span><% } %>
                   </div>
                 </div>
                 <div class="row-side">
-                  <% if (t.status !== 'rejected' && (t.payState === 'unpaid' || t.payState === 'rejected')) { %>
-                    <a class="btn btn-primary btn-sm" href="/my/teams/<%= encodeURIComponent(t.id) %>#pay"><i class="ti ti-upload"></i> ชำระ ฿<%= fmtMoney(pay.fee) %></a>
+                  <% if (t.status !== 'rejected' && unpaid(t.payState)) { %>
+                    <a class="btn btn-primary btn-sm" href="<%= url %>#pay"><i class="ti ti-upload"></i> ชำระ ฿<%= fmtMoney(pay.fee) %></a>
                   <% } %>
-                  <a class="btn btn-ghost btn-sm" href="/my/teams/<%= encodeURIComponent(t.id) %>">ดูรายละเอียด</a>
+                  <i class="ti ti-chevron-right row-chev" aria-hidden="true"></i>
                 </div>
               </li>
             <% }) %>
@@ -73,20 +117,31 @@
       </section>
 
       <!-- PRE-ORDERS -->
-      <section class="card">
+      <section class="card" id="orders">
         <div class="card-head">
           <h2><i class="ti ti-shopping-cart"></i> คำสั่งซื้อ Pre-order</h2>
           <a class="btn btn-ghost btn-sm" href="/preorder"><i class="ti ti-plus"></i> สั่งซื้อ</a>
         </div>
         <% if (!orders.length) { %>
-          <div class="empty"><i class="ti ti-package"></i>ยังไม่มีคำสั่งซื้อ</div>
+          <div class="empty empty-cta">
+            <i class="ti ti-package"></i>
+            <strong>ยังไม่มีคำสั่งซื้อ</strong>
+            <p>สั่งสนามไวนิลหรือไฟล์สนาม พร้อมชุดภารกิจ ไว้ฝึกซ้อมก่อนวันแข่ง</p>
+            <div class="empty-actions">
+              <a class="btn btn-ghost btn-sm" href="/preorder"><i class="ti ti-shopping-cart"></i> ดูสนามและชุดภารกิจ</a>
+            </div>
+          </div>
         <% } else { %>
           <ul class="row-list">
-            <% orders.forEach(function (o) { var OL = ORDER_LABEL[o.status] || ORDER_LABEL.pending; var PL = o.payState ? PAY_LABEL[o.payState] : null; %>
-              <li class="row-item">
-                <div>
-                  <div class="row-title"><a href="/my/orders/<%= o.id %>">คำสั่งซื้อ #<%= o.id %></a></div>
-                  <div class="row-sub"><%= fmtDate(o.created_at) %> · <%= o.school_name %> · ฿<%= fmtMoney(o.total_price) %></div>
+            <% orders.forEach(function (o) { var OL = ORDER_LABEL[o.status] || ORDER_LABEL.pending; var PL = o.payState ? PAY_LABEL[o.payState] : null; var url = '/my/orders/' + o.id; %>
+              <li class="row-item is-link<%= o.status === 'cancelled' ? ' is-muted' : '' %>">
+                <span class="row-icon is-order" aria-hidden="true"><i class="ti ti-package"></i></span>
+                <div class="row-main">
+                  <div class="row-title">
+                    <a class="row-link" href="<%= url %>">คำสั่งซื้อ #<%= o.id %></a>
+                    <span class="row-price">฿<%= fmtMoney(o.total_price) %></span>
+                  </div>
+                  <div class="row-sub"><%= fmtDate(o.created_at) %> · <%= o.school_name %></div>
                   <div class="row-chips">
                     <span class="chip <%= OL.cls %>"><i class="ti <%= OL.icon %>"></i><%= OL.text %></span>
                     <% if (PL) { %><span class="chip <%= PL.cls %>"><i class="ti <%= PL.icon %>"></i><%= PL.text %></span><% } %>
@@ -94,10 +149,10 @@
                   </div>
                 </div>
                 <div class="row-side">
-                  <% if (o.payState === 'unpaid' || o.payState === 'rejected') { %>
-                    <a class="btn btn-primary btn-sm" href="/my/orders/<%= o.id %>#pay"><i class="ti ti-upload"></i> ชำระเงิน</a>
+                  <% if (unpaid(o.payState)) { %>
+                    <a class="btn btn-primary btn-sm" href="<%= url %>#pay"><i class="ti ti-upload"></i> ชำระเงิน</a>
                   <% } %>
-                  <a class="btn btn-ghost btn-sm" href="/my/orders/<%= o.id %>">ดูรายละเอียด</a>
+                  <i class="ti ti-chevron-right row-chev" aria-hidden="true"></i>
                 </div>
               </li>
             <% }) %>
@@ -106,7 +161,7 @@
       </section>
 
       <!-- PAYMENT HISTORY -->
-      <section class="card">
+      <section class="card" id="history">
         <div class="card-head"><h2><i class="ti ti-receipt"></i> ประวัติการชำระเงิน</h2></div>
         <%- include('_history', { list: history, showItem: true }) %>
       </section>
