@@ -1,93 +1,173 @@
 <style>
-  .pm-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-  .pm-tabs a.on { background: #2563EB; color: #fff; border-color: #2563EB; }
-  .pm-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+  .pm-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+  .pm-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .pm-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pm-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #E2E8F0; background: #fff; color: #475569; border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; min-height: 34px; }
+  .pm-chip b { color: #94A3B8; }
+  .pm-chip.on { background: #0F172A; border-color: #0F172A; color: #fff; }
+  .pm-chip.on b { color: #CBD5E1; }
+  .pm-kinds .pm-chip { padding: 4px 10px; min-height: 30px; font-size: 12.5px; }
+  .pm-sum { background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; border-radius: 12px; padding: 10px 14px; font-size: 13.5px; margin-bottom: 12px; display: flex; gap: 8px; align-items: center; }
+  .pm-sum i { font-size: 18px; }
   .pm-list { display: flex; flex-direction: column; gap: 12px; }
-  .pm-item { display: grid; grid-template-columns: 120px minmax(0, 1fr) 230px; gap: 16px; padding: 14px; background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; }
+  .pm-item { display: grid; grid-template-columns: 112px minmax(0, 1fr) 240px; gap: 16px; padding: 14px; background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; }
   .pm-item.is-pending { border-left: 4px solid #F59E0B; }
   .pm-item.is-approved { border-left: 4px solid #16A34A; }
   .pm-item.is-rejected { border-left: 4px solid #DC2626; }
-  .pm-slip { display: block; width: 120px; height: 160px; border-radius: 8px; overflow: hidden; background: #F1F5F9; border: 1px solid #E2E8F0; }
-  .pm-slip img { width: 100%; height: 100%; object-fit: cover; }
-  .pm-amount { font-size: 22px; font-weight: 800; color: #0B2A6B; }
+  .pm-slip { position: relative; display: block; width: 112px; height: 150px; border-radius: 10px; overflow: hidden; background: #F1F5F9; border: 1px solid #E2E8F0; padding: 0; cursor: zoom-in; }
+  .pm-slip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pm-slip span { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, .65); color: #fff; font-size: 11px; font-weight: 700; padding: 4px; text-align: center; }
+  .pm-name { font-weight: 800; font-size: 15px; color: #0F172A; margin: 4px 0 2px; }
+  .pm-name small { color: #94A3B8; font-weight: 600; font-size: 12px; }
+  .pm-amount { font-size: 22px; font-weight: 800; color: #0B2A6B; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .pm-check { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; margin-left: 6px; vertical-align: middle; }
+  .pm-check.ok { background: #F0FDF4; color: #15803D; }
+  .pm-check.bad { background: #FEF2F2; color: #B91C1C; }
   .pm-meta { font-size: 13px; color: #475569; line-height: 1.7; }
   .pm-meta b { color: #0F172A; }
   .pm-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #EFF6FF; color: #1D4ED8; }
   .pm-tag.is-order { background: #FFF7ED; color: #C2410C; }
-  .pm-act form { margin-bottom: 8px; }
-  .pm-act textarea { width: 100%; min-height: 54px; padding: 6px 8px; border: 1px solid #E2E8F0; border-radius: 8px; font: inherit; font-size: 13px; resize: vertical; }
-  .pm-done { font-size: 13px; color: #475569; line-height: 1.6; }
+  .pm-act { display: flex; flex-direction: column; gap: 8px; }
+  .pm-act .btn { width: 100%; justify-content: center; min-height: 40px; }
+  .pm-ok { background: #16A34A !important; border-color: #16A34A !important; color: #fff !important; }
+  .pm-rj { color: #B91C1C !important; }
+  .pm-rjf { border: 1px solid #FECACA; background: #FEF2F2; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .pm-rjf[hidden] { display: none !important; }
+  .pm-rjf textarea { width: 100%; min-height: 60px; padding: 6px 8px; border: 1px solid #FECACA; border-radius: 8px; font: inherit; font-size: 13px; resize: vertical; background: #fff; }
+  .pm-quick { display: flex; flex-wrap: wrap; gap: 4px; }
+  .pm-quick button { border: 1px solid #FECACA; background: #fff; color: #B91C1C; border-radius: 99px; font: inherit; font-size: 11.5px; padding: 2px 8px; cursor: pointer; }
+  .pm-done { font-size: 13px; color: #475569; line-height: 1.6; background: #F8FAFC; border-radius: 10px; padding: 10px 12px; }
+  .pm-set { padding: 0 !important; }
+  .pm-set summary { list-style: none; cursor: pointer; padding: 14px 16px; display: flex; gap: 8px; align-items: flex-start; }
+  .pm-set summary::-webkit-details-marker { display: none; }
+  .pm-set summary .ti-chevron-down { margin-left: auto; color: #94A3B8; transition: transform .15s; }
+  .pm-set[open] summary .ti-chevron-down { transform: rotate(180deg); }
+  .pm-set form { padding: 0 16px 16px; }
   .pm-set .fi { width: 100%; }
   .pm-set label { display: block; margin: 10px 0 4px; font-size: 12px; font-weight: 700; color: #475569; }
-  @media (max-width: 1100px) { .pm-grid { grid-template-columns: 1fr; } }
-  @media (max-width: 760px) { .pm-item { grid-template-columns: 90px minmax(0, 1fr); } .pm-slip { width: 90px; height: 120px; } .pm-act { grid-column: 1 / -1; } }
+  .pm-bank { font-size: 12.5px; color: #475569; line-height: 1.6; margin-top: 2px; }
+  .pm-warn { margin: 0 16px 4px; font-size: 12px; color: #B45309; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; padding: 8px; }
+  .pm-nomatch { text-align: center; color: #94A3B8; font-size: 13.5px; padding: 16px; background: #fff; border: 1px dashed #E2E8F0; border-radius: 12px; }
+  .pm-lb { position: fixed; inset: 0; background: rgba(15, 23, 42, .85); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; }
+  .pm-lb[hidden] { display: none; }
+  .pm-lb img { max-width: min(560px, 100%); max-height: calc(100vh - 110px); border-radius: 10px; background: #fff; }
+  .pm-lb div { display: flex; gap: 8px; }
+  @media (max-width: 1100px) { .pm-grid { grid-template-columns: 1fr; } .pm-set { order: -1; } }
+  @media (max-width: 760px) {
+    .pm-item { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; }
+    .pm-slip { width: 88px; height: 118px; }
+    .pm-act { grid-column: 1 / -1; }
+    .pm-amount { font-size: 19px; }
+  }
 </style>
 
-<div class="page-hd">
-  <div class="pm-tabs">
-    <a href="/board/payments?status=pending" class="btn btn-secondary btn-sm <%= status === 'pending' ? 'on' : '' %>">รอตรวจ (<%= counts.pending || 0 %>)</a>
-    <a href="/board/payments?status=approved" class="btn btn-secondary btn-sm <%= status === 'approved' ? 'on' : '' %>">ผ่านแล้ว (<%= counts.approved || 0 %>)</a>
-    <a href="/board/payments?status=rejected" class="btn btn-secondary btn-sm <%= status === 'rejected' ? 'on' : '' %>">ไม่ผ่าน (<%= counts.rejected || 0 %>)</a>
-    <a href="/board/payments?status=all" class="btn btn-secondary btn-sm <%= status === 'all' ? 'on' : '' %>">ทั้งหมด</a>
-  </div>
-</div>
+<%- include('../partials/fin-nav') %>
 
 <%
   var fmt = function (d) { return d ? new Date(d).toLocaleString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }) : '-'; };
   var money = function (n) { return Number(n || 0).toLocaleString('th-TH', { maximumFractionDigits: 2 }); };
+  var TIER = { beginner: 'Beginner', intermediate: 'Intermediate', advance: 'Advance' };
+  var ORDER_ST = { pending: 'รอยืนยัน', confirmed: 'ยืนยันแล้ว', shipped: 'จัดส่งแล้ว', cancelled: 'ยกเลิก' };
+  var TEAM_ST = { pending: 'รออนุมัติ', approved: 'อนุมัติแล้ว', rejected: 'ไม่อนุมัติ' };
+  var nTeam = payments.filter(function (p) { return p.kind === 'team'; }).length;
+  var nOrder = payments.length - nTeam;
+  var pendSum = payments.filter(function (p) { return p.status === 'pending'; }).reduce(function (s, p) { return s + Number(p.amount || 0); }, 0);
+  var STS = [['pending', 'รอตรวจ', counts.pending || 0], ['approved', 'ผ่านแล้ว', counts.approved || 0], ['rejected', 'ไม่ผ่าน', counts.rejected || 0],
+             ['all', 'ทั้งหมด', (counts.pending || 0) + (counts.approved || 0) + (counts.rejected || 0)]];
 %>
 
 <div class="pm-grid">
-  <div class="pm-list">
-    <% if (!payments.length) { %>
-      <div class="card"><div class="empty"><i class="ti ti-receipt-off"></i>ไม่มีรายการ</div></div>
+  <div>
+    <div class="pm-head">
+      <div class="pm-chips" role="group" aria-label="สถานะสลิป">
+        <% STS.forEach(function (s) { %>
+          <a class="pm-chip<%= status === s[0] ? ' on' : '' %>" href="/board/payments?status=<%= s[0] %>"><%= s[1] %> <b><%= s[2] %></b></a>
+        <% }) %>
+      </div>
+      <% if (nTeam && nOrder) { %>
+        <div class="pm-chips pm-kinds" role="group" aria-label="ประเภท">
+          <button type="button" class="pm-chip on" data-k="">ทุกประเภท</button>
+          <button type="button" class="pm-chip" data-k="team">ค่าสมัคร <b><%= nTeam %></b></button>
+          <button type="button" class="pm-chip" data-k="preorder">Pre-order <b><%= nOrder %></b></button>
+        </div>
+      <% } %>
+    </div>
+
+    <% if (status === 'pending' && payments.length) { %>
+      <div class="pm-sum"><i class="ti ti-clock-hour-4"></i><span>รอตรวจ <b><%= payments.length %></b> รายการ · ยอดรวม <b>฿<%= money(pendSum) %></b> · เรียงจากส่งก่อน — เช็กยอดในบัญชีธนาคารก่อนกด "ผ่าน"</span></div>
     <% } %>
-    <% payments.forEach(function (p) { %>
-      <div class="pm-item is-<%= p.status %>">
-        <a class="pm-slip" href="<%= p.slip %>" target="_blank" rel="noopener" title="เปิดสลิปขนาดเต็ม"><img src="<%= p.slip %>" alt="สลิป #<%= p.id %>" loading="lazy"></a>
-        <div>
-          <% if (p.kind === 'team') { %>
-            <span class="pm-tag">ค่าสมัครทีม</span>
-            <div style="font-weight:800;margin:4px 0 2px"><%= p.team_name || '(ไม่พบทีม)' %> <span style="color:#94A3B8;font-weight:600"><%= p.team_id %></span></div>
-            <div class="pm-meta"><%= p.team_institution || '' %> · <%= p.team_tier || '' %> · สถานะทีม: <b><%= { pending: 'รอตรวจ', approved: 'อนุมัติแล้ว', rejected: 'ไม่อนุมัติ' }[p.team_status] || '-' %></b></div>
-          <% } else { %>
-            <span class="pm-tag is-order">Pre-order</span>
-            <div style="font-weight:800;margin:4px 0 2px">คำสั่งซื้อ #<%= p.preorder_id %> · <%= p.order_school || '' %></div>
-            <div class="pm-meta">ยอดคำสั่งซื้อ ฿<%= money(p.order_total) %> · สถานะ: <b><%= p.order_status || '-' %></b></div>
-          <% } %>
-          <div class="pm-amount">฿<%= money(p.amount) %></div>
-          <div class="pm-meta">
-            ผู้ส่ง: <b><%= p.account_name || '-' %></b> <%= p.account_phone ? '· ' + p.account_phone : '' %><br>
-            ส่งเมื่อ <%= fmt(p.created_at) %><% if (p.transfer_at) { %> · โอนตามสลิป <b><%= fmt(p.transfer_at) %></b><% } %>
+
+    <div class="pm-list">
+      <% if (!payments.length) { %>
+        <div class="card"><div class="empty"><i class="ti <%= status === 'pending' ? 'ti-circle-check' : 'ti-receipt-off' %>"></i><%= status === 'pending' ? 'ไม่มีสลิปรอตรวจ — ตรวจครบแล้ว' : 'ไม่มีรายการ' %></div></div>
+      <% } %>
+      <% payments.forEach(function (p) {
+           var expect = p.kind === 'team' ? Number(pay.fee || 0) : Number(p.order_total || 0);
+           var match = expect > 0 ? Math.abs(Number(p.amount || 0) - expect) < 0.01 : null; %>
+        <div class="pm-item is-<%= p.status %>" data-kind="<%= p.kind %>">
+          <button type="button" class="pm-slip" data-src="<%= p.slip %>" title="ดูสลิปขนาดใหญ่"><img src="<%= p.slip %>" alt="สลิป #<%= p.id %>" loading="lazy"><span><i class="ti ti-zoom-in"></i> ขยาย</span></button>
+          <div>
+            <% if (p.kind === 'team') { %>
+              <span class="pm-tag">ค่าสมัครทีม</span>
+              <div class="pm-name"><%= p.team_name || '(ไม่พบทีม)' %> <small><%= p.team_id %></small></div>
+              <div class="pm-meta"><%= p.team_institution || '' %><%= p.team_tier ? ' · ' + (TIER[p.team_tier] || p.team_tier) : '' %> · ทีม: <b><%= TEAM_ST[p.team_status] || '-' %></b></div>
+            <% } else { %>
+              <span class="pm-tag is-order">Pre-order</span>
+              <div class="pm-name">คำสั่งซื้อ #<%= p.preorder_id %> <small><%= p.order_school || '' %></small></div>
+              <div class="pm-meta">คำสั่งซื้อ: <b><%= ORDER_ST[p.order_status] || p.order_status || '-' %></b> · <a href="/board/preorders">ดูคำสั่งซื้อ</a></div>
+            <% } %>
+            <div class="pm-amount">฿<%= money(p.amount) %>
+              <% if (match === true) { %><span class="pm-check ok"><i class="ti ti-check"></i> ตรงยอด</span>
+              <% } else if (match === false) { %><span class="pm-check bad"><i class="ti ti-alert-triangle"></i> ไม่ตรงยอดเต็ม ฿<%= money(expect) %></span><% } %>
+            </div>
+            <div class="pm-meta">
+              ผู้ส่ง: <b><%= p.account_name || '-' %></b><%= p.account_phone ? ' · ' + p.account_phone : '' %><br>
+              ส่งเมื่อ <%= fmt(p.created_at) %><% if (p.transfer_at) { %> · โอนตามสลิป <b><%= fmt(p.transfer_at) %></b><% } %>
+            </div>
+          </div>
+          <div class="pm-act">
+            <% if (p.status === 'pending') { %>
+              <form method="POST" action="/board/payments/<%= p.id %>/approve" onsubmit="return confirm('ยืนยันว่ายอด ฿<%= money(p.amount) %> เข้าบัญชีแล้ว?')">
+                <input type="hidden" name="back_status" value="<%= status %>">
+                <button class="btn btn-primary btn-sm pm-ok"><i class="ti ti-check"></i> เงินเข้าแล้ว — ผ่าน</button>
+              </form>
+              <button type="button" class="btn btn-secondary btn-sm pm-rj" data-rj="<%= p.id %>"><i class="ti ti-x"></i> ไม่ผ่าน…</button>
+              <form method="POST" action="/board/payments/<%= p.id %>/reject" class="pm-rjf" id="rj-<%= p.id %>" hidden>
+                <input type="hidden" name="back_status" value="<%= status %>">
+                <div class="pm-quick">
+                  <button type="button">ยอดเงินไม่ครบ</button><button type="button">สลิปไม่ชัด</button><button type="button">ไม่พบยอดเงินเข้าบัญชี</button><button type="button">สลิปซ้ำ</button>
+                </div>
+                <textarea name="reason" placeholder="เหตุผล (ผู้สมัครจะเห็นข้อความนี้)" required maxlength="300"></textarea>
+                <button class="btn btn-sm" style="background:#DC2626;border-color:#DC2626;color:#fff"><i class="ti ti-send"></i> ยืนยันว่าไม่ผ่าน</button>
+              </form>
+            <% } else { %>
+              <div class="pm-done">
+                <b style="color:<%= p.status === 'approved' ? '#15803D' : '#B91C1C' %>"><%= p.status === 'approved' ? '✓ ผ่านแล้ว' : '✕ ไม่ผ่าน' %></b><br>
+                โดย <%= p.reviewer_name || '-' %> · <%= fmt(p.reviewed_at) %>
+                <% if (p.reject_reason) { %><br>เหตุผล: <%= p.reject_reason %><% } %>
+              </div>
+            <% } %>
           </div>
         </div>
-        <div class="pm-act">
-          <% if (p.status === 'pending') { %>
-            <form method="POST" action="/board/payments/<%= p.id %>/approve" onsubmit="return confirm('ยืนยันว่ายอดเงินเข้าบัญชีแล้ว?')">
-              <input type="hidden" name="back_status" value="<%= status %>">
-              <button class="btn btn-primary btn-sm" style="width:100%;background:#16A34A;border-color:#16A34A"><i class="ti ti-check"></i> เงินเข้าแล้ว — ผ่าน</button>
-            </form>
-            <form method="POST" action="/board/payments/<%= p.id %>/reject">
-              <input type="hidden" name="back_status" value="<%= status %>">
-              <textarea name="reason" placeholder="เหตุผลที่ไม่ผ่าน (ผู้สมัครจะเห็น) เช่น ยอดไม่ครบ / สลิปไม่ชัด" required maxlength="300"></textarea>
-              <button class="btn btn-secondary btn-sm" style="width:100%;color:#B91C1C"><i class="ti ti-x"></i> ไม่ผ่าน</button>
-            </form>
-          <% } else { %>
-            <div class="pm-done">
-              <b style="color:<%= p.status === 'approved' ? '#15803D' : '#B91C1C' %>"><%= p.status === 'approved' ? '✓ ผ่านแล้ว' : '✕ ไม่ผ่าน' %></b><br>
-              โดย <%= p.reviewer_name || '-' %><br><%= fmt(p.reviewed_at) %>
-              <% if (p.reject_reason) { %><br>เหตุผล: <%= p.reject_reason %><% } %>
-            </div>
-          <% } %>
-        </div>
-      </div>
-    <% }) %>
+      <% }) %>
+      <div class="pm-nomatch" id="pmNoMatch" hidden>ไม่มีรายการประเภทนี้</div>
+    </div>
   </div>
 
-  <div class="card pm-set" style="padding:16px">
-    <div style="font-weight:800;margin-bottom:4px"><i class="ti ti-building-bank"></i> บัญชีรับเงิน</div>
-    <div style="font-size:12px;color:#64748B">แสดงในหน้าชำระเงินของผู้สมัคร</div>
-    <% if (!pay.ready) { %><div style="margin-top:8px;font-size:12px;color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:8px">ยังไม่ได้กรอกบัญชี — ผู้สมัครจะยังส่งสลิปไม่ได้</div><% } %>
+  <details class="card pm-set" <%= pay.ready ? '' : 'open' %>>
+    <summary>
+      <i class="ti ti-building-bank" style="font-size:20px;color:#2563EB"></i>
+      <div>
+        <div style="font-weight:800">บัญชีรับเงิน</div>
+        <% if (pay.ready) { %>
+          <div class="pm-bank"><%= pay.bankName %> · <%= pay.accountNo %><br><%= pay.accountName %><br>ค่าสมัคร <b>฿<%= money(pay.fee) %></b>/ทีม</div>
+        <% } else { %>
+          <div class="pm-bank">แสดงในหน้าชำระเงินของผู้สมัคร</div>
+        <% } %>
+      </div>
+      <i class="ti ti-chevron-down"></i>
+    </summary>
+    <% if (!pay.ready) { %><div class="pm-warn">ยังไม่ได้กรอกบัญชี — ผู้สมัครจะยังส่งสลิปไม่ได้</div><% } %>
     <form method="POST" action="/board/payments/settings">
       <label>ค่าสมัครต่อทีม (บาท)</label><input class="fi" name="registration_fee" type="number" min="1" step="0.01" value="<%= pay.fee %>">
       <label>ธนาคาร</label><input class="fi" name="bank_name" placeholder="ธนาคารกสิกรไทย" value="<%= pay.bankName %>">
@@ -96,5 +176,51 @@
       <label>สาขา (ไม่บังคับ)</label><input class="fi" name="bank_branch" value="<%= pay.branch %>">
       <button class="btn btn-primary btn-sm" style="margin-top:12px;width:100%"><i class="ti ti-device-floppy"></i> บันทึก</button>
     </form>
+  </details>
+</div>
+
+<div class="pm-lb" id="pmLb" hidden role="dialog" aria-label="สลิป">
+  <img id="pmLbImg" alt="สลิป">
+  <div>
+    <a class="btn btn-secondary btn-sm" id="pmLbOpen" target="_blank" rel="noopener"><i class="ti ti-external-link"></i> เปิดในแท็บใหม่</a>
+    <button type="button" class="btn btn-primary btn-sm" id="pmLbClose"><i class="ti ti-x"></i> ปิด</button>
   </div>
 </div>
+
+<script>
+  (function () {
+    var lb = document.getElementById('pmLb'), img = document.getElementById('pmLbImg'), open = document.getElementById('pmLbOpen');
+    function close() { lb.hidden = true; img.removeAttribute('src'); }
+    document.querySelectorAll('.pm-slip').forEach(function (b) {
+      b.addEventListener('click', function () { img.src = open.href = b.getAttribute('data-src'); lb.hidden = false; });
+    });
+    document.getElementById('pmLbClose').addEventListener('click', close);
+    lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lb.hidden) close(); });
+
+    document.querySelectorAll('[data-rj]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var f = document.getElementById('rj-' + b.getAttribute('data-rj'));
+        f.hidden = !f.hidden;
+        if (!f.hidden) f.querySelector('textarea').focus();
+      });
+    });
+    document.querySelectorAll('.pm-quick button').forEach(function (q) {
+      q.addEventListener('click', function () {
+        var ta = q.closest('form').querySelector('textarea');
+        ta.value = ta.value.trim() ? ta.value.trim() + ' / ' + q.textContent : q.textContent;
+        ta.focus();
+      });
+    });
+
+    var kinds = document.querySelectorAll('.pm-kinds .pm-chip'), items = document.querySelectorAll('.pm-item'), none = document.getElementById('pmNoMatch');
+    kinds.forEach(function (c) {
+      c.addEventListener('click', function () {
+        var k = c.getAttribute('data-k'), shown = 0;
+        kinds.forEach(function (x) { x.classList.toggle('on', x === c); });
+        items.forEach(function (it) { var ok = !k || it.getAttribute('data-kind') === k; it.style.display = ok ? '' : 'none'; if (ok) shown++; });
+        none.hidden = shown > 0;
+      });
+    });
+  })();
+</script>

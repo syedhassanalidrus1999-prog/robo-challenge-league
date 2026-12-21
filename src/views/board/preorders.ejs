@@ -1,226 +1,215 @@
-<div class="page-hd">
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <a href="/board/preorders" class="btn btn-secondary btn-sm">ทั้งหมด</a>
-        <a href="/board/preorders?status=pending" class="btn btn-secondary btn-sm" style="color:#D97706">รอยืนยัน</a>
-        <a href="/board/preorders?status=confirmed" class="btn btn-secondary btn-sm"
-            style="color:#2563EB">ยืนยันแล้ว</a>
-        <a href="/board/preorders?status=shipped" class="btn btn-secondary btn-sm" style="color:#16A34A">จัดส่งแล้ว</a>
-    </div>
+<style>
+  .po-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .po-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .po-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #E2E8F0; background: #fff; color: #475569; border-radius: 99px; padding: 6px 12px; font-size: 13px; font-weight: 600; text-decoration: none; min-height: 34px; }
+  .po-chip b { color: #94A3B8; }
+  .po-chip.on { background: #0F172A; border-color: #0F172A; color: #fff; }
+  .po-chip.on b { color: #CBD5E1; }
+  .po-search { flex: 1 1 240px; position: relative; }
+  .po-search i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8; }
+  .po-search input { width: 100%; padding: 9px 12px 9px 34px; border: 1px solid #E2E8F0; border-radius: 10px; font: inherit; font-size: 14px; background: #fff; }
+  .po-list { display: flex; flex-direction: column; gap: 12px; }
+  .po-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; overflow: hidden; }
+  .po-card.is-pending { border-left: 4px solid #F59E0B; }
+  .po-card.is-confirmed { border-left: 4px solid #2563EB; }
+  .po-card.is-shipped { border-left: 4px solid #16A34A; }
+  .po-card.is-cancelled { border-left: 4px solid #CBD5E1; opacity: .8; }
+  .po-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 14px 16px 10px; }
+  .po-id { color: #94A3B8; font-size: 12px; font-weight: 700; }
+  .po-school { font-weight: 800; font-size: 15.5px; color: #0F172A; }
+  .po-sub { font-size: 12.5px; color: #64748B; }
+  .po-total { text-align: right; }
+  .po-total b { display: block; font-size: 19px; color: #0B2A6B; font-variant-numeric: tabular-nums; }
+  .po-body { display: grid; grid-template-columns: 1fr 1.3fr 1.3fr; gap: 16px; padding: 4px 16px 14px; }
+  .po-lbl { font-size: 11px; font-weight: 800; color: #94A3B8; text-transform: uppercase; letter-spacing: .02em; margin-bottom: 4px; }
+  .po-txt { font-size: 13px; color: #334155; line-height: 1.6; word-break: break-word; }
+  .po-item { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 2px 0; }
+  .po-item span:first-child { font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+  .po-item span:first-child::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: 0 0 auto; }
+  .po-item span:last-child { color: #64748B; font-variant-numeric: tabular-nums; }
+  .po-ship { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; border-radius: 99px; padding: 2px 8px; margin-bottom: 4px; }
+  .po-ship.del { background: #FFF7ED; color: #C2410C; }
+  .po-ship.pick { background: #F0FDF4; color: #15803D; }
+  .po-track { display: flex; gap: 4px; margin-top: 6px; }
+  .po-track input { flex: 1; min-width: 0; font-size: 12.5px; padding: 5px 8px; }
+  .po-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 16px; background: #F8FAFC; border-top: 1px solid #F1F5F9; }
+  .po-foot-l { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .po-pay { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; text-decoration: none; }
+  .po-pay.paid { background: #F0FDF4; color: #15803D; }
+  .po-pay.review { background: #FFFBEB; color: #B45309; }
+  .po-pay.bad { background: #FEF2F2; color: #B91C1C; }
+  .po-pay.none { background: #fff; color: #64748B; border: 1px dashed #CBD5E1; }
+  .po-steps { display: inline-flex; border: 1px solid #E2E8F0; border-radius: 10px; overflow: hidden; background: #fff; }
+  .po-steps button { border: 0; border-right: 1px solid #E2E8F0; background: #fff; color: #475569; font: inherit; font-size: 12.5px; font-weight: 700; padding: 7px 11px; cursor: pointer; min-height: 34px; }
+  .po-steps button:last-child { border-right: 0; }
+  .po-steps button:hover { background: #F1F5F9; }
+  .po-steps button.on { background: #0F172A; color: #fff; cursor: default; }
+  .po-steps button.x.on { background: #64748B; }
+  .po-steps button.x:not(.on) { color: #B91C1C; }
+  .po-del { background: #FEF2F2 !important; color: #DC2626 !important; border: 1px solid #FECDD3 !important; }
+  .po-nomatch { text-align: center; color: #94A3B8; font-size: 13.5px; padding: 16px; background: #fff; border: 1px dashed #E2E8F0; border-radius: 12px; }
+  @media (max-width: 900px) { .po-body { grid-template-columns: 1fr 1fr; } .po-body > div:last-child { grid-column: 1 / -1; } }
+  @media (max-width: 600px) {
+    .po-body { grid-template-columns: 1fr; }
+    .po-foot { flex-direction: column; align-items: stretch; }
+    .po-steps { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .po-steps button { padding: 8px 4px; font-size: 12px; }
+    .po-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; }
+    .po-chip { flex: 0 0 auto; }
+  }
+</style>
+
+<%- include('../partials/fin-nav') %>
+
+<%
+  var ITEM_NAME = { 'beginner-full': 'เซตสนาม Beginner', 'beginner-mat': 'แผ่นสนาม Beginner', 'beginner-field': 'ไฟล์สนาม Beginner', 'beginner-mission': 'ชิ้นส่วนภารกิจ Beginner',
+    'intermediate-full': 'เซตสนาม Intermediate', 'intermediate-mat': 'แผ่นสนาม Intermediate', 'intermediate-field': 'ไฟล์สนาม Intermediate', 'intermediate-mission': 'ชิ้นส่วนภารกิจ Intermediate',
+    'advance-full': 'เซตสนาม Advance', 'advance-mat': 'แผ่นสนาม Advance', 'advance-field': 'ไฟล์สนาม Advance', 'advance-mission': 'ชิ้นส่วนภารกิจ Advance' };
+  var TIER_C = { beginner: '#16A34A', intermediate: '#2563EB', advance: '#EA580C' };
+  var money = function (n) { return Number(n || 0).toLocaleString('th-TH', { maximumFractionDigits: 2 }); };
+  var total = Object.keys(counts).reduce(function (s, k) { return s + counts[k]; }, 0);
+  var STS = [['', 'ทั้งหมด', total], ['pending', 'รอยืนยัน', counts.pending || 0], ['confirmed', 'ยืนยันแล้ว', counts.confirmed || 0],
+             ['shipped', 'ส่งมอบแล้ว', counts.shipped || 0], ['cancelled', 'ยกเลิก', counts.cancelled || 0]];
+  var PAY = { approved: ['paid', 'ti-circle-check', 'ชำระแล้ว'], pending: ['review', 'ti-clock', 'สลิปรอตรวจ'], rejected: ['bad', 'ti-alert-circle', 'สลิปไม่ผ่าน'] };
+%>
+
+<div class="po-head">
+  <div class="po-chips" role="group" aria-label="สถานะคำสั่งซื้อ">
+    <% STS.forEach(function (s) { %>
+      <a class="po-chip<%= status === s[0] ? ' on' : '' %>" href="/board/preorders<%= s[0] ? '?status=' + s[0] : '' %>"><%= s[1] %> <b><%= s[2] %></b></a>
+    <% }) %>
+  </div>
+  <% if (preorders.length > 3) { %>
+    <div class="po-search"><i class="ti ti-search"></i><input type="search" id="poSearch" placeholder="ค้นหา โรงเรียน / ผู้ติดต่อ / เบอร์ / เลขที่คำสั่งซื้อ" autocomplete="off"></div>
+  <% } %>
 </div>
 
-<div class="card">
-    <div style="overflow-x:auto">
-        <table>
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>โรงเรียน</th>
-                    <th>ผู้ติดต่อ</th>
-                    <th>ที่อยู่</th>
-                    <th>สินค้าที่สั่ง</th>
-                    <th>ยอดรวม</th>
-                    <th>สถานะ</th>
-                    <th>วันที่</th>
-                    <th>ใบเสร็จ</th>
-                    <th>จัดการ</th>
-                </tr>
-            </thead>
-            <tbody>
-                <% if (preorders.length===0) { %>
-                    <tr>
-                        <td colspan="8">
-                            <div class="empty"><i class="ti ti-inbox"></i>ยังไม่มี Pre-order</div>
-                        </td>
-                    </tr>
-                    <% } %>
-                        <% preorders.forEach(function(p) { var parsedItems={}; try { parsedItems=p.items_json ?
-                            JSON.parse(p.items_json) : {}; } catch(e) { parsedItems={}; } var
-                            itemKeys=Object.keys(parsedItems); function getItemName(k) { var names={ 'beginner-full'
-                            : 'เซตสนาม Beginner' ,'beginner-mat' : 'แผ่นสนาม Beginner' , 'beginner-field' : 'ไฟล์สนาม Beginner' , 'beginner-mission'
-                            : 'ชิ้นส่วนภารกิจ Beginner' , 'intermediate-full' : 'เซตสนาม Intermediate'
-                            , 'intermediate-mat' : 'แผ่นสนาม Intermediate' , 'intermediate-field' : 'ไฟล์สนาม Intermediate' , 'intermediate-mission'
-                            : 'ชิ้นส่วนภารกิจ Intermediate' , 'advance-full' : 'เซตสนาม Advance' ,'advance-mat' : 'แผ่นสนาม Advance' , 'advance-field'
-                            : 'ไฟล์สนาม Advance' , 'advance-mission' : 'ชิ้นส่วนภารกิจ Advance' }; return names[k] || k;
-                            } function getItemColor(k) { var colors={ 'beginner-full' : '#16A34A' , 'beginner-mat' : '#FBBF24' , 'beginner-field'
-                            : '#7C3AED' , 'beginner-mission' : '#EA580C' , 'intermediate-full' : '#2563EB'
-                            , 'intermediate-mat' : '#FBBF24' , 'intermediate-field' : '#7C3AED' , 'intermediate-mission' : '#EA580C' , 'advance-full'
-                            : '#EA580C' , 'advance-mat' : '#FBBF24' , 'advance-field' : '#7C3AED' , 'advance-mission' : '#EA580C' }; return
-                            colors[k] || '#475569' ; } %>
-                            <tr>
-                                <td style="color:#94A3B8;font-size:12px">#<%= p.id %>
-                                </td>
-                                <td>
-                                    <div style="font-weight:700">
-                                        <%= p.school_name %>
-                                    </div>
-                                    <% if (p.province) { %>
-                                        <div style="font-size:11px;color:#94A3B8">
-                                            <%= p.province %>
-                                        </div>
-                                        <% } %>
-                                </td>
-                                
-                                <td>
-                                    <div style="font-size:13px">
-                                        <%= p.contact_name %>
-                                    </div>
-                                    <div style="font-size:11px;color:#94A3B8">
-                                        <%= p.phone %>
-                                    </div>
-                                    <% if (p.email) { %>
-                                        <div style="font-size:11px;color:#94A3B8">
-                                            <%= p.email %>
-                                        </div>
-                                        <% } %>
-                                </td>
-                                <td style="font-size:12px;min-width:180px">
-                                    <% if (p.address) { %>
-                                        <div>
-                                            <%= p.address %>
-                                        </div>
-                                        <% } %>
-                                            <% if (p.district || p.province) { %>
-                                                <div style="color:#64748B">
-                                                    <%= [p.district, p.province, p.zipcode].filter(Boolean).join(' ') %>
-                                        </div>
-                                    <% } %>
-                                    <% if (!p.address && !p.province) { %>
-                                        <span style="color:#CBD5E1">—</span>
-                                    <% } %>
-                                </td>
-                                <td style="min-width:200px">
-                                    <% if (itemKeys.length> 0) { %>
-                                        <% itemKeys.forEach(function(k) { %>
-                                            <div style="display:flex;align-items:center;gap:4px;margin-bottom:4px">
-                                                <span
-                                                    style="font-size:12px;font-weight:700;color:<%= getItemColor(k) %>">
-                                                    <%= getItemName(k) %>
-                                                </span>
-                                                <span style="font-size:11px;color:#94A3B8">x <%= parsedItems[k] %>
-                                                        </span>
-                                            </div>
-                                            <% }); %>
-                                                <% } else { %>
-                                                    <span style="color:#CBD5E1">-</span>
-                                                    <% } %>
-                                    <div style="margin-top:6px;padding-top:6px;border-top:1px solid #F1F5F9">
-                                        <% if (p.shipping_method==='delivery' ) { %>
-                                            <span
-                                                style="font-size:11px;background:#FFF7ED;color:#EA580C;border:1px solid #FED7AA;border-radius:999px;padding:2px 8px;font-weight:700">
-                                                <i class="ti ti-truck"></i> จัดส่ง
-                                            </span>
-                                            <% } else { %>
-                                                <span
-                                                    style="font-size:11px;background:#F0FDF4;color:#16A34A;border:1px solid #BBF7D0;border-radius:999px;padding:2px 8px;font-weight:700">
-                                                    <i class="ti ti-walking"></i> รับเอง
-                                                </span>
-                                                <% } %>
-                                    </div>
-                                </td>
-                                <td style="font-weight:700;color:#2563EB">
-                                    <%= (p.total_price || 0).toLocaleString() %> B
-                                </td>
-                                
-                                <td>
-                                    <% if (p.status==='pending' ) { %>
-                                        <span class="badge badge-blue badge-dot">รอยืนยัน</span>
-                                        <% } else if (p.status==='confirmed' ) { %>
-                                            <span class="badge badge-green badge-dot">ยืนยันแล้ว</span>
-                                            <% } else if (p.status==='shipped' ) { %>
-                                                <span class="badge"
-                                                    style="background:#F0FDF4;color:#16A34A">จัดส่งแล้ว</span>
-                                                <% } else { %>
-                                                    <span class="badge badge-red badge-dot">ยกเลิก</span>
-                                                    <% if (p.cancelled_by === 'customer') { %><div style="font-size:11px;color:#94A3B8;margin-top:3px">ผู้สั่งยกเลิกเอง</div><% } %>
-                                                    <% } %>
-                                </td>
-                                <td style="font-size:12px;color:#64748B">
-                                    <%= new Date(p.created_at).toLocaleDateString('th-TH',
-                                        {day:'numeric',month:'short',year:'numeric'}) %>
-                                </td>
-                            <td>
-                                <% if (p.receipt==='yes' ) { %>
-                                    <button type="button" onclick="openReceiptModal(this)" data-name="<%= p.receipt_name || '' %>"
-                                        data-address="<%= p.receipt_address || '' %>" data-zipcode="<%= p.receipt_zipcode || '' %>"
-                                        data-tax="<%= p.receipt_tax_id || '' %>" class="btn btn-sm"
-                                        style="background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE">
-                                        <i class="ti ti-receipt"></i> ดูใบเสร็จ
-                                    </button>
-                                    <% } else { %>
-                                        <span style="color:#94A3B8;font-size:12px">ไม่รับ</span>
-                                        <% } %>
-                            </td>
-                                <td>
-                                    <div style="display:flex;align-items:center;gap:6px">
-                                        <form method="POST" action="/board/preorders/<%= p.id %>/status">
-                                            <select name="status" class="fi" style="font-size:12px;padding:4px 8px;width:auto"
-                                                onchange="this.form.submit()">
-                                                <option value="pending" <%=p.status==='pending' ?'selected':'' %>>รอยืนยัน</option>
-                                                <option value="confirmed" <%=p.status==='confirmed' ?'selected':'' %>>ยืนยันแล้ว</option>
-                                                <option value="shipped" <%=p.status==='shipped' ?'selected':'' %>>จัดส่งแล้ว</option>
-                                                <option value="cancelled" <%=p.status==='cancelled' ?'selected':'' %>>ยกเลิก</option>
-                                            </select>
-                                        </form>
-                                        <form method="POST" action="/board/preorders/<%= p.id %>/tracking" style="display:flex;gap:4px">
-                                            <input name="tracking_no" class="fi" placeholder="เลขพัสดุ" value="<%= p.tracking_no || '' %>"
-                                                style="font-size:12px;padding:4px 8px;width:120px" maxlength="60">
-                                            <button type="submit" class="btn btn-secondary btn-sm" title="บันทึกเลขพัสดุ (ผู้สั่งเห็นในบัญชีของตัวเอง)"><i class="ti ti-truck"></i></button>
-                                        </form>
-                                        <form method="POST" action="/board/preorders/<%= p.id %>?_method=DELETE"
-                                            onsubmit="return confirm('ลบ Pre-order #<%= p.id %> ใช่ไหม?')">
-                                            <button type="submit" class="btn btn-sm"
-                                                style="background:#FEF2F2;color:#DC2626;border:1px solid #FECDD3;white-space:nowrap">
-                                                <i class="ti ti-trash"></i>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                                
-                            </tr>
-                            <% }); %>
-            </tbody>
-        </table>
+<div class="po-list">
+  <% if (!preorders.length) { %>
+    <div class="card"><div class="empty"><i class="ti ti-inbox"></i><%= status ? 'ไม่มีคำสั่งซื้อในสถานะนี้' : 'ยังไม่มี Pre-order' %></div></div>
+  <% } %>
+
+  <% preorders.forEach(function (p) {
+       var items = {}; try { items = p.items_json ? JSON.parse(p.items_json) : {}; } catch (e) { items = {}; }
+       var keys = Object.keys(items);
+       var isDel = p.shipping_method === 'delivery';
+       var pay = PAY[p.pay_status] || ['none', 'ti-receipt-off', 'ยังไม่ส่งสลิป'];
+       var search = ['#' + p.id, p.id, p.school_name, p.contact_name, p.phone, p.email, p.province].filter(Boolean).join(' ').toLowerCase(); %>
+    <div class="po-card is-<%= p.status %>" data-search="<%= search %>">
+      <div class="po-top">
+        <div>
+          <div class="po-id">#<%= p.id %> · <%= new Date(p.created_at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Bangkok' }) %>
+            <% if (p.status === 'cancelled' && p.cancelled_by === 'customer') { %> · <span style="color:#B91C1C">ผู้สั่งยกเลิกเอง</span><% } %></div>
+          <div class="po-school"><%= p.school_name %></div>
+          <% if (p.province) { %><div class="po-sub"><%= p.province %></div><% } %>
+        </div>
+        <div class="po-total"><span class="po-sub">ยอดรวม</span><b>฿<%= money(p.total_price) %></b></div>
+      </div>
+
+      <div class="po-body">
+        <div>
+          <div class="po-lbl">ผู้ติดต่อ</div>
+          <div class="po-txt"><b><%= p.contact_name %></b><br>
+            <% if (p.phone) { %><a href="tel:<%= p.phone %>"><%= p.phone %></a><br><% } %>
+            <% if (p.email) { %><span style="color:#64748B"><%= p.email %></span><% } %></div>
+        </div>
+        <div>
+          <div class="po-lbl">สินค้า</div>
+          <% if (keys.length) { keys.forEach(function (k) { %>
+            <div class="po-item" style="--c:<%= TIER_C[k.split('-')[0]] || '#94A3B8' %>"><span><%= ITEM_NAME[k] || k %></span><span>× <%= items[k] %></span></div>
+          <% }) } else { %><div class="po-txt" style="color:#CBD5E1">—</div><% } %>
+        </div>
+        <div>
+          <div class="po-lbl">การรับสินค้า</div>
+          <span class="po-ship <%= isDel ? 'del' : 'pick' %>"><i class="ti <%= isDel ? 'ti-truck' : 'ti-walking' %>"></i> <%= isDel ? 'จัดส่ง' : 'รับเอง' %></span>
+          <% if (isDel) { %>
+            <div class="po-txt"><%= [p.address, p.district, p.province, p.zipcode].filter(Boolean).join(' ') || '—' %></div>
+            <% if (p.status !== 'cancelled') { %>
+              <form method="POST" action="/board/preorders/<%= p.id %>/tracking" class="po-track">
+                <input type="hidden" name="back_status" value="<%= status %>">
+                <input name="tracking_no" class="fi" placeholder="เลขพัสดุ (ผู้สั่งเห็นในบัญชี)" value="<%= p.tracking_no || '' %>" maxlength="60">
+                <button type="submit" class="btn btn-secondary btn-sm" title="บันทึกเลขพัสดุ"><i class="ti ti-device-floppy"></i></button>
+              </form>
+            <% } else if (p.tracking_no) { %><div class="po-sub">เลขพัสดุ: <%= p.tracking_no %></div><% } %>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="po-foot">
+        <div class="po-foot-l">
+          <% if (p.pay_status === 'pending') { %>
+            <a class="po-pay review" href="/board/payments?status=pending"><i class="ti <%= pay[1] %>"></i> <%= pay[2] %> — ไปตรวจ</a>
+          <% } else { %>
+            <span class="po-pay <%= pay[0] %>" title="<%= p.pay_reason ? 'เหตุผล: ' + p.pay_reason : '' %>"><i class="ti <%= pay[1] %>"></i> <%= pay[2] %></span>
+          <% } %>
+          <% if (p.receipt === 'yes') { %>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="openReceiptModal(this)" data-name="<%= p.receipt_name || '' %>"
+              data-address="<%= p.receipt_address || '' %>" data-zipcode="<%= p.receipt_zipcode || '' %>" data-tax="<%= p.receipt_tax_id || '' %>">
+              <i class="ti ti-file-invoice"></i> ขอใบเสร็จ</button>
+          <% } %>
+        </div>
+        <div class="po-foot-l">
+          <form method="POST" action="/board/preorders/<%= p.id %>/status" class="po-steps" aria-label="สถานะคำสั่งซื้อ #<%= p.id %>">
+            <input type="hidden" name="back_status" value="<%= status %>">
+            <% [['pending', 'รอยืนยัน'], ['confirmed', 'ยืนยัน'], ['shipped', isDel ? 'จัดส่งแล้ว' : 'ส่งมอบแล้ว'], ['cancelled', 'ยกเลิก']].forEach(function (s) { var on = p.status === s[0]; %>
+              <button type="submit" name="status" value="<%= s[0] %>" class="<%= s[0] === 'cancelled' ? 'x' : '' %><%= on ? ' on' : '' %>"
+                <%- on ? 'disabled aria-pressed="true"' : (s[0] === 'cancelled' ? 'onclick="return confirm(\'ยกเลิกคำสั่งซื้อ #' + p.id + ' ใช่ไหม?\')"' : '') %>><%= s[1] %></button>
+            <% }) %>
+          </form>
+          <form method="POST" action="/board/preorders/<%= p.id %>?_method=DELETE" onsubmit="return confirm('ลบคำสั่งซื้อ #<%= p.id %> ถาวรใช่ไหม?\nถ้าแค่ไม่ดำเนินการต่อ ให้กด &quot;ยกเลิก&quot; แทน')">
+            <button type="submit" class="btn btn-sm po-del" title="ลบถาวร"><i class="ti ti-trash"></i></button>
+          </form>
+        </div>
+      </div>
     </div>
+  <% }) %>
+  <div class="po-nomatch" id="poNoMatch" hidden><i class="ti ti-search-off"></i> ไม่พบคำสั่งซื้อที่ตรงกับคำค้น</div>
 </div>
 
 <div id="receiptModal"
-    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:center;justify-content:center">
-    <div
-        style="background:#fff;border-radius:16px;padding:24px;width:min(420px,90vw);box-shadow:0 20px 50px rgba(0,0,0,.2)">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-            <div style="font-size:16px;font-weight:700"><i class="ti ti-receipt"></i> ข้อมูลใบเสร็จ</div>
-            <button onclick="document.getElementById('receiptModal').style.display='none'"
-                style="border:0;background:none;font-size:20px;cursor:pointer;color:#64748B">✕</button>
-        </div>
-        <div style="font-size:11px;font-weight:800;color:#475569">ชื่อในใบเสร็จ</div>
-        <div id="r_name" style="font-size:14px;font-weight:600;padding:6px 0 12px"></div>
-        <div style="font-size:11px;font-weight:800;color:#475569">ที่อยู่</div>
-        <div id="r_address" style="font-size:14px;padding:6px 0 12px;line-height:1.6"></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-            <div>
-                <div style="font-size:11px;font-weight:800;color:#475569">รหัสไปรษณีย์</div>
-                <div id="r_zipcode" style="font-size:14px;padding:6px 0"></div>
-            </div>
-            <div>
-                <div style="font-size:11px;font-weight:800;color:#475569">เลขผู้เสียภาษี</div>
-                <div id="r_tax_id" style="font-size:14px;padding:6px 0"></div>
-            </div>
-        </div>
+  style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:16px;padding:24px;width:min(420px,90vw);box-shadow:0 20px 50px rgba(0,0,0,.2)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div style="font-size:16px;font-weight:700"><i class="ti ti-file-invoice"></i> ข้อมูลออกใบเสร็จ</div>
+      <button onclick="document.getElementById('receiptModal').style.display='none'"
+        style="border:0;background:none;font-size:20px;cursor:pointer;color:#64748B" aria-label="ปิด">✕</button>
     </div>
+    <div style="font-size:11px;font-weight:800;color:#475569">ชื่อในใบเสร็จ</div>
+    <div id="r_name" style="font-size:14px;font-weight:600;padding:6px 0 12px"></div>
+    <div style="font-size:11px;font-weight:800;color:#475569">ที่อยู่</div>
+    <div id="r_address" style="font-size:14px;padding:6px 0 12px;line-height:1.6"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div>
+        <div style="font-size:11px;font-weight:800;color:#475569">รหัสไปรษณีย์</div>
+        <div id="r_zipcode" style="font-size:14px;padding:6px 0"></div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:800;color:#475569">เลขผู้เสียภาษี</div>
+        <div id="r_tax_id" style="font-size:14px;padding:6px 0"></div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
-   function openReceiptModal(btn) {
-        document.getElementById('r_name').textContent = btn.getAttribute('data-name') || '—';
-        document.getElementById('r_address').textContent = btn.getAttribute('data-address') || '—';
-        document.getElementById('r_zipcode').textContent = btn.getAttribute('data-zipcode') || '—';
-        document.getElementById('r_tax_id').textContent = btn.getAttribute('data-tax') || '—';
-        var modal = document.getElementById('receiptModal');
-        modal.style.display = 'flex';
-    }
-
-    // ปิดเมื่อคลิก background
-    document.getElementById('receiptModal').addEventListener('click', function (e) {
-        if (e.target === this) this.style.display = 'none';
+  function openReceiptModal(btn) {
+    document.getElementById('r_name').textContent = btn.getAttribute('data-name') || '—';
+    document.getElementById('r_address').textContent = btn.getAttribute('data-address') || '—';
+    document.getElementById('r_zipcode').textContent = btn.getAttribute('data-zipcode') || '—';
+    document.getElementById('r_tax_id').textContent = btn.getAttribute('data-tax') || '—';
+    document.getElementById('receiptModal').style.display = 'flex';
+  }
+  document.getElementById('receiptModal').addEventListener('click', function (e) {
+    if (e.target === this) this.style.display = 'none';
+  });
+  (function () {
+    var input = document.getElementById('poSearch');
+    if (!input) return;
+    var cards = document.querySelectorAll('.po-card'), none = document.getElementById('poNoMatch');
+    input.addEventListener('input', function () {
+      var q = input.value.trim().toLowerCase(), shown = 0;
+      cards.forEach(function (c) { var ok = !q || c.getAttribute('data-search').indexOf(q) !== -1; c.style.display = ok ? '' : 'none'; if (ok) shown++; });
+      none.hidden = shown > 0;
     });
+  })();
 </script>

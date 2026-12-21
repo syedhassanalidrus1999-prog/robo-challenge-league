@@ -608,21 +608,33 @@ router.post("/settings", requireLogin, requireAdmin, async (req, res) => {
 // PRE-ORDERS
 // ============================================================================
 
+const PREORDER_STATUSES = ["pending", "confirmed", "shipped", "cancelled"];
+
+// back to the list the admin was looking at
+function preorderBack(req) {
+  const st = req.body && req.body.back_status;
+  return "/board/preorders" + (PREORDER_STATUSES.includes(st) ? "?status=" + st : "");
+}
+
 router.get("/preorders", requireLogin, requireAdmin, async (req, res) => {
-  const status = req.query.status || "";
+  const status = PREORDER_STATUSES.includes(req.query.status) ? req.query.status : "";
 
   try {
-    let sql = "SELECT * FROM preorders";
-    const params = [];
-
-    if (status) {
-      sql += " WHERE status = $1";
-      params.push(status);
-    }
-
-    sql += " ORDER BY created_at DESC";
-
-    const result = await query(sql, params);
+    await require("../utils/accounts").ensureAccountTables();
+    const result = await query(
+      `SELECT o.*, pay.status AS pay_status, pay.id AS pay_id, pay.reject_reason AS pay_reason
+         FROM preorders o
+         LEFT JOIN LATERAL (
+           SELECT id, status, reject_reason FROM payments
+            WHERE kind = 'preorder' AND preorder_id = o.id
+            ORDER BY CASE status WHEN 'approved' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END, created_at DESC
+            LIMIT 1) pay ON TRUE
+        WHERE ($1 = '' OR o.status = $1)
+        ORDER BY o.created_at DESC`,
+      [status],
+    );
+    const counts = (await query("SELECT status, COUNT(*)::int n FROM preorders GROUP BY status", [])).rows
+      .reduce((o, x) => ((o[x.status] = x.n), o), {});
 
     res.render("board/preorders", {
       title: "Pre-order สนาม",
@@ -631,6 +643,7 @@ router.get("/preorders", requireLogin, requireAdmin, async (req, res) => {
       activeTier: "",
       preorders: result.rows,
       status,
+      counts,
     });
   } catch (err) {
     console.error(err);
@@ -644,6 +657,10 @@ router.post(
   requireLogin,
   requireAdmin,
   async (req, res) => {
+    if (!PREORDER_STATUSES.includes(req.body.status)) {
+      req.flash("error", "สถานะไม่ถูกต้อง");
+      return res.redirect(preorderBack(req));
+    }
     try {
       // cancelled by the team → record it; any other status clears the cancel record
       await query(
@@ -653,13 +670,13 @@ router.post(
          WHERE id = $2`,
         [req.body.status, req.params.id],
       );
-      req.flash("success", "อัปเดตสถานะแล้ว");
+      req.flash("success", "อัปเดตสถานะคำสั่งซื้อ #" + req.params.id + " แล้ว");
     } catch (err) {
       console.error(err);
       req.flash("error", "อัปเดตสถานะไม่ได้");
     }
 
-    res.redirect("/board/preorders");
+    res.redirect(preorderBack(req));
   },
 );
 
@@ -678,7 +695,7 @@ router.post(
       console.error(err);
       req.flash("error", "บันทึกเลขพัสดุไม่ได้");
     }
-    res.redirect("/board/preorders");
+    res.redirect(preorderBack(req));
   },
 );
 

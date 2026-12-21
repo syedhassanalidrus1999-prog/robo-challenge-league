@@ -260,6 +260,8 @@ body:has(> .layout) { background: var(--adm-bg); }
 .layout .wn-tab:hover { background: #F1F5F9; }
 .layout .wn-tab.on { background: #EFF6FF; color: #1D4ED8; }
 .layout .wn-tab.on i { color: var(--adm-blue); }
+.layout .wn-tab .fn-n { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: #FEF3C7; color: #B45309; font-size: 11.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.layout .wn-tab .fn-n.is-urgent { background: #FEE2E2; color: #B91C1C; }
 .layout .wn-view { flex: 0 0 auto; }
 @media (max-width: 700px) {
   .layout .wn-bar { flex-direction: column; align-items: stretch; }
