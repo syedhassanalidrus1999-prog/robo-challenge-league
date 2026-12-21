@@ -97,6 +97,10 @@
                     <div class="fl">คำบรรยาย (ไม่บังคับ · ใช้กับทุกรูปที่อัปโหลดรอบนี้ แก้ทีละรูปได้ภายหลัง)</div>
                     <input class="fi" type="text" name="caption" maxlength="200" placeholder="เช่น บรรยากาศรอบชิงชนะเลิศ รุ่น Advance">
                 </div>
+                <div class="fg">
+                    <div class="fl">Caption in English (ไม่บังคับ · แสดงเมื่อผู้ชมเลือก EN ถ้าเว้นว่างจะใช้คำบรรยายภาษาไทย)</div>
+                    <input class="fi" type="text" name="caption_en" maxlength="200" lang="en" placeholder="e.g. The Advance final">
+                </div>
                 <button type="submit" class="btn btn-primary">
                     <i class="ti ti-upload"></i> อัปโหลดรูป
                 </button>
@@ -122,6 +126,7 @@
                             <div class="gl-body">
                                 <form id="<%= formId %>" method="POST" action="/board/gallery/<%= p.id %>/update" enctype="multipart/form-data" style="display:grid;gap:8px;margin:0">
                                     <input class="fi" type="text" name="caption" maxlength="200" value="<%= p.caption || '' %>" placeholder="คำบรรยาย (ไม่บังคับ)">
+                                    <input class="fi" type="text" name="caption_en" maxlength="200" value="<%= p.caption_en || '' %>" placeholder="Caption in English (optional)" lang="en">
                                     <input class="gl-file" type="file" name="photo" accept="image/png,image/jpeg,image/webp" title="เปลี่ยนรูป">
                                 </form>
                                 <div class="gl-actions">

@@ -3954,7 +3954,7 @@
           <div>
             <div class="hero-info-label"><%= T('สถานที่จัดการแข่งขัน', 'Venue') %></div>
             <% if (eventDateLabel) { %>
-              <div class="hero-info-value"><%= eventDateLabel %></div>
+              <div class="hero-info-value"><%= (EN && typeof eventDateLabelEn !== 'undefined' && eventDateLabelEn) || eventDateLabel %></div>
               <a class="hero-info-link" href="<%= mapHref %>" target="_blank" rel="noopener">
                 <i class="ti ti-map-2"></i> <%= T('ดูแผนที่', 'View map') %>
               </a>
@@ -4686,7 +4686,7 @@
             <div class="faq-head">
               <div class="section-label"><%= T('คำถามที่พบบ่อย', 'Frequently asked questions') %></div>
               <h2 class="section-title" id="faqTitle">FAQ</h2>
-              <p class="section-sub"><%= T('รวมคำถามเรื่องการสมัคร การชำระเงิน และการแข่งขัน', 'Questions about registration, payment and the competition. Answers are in Thai for now.') %></p>
+              <p class="section-sub"><%= T('รวมคำถามเรื่องการสมัคร การชำระเงิน และการแข่งขัน', 'Questions about registration, payment and the competition.' + (FAQ.some(function (it) { return it.thai; }) ? ' Some answers are in Thai for now.' : '')) %></p>
             </div>
             <div class="faq-help">
               <h3 class="faq-help-title"><%= T('ยังมีคำถามอื่น?', 'Still have a question?') %></h3>
@@ -4700,7 +4700,7 @@
 
           <div class="faq-list">
             <% FAQ.forEach(function (it, i) { %>
-              <details class="faq-item"<%= i === 0 ? ' open' : '' %><%- EN ? ' lang="th"' : '' %>>
+              <details class="faq-item"<%= i === 0 ? ' open' : '' %><%- it.thai ? ' lang="th"' : '' %>>
                 <summary class="faq-q"><span><%= it.question %></span><i class="faq-icon" aria-hidden="true"></i></summary>
                 <div class="faq-a"><%- faqAnswer(it.answer) %></div>
               </details>

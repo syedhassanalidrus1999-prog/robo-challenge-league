@@ -43,6 +43,11 @@
     .fq-fields { display: grid; gap: 8px; min-width: 0; }
     .fq-fields .fi { width: 100%; }
     .fq-fields textarea.fi { min-height: 84px; resize: vertical; line-height: 1.6; font-family: inherit; }
+    .fq-en { display: grid; gap: 8px; padding: 10px; border: 1px dashed #CBD5E1; border-radius: 8px; background: #F8FAFC; }
+    .fq-en-label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #475569; }
+    .fq-en-label small { font-weight: 500; color: #94A3B8; }
+    .fq-en-tag { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: #DCFCE7; color: #15803D; }
+    .fq-en-tag.is-missing { background: #FEF3C7; color: #B45309; }
     .fq-pub { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #334155; }
 
     .fq-actions { display: flex; flex-direction: column; gap: 6px; }
@@ -75,7 +80,8 @@
         คำถามในส่วน "FAQ · คำถามที่พบบ่อย" บนหน้าแรก (ต่อจากประเภทการแข่งขัน) ·
         <a href="/#faq" target="_blank">เปิดหน้าแรก</a><br>
         เอาเครื่องหมายออกจาก "แสดงบนหน้าแรก" เพื่อซ่อนชั่วคราวโดยไม่ต้องลบ ·
-        คำตอบขึ้นบรรทัดใหม่ได้ และลิงก์ที่ขึ้นต้นด้วย https:// จะกดได้บนหน้าแรก
+        คำตอบขึ้นบรรทัดใหม่ได้ และลิงก์ที่ขึ้นต้นด้วย https:// จะกดได้บนหน้าแรก<br>
+        ภาษาอังกฤษ (ไม่บังคับ): ใส่ทั้งคำถามและคำตอบ จะแสดงเมื่อผู้ชมเลือก EN · ถ้าเว้นว่าง หน้า EN จะแสดงภาษาไทยแทน
     </div>
 
     <div class="card" style="margin-bottom:16px">
@@ -93,6 +99,13 @@
                             <form class="fq-fields" id="<%= formId %>" method="POST" action="/board/faq/<%= it.id %>/update" style="margin:0">
                                 <input class="fi" type="text" name="question" maxlength="<%= qMax %>" required value="<%= it.question %>" placeholder="คำถาม">
                                 <textarea class="fi" name="answer" maxlength="<%= aMax %>" required placeholder="คำตอบ"><%= it.answer %></textarea>
+                                <div class="fq-en">
+                                    <div class="fq-en-label">English <small>(ไม่บังคับ)</small>
+                                        <% if (it.question_en && it.answer_en) { %><span class="fq-en-tag">มีภาษาอังกฤษ</span><% } else { %><span class="fq-en-tag is-missing">EN แสดงภาษาไทย</span><% } %>
+                                    </div>
+                                    <input class="fi" type="text" name="question_en" maxlength="<%= qMax %>" value="<%= it.question_en || '' %>" placeholder="Question in English" lang="en">
+                                    <textarea class="fi" name="answer_en" maxlength="<%= aMax %>" placeholder="Answer in English" lang="en"><%= it.answer_en || '' %></textarea>
+                                </div>
                                 <label class="fq-pub"><input type="checkbox" name="is_published" <%= it.is_published ? 'checked' : '' %>> แสดงบนหน้าแรก</label>
                             </form>
                             <div class="fq-actions">
@@ -129,6 +142,14 @@
                 <div class="fg">
                     <div class="fl">คำตอบ</div>
                     <textarea class="fi" name="answer" maxlength="<%= aMax %>" required style="width:100%;min-height:96px;font-family:inherit;line-height:1.6"></textarea>
+                </div>
+                <div class="fg">
+                    <div class="fl">Question in English <span style="color:#94A3B8;font-weight:500">(ไม่บังคับ)</span></div>
+                    <input class="fi" type="text" name="question_en" maxlength="<%= qMax %>" lang="en" placeholder="e.g. How many members can a team have?">
+                </div>
+                <div class="fg">
+                    <div class="fl">Answer in English <span style="color:#94A3B8;font-weight:500">(ไม่บังคับ)</span></div>
+                    <textarea class="fi" name="answer_en" maxlength="<%= aMax %>" lang="en" style="width:100%;min-height:96px;font-family:inherit;line-height:1.6"></textarea>
                 </div>
                 <button type="submit" class="btn btn-primary"><i class="ti ti-plus"></i> เพิ่มคำถาม</button>
             </form>

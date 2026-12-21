@@ -222,8 +222,8 @@ router.get("/", async (req, res) => {
       query("SELECT COUNT(DISTINCT team_id) as cnt FROM scores", []),
       query("SELECT * FROM settings", []),
       getPublicBrands(),
-      getPublicGallery(), // ไม่ throw — โหลดไม่ได้ = []
-      getPublicFaq(), // ไม่ throw — โหลดไม่ได้ = []
+      getPublicGallery(req.lang === "en"), // ไม่ throw — โหลดไม่ได้ = []
+      getPublicFaq(req.lang === "en"), // ไม่ throw — โหลดไม่ได้ = []
     ]);
     const settings = {};
     settingsResult.rows.forEach(function (r) {
@@ -248,6 +248,7 @@ router.get("/", async (req, res) => {
       eventDate: settings.event_date || null,
       eventDateEnd: settings.event_date_end || null,
       eventDateLabel: settings.event_date_label || null,
+      eventDateLabelEn: settings.event_date_label_en || null,
       registrationOpenDate: settings.registration_open_date || null,
       registrationCloseDate: settings.registration_close_date || null,
       tierInfo: buildTierInfo(settings),
@@ -273,8 +274,8 @@ router.get("/", async (req, res) => {
       tierInfo: buildTierInfo({}),
       aboutVideos: getAboutVideos({}),
       brands: await getPublicBrands(), // ไม่ throw — ถ้าโหลดไม่ได้จะคืนโลโก้ชุดเริ่มต้น
-      gallery: await getPublicGallery(),
-      faq: await getPublicFaq(),
+      gallery: await getPublicGallery(req.lang === "en"),
+      faq: await getPublicFaq(req.lang === "en"),
     });
   }
 });

@@ -9,6 +9,7 @@
   var ftLoc = typeof dateLocale !== 'undefined' && dateLocale ? dateLocale : 'th-TH';
   var FE = typeof footerEvent !== 'undefined' && footerEvent ? footerEvent : {};
   var ftVenue = FE.venue || '';
+  var ftVenueShow = (typeof isEn !== 'undefined' && isEn && FE.venueEn) || ftVenue; // map search keeps the Thai name
   // วันแข่ง: "14–15 พฤศจิกายน 2569" (เดือนเดียวกัน) หรือ "30 พ.ย. – 1 ธ.ค. 2569"
   function ftDate(v) {
     if (!v) return null;
@@ -107,7 +108,7 @@
             <i class="ti ti-map-pin" aria-hidden="true"></i>
             <span>
               <strong><%= T('สถานที่', 'Venue') %></strong>
-              <span class="detail-value"><%= ftVenue || T('ยังไม่กำหนด', 'To be announced') %></span>
+              <span class="detail-value"><%= ftVenueShow || T('ยังไม่กำหนด', 'To be announced') %></span>
               <% if (ftVenue) { %>
                 <a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=<%= encodeURIComponent(ftVenue) %>" target="_blank" rel="noopener">
                   <i class="ti ti-map-2" aria-hidden="true"></i> <%= T('ดูแผนที่', 'View map') %>

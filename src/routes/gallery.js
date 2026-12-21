@@ -31,6 +31,7 @@ async function ensureTable() {
     )`,
     [],
   );
+  await query("ALTER TABLE gallery_photos ADD COLUMN IF NOT EXISTS caption_en VARCHAR(200)", []); // English caption (optional)
 }
 
 const ready = ensureTable().catch((err) => {
@@ -45,16 +46,17 @@ function sized(url, width) {
 }
 
 // สำหรับหน้าแรก: [{ id, caption, thumb, full, width, height }]
-async function getPublicGallery() {
+//   en = true → English caption where there is one, otherwise the Thai caption
+async function getPublicGallery(en) {
   try {
     await ready;
     const r = await query(
-      "SELECT id, image_url, caption, width, height FROM gallery_photos ORDER BY sort_order, id",
+      "SELECT id, image_url, caption, caption_en, width, height FROM gallery_photos ORDER BY sort_order, id",
       [],
     );
     return r.rows.map((p, i) => ({
       id: p.id,
-      caption: p.caption || "",
+      caption: (en && p.caption_en) || p.caption || "",
       thumb: sized(p.image_url, i === 0 ? 1400 : 800),
       full: sized(p.image_url, 2000),
       width: p.width,
@@ -165,15 +167,16 @@ router.post("/", handleUpload("photos", true), async (req, res) => {
     return res.redirect("/board/gallery");
   }
   const caption = cleanCaption(req.body.caption);
+  const captionEn = cleanCaption(req.body.caption_en);
   let ok = 0;
   const failed = [];
   for (const f of files) {
     try {
       const up = await uploadImage(f.buffer);
       await query(
-        `INSERT INTO gallery_photos (image_url, public_id, caption, width, height, sort_order)
-         VALUES ($1, $2, $3, $4, $5, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM gallery_photos))`,
-        [up.secure_url, up.public_id, caption, up.width || null, up.height || null],
+        `INSERT INTO gallery_photos (image_url, public_id, caption, caption_en, width, height, sort_order)
+         VALUES ($1, $2, $3, $4, $5, $6, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM gallery_photos))`,
+        [up.secure_url, up.public_id, caption, captionEn, up.width || null, up.height || null],
       );
       ok++;
     } catch (err) {
@@ -203,8 +206,8 @@ router.post("/:id/update", handleUpload("photo", false), async (req, res) => {
       h = up.height || null;
     }
     await query(
-      "UPDATE gallery_photos SET caption = $1, image_url = $2, public_id = $3, width = $4, height = $5 WHERE id = $6",
-      [cleanCaption(req.body.caption), imageUrl, publicId, w, h, p.id],
+      "UPDATE gallery_photos SET caption = $1, caption_en = $2, image_url = $3, public_id = $4, width = $5, height = $6 WHERE id = $7",
+      [cleanCaption(req.body.caption), cleanCaption(req.body.caption_en), imageUrl, publicId, w, h, p.id],
     );
     if (req.file) await destroyImage(p.public_id);
     req.flash("success", "บันทึกรูปแล้ว");

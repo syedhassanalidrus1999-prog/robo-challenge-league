@@ -9,6 +9,7 @@ const express = require("express");
 const { query } = require("../config/database");
 const { requireLogin, requireAdmin } = require("../middleware/auth");
 const { buildTierInfo } = require("../utils/tier-info");
+const { trTier } = require("../middleware/lang");
 
 const router = express.Router();
 
@@ -65,6 +66,53 @@ function defaultFaq(settings) {
   ];
 }
 
+// English for the starter set (same order as defaultFaq) — filled in once for questions the admin has not changed
+function defaultFaqEn(settings) {
+  const s = settings || {};
+  const fee = parseFloat(s.registration_fee);
+  const feeText = (Number.isFinite(fee) && fee > 0 ? fee : 2000).toLocaleString("en-US");
+  const t = buildTierInfo(s);
+  const lc = (x) => x.charAt(0).toLowerCase() + x.slice(1);
+  const line = (name, k) => "• " + name + " — " + lc(trTier(t[k].age)) + " (" + trTier(t[k].robot) + ")";
+  return [
+    {
+      q: "Who can enter?",
+      a: "Students whose age fits the category they enter. There are 3 categories:\n" +
+        line("Beginner", "beginner") + "\n" + line("Intermediate", "intermediate") + "\n" + line("Advance", "advance"),
+    },
+    {
+      q: "How do I register?",
+      a: "Press \"Sign up / Log in\" at the top right and log in with Google, LINE or email. " +
+        "Then open COMPETITION → Register and fill in your team details.",
+    },
+    {
+      q: "How much is the entry fee and how do I pay?",
+      a: "The fee is " + feeText + " THB per team. Transfer it to the bank account shown on your My account page, " +
+        "then attach the transfer slip in the system. Our team checks the slip and confirms your payment.",
+    },
+    {
+      q: "Where can I see my registration status?",
+      a: "Log in and press your account name at the top right (My account). You will see your team status, payment status and all your orders.",
+    },
+    {
+      q: "Can I edit my team details after registering?",
+      a: "Yes, on your My account page until our team approves the team. After approval, please contact us if you need a change.",
+    },
+    {
+      q: "Where can I find the competition rules?",
+      a: "The full rules and documents are on the DOCUMENTS page, ready to download.",
+    },
+    {
+      q: "Can I order a mission field to practise with?",
+      a: "Yes, on the PRE-ORDER page. You need to log in to order, and you can track the order on your My account page.",
+    },
+    {
+      q: "How do I get a certificate?",
+      a: "After the competition, download your certificate from the CERTIFICATE page.",
+    },
+  ];
+}
+
 async function ensureTable() {
   await query(
     `CREATE TABLE IF NOT EXISTS faq_items (
@@ -77,6 +125,8 @@ async function ensureTable() {
     )`,
     [],
   );
+  await query("ALTER TABLE faq_items ADD COLUMN IF NOT EXISTS question_en VARCHAR(" + Q_MAX + ")", []);
+  await query("ALTER TABLE faq_items ADD COLUMN IF NOT EXISTS answer_en TEXT", []);
   // ใส่ชุดแรกครั้งเดียว (จำไว้ใน settings — แอดมินลบหมดแล้วจะไม่กลับมาอีก)
   const seeded = await query("SELECT 1 FROM settings WHERE key = 'faq_seeded'", []);
   if (!seeded.rows.length) {
@@ -92,21 +142,41 @@ async function ensureTable() {
     }
     await query("INSERT INTO settings (key, value) VALUES ('faq_seeded', '1') ON CONFLICT (key) DO NOTHING", []);
   }
+  // English for the starter questions, once: only rows whose Thai text is still exactly the starter text
+  const enSeeded = await query("SELECT 1 FROM settings WHERE key = 'faq_en_seeded'", []);
+  if (!enSeeded.rows.length) {
+    const sr = await query("SELECT key, value FROM settings", []);
+    const settings = {};
+    sr.rows.forEach((r) => (settings[r.key] = r.value));
+    const th = defaultFaq(settings);
+    const en = defaultFaqEn(settings);
+    for (let i = 0; i < th.length; i++) {
+      await query(
+        "UPDATE faq_items SET question_en = $1, answer_en = $2 WHERE question = $3 AND answer = $4 AND question_en IS NULL AND answer_en IS NULL",
+        [en[i].q, en[i].a, th[i].q, th[i].a],
+      );
+    }
+    await query("INSERT INTO settings (key, value) VALUES ('faq_en_seeded', '1') ON CONFLICT (key) DO NOTHING", []);
+  }
 }
 
 const ready = ensureTable().catch((err) => {
   console.error("[faq] สร้างตาราง faq_items ไม่ได้:", err.message);
 });
 
-// สำหรับหน้าแรก: [{ id, question, answer }] เฉพาะที่เปิดแสดง
-async function getPublicFaq() {
+// สำหรับหน้าแรก: [{ id, question, answer, thai }] เฉพาะที่เปิดแสดง
+//   en = true → English text where the admin filled it in; thai: true marks a row still shown in Thai
+async function getPublicFaq(en) {
   try {
     await ready;
     const r = await query(
-      "SELECT id, question, answer FROM faq_items WHERE is_published ORDER BY sort_order, id",
+      "SELECT id, question, answer, question_en, answer_en FROM faq_items WHERE is_published ORDER BY sort_order, id",
       [],
     );
-    return r.rows;
+    return r.rows.map((it) => {
+      const hasEn = en && it.question_en && it.answer_en;
+      return { id: it.id, question: hasEn ? it.question_en : it.question, answer: hasEn ? it.answer_en : it.answer, thai: !!en && !hasEn };
+    });
   } catch (err) {
     console.error("[faq] โหลดคำถามไม่ได้:", err.message);
     return [];
@@ -117,6 +187,8 @@ function clean(body) {
   return {
     question: String(body.question || "").trim().slice(0, Q_MAX),
     answer: String(body.answer || "").replace(/\r\n/g, "\n").trim().slice(0, A_MAX),
+    questionEn: String(body.question_en || "").trim().slice(0, Q_MAX) || null,
+    answerEn: String(body.answer_en || "").replace(/\r\n/g, "\n").trim().slice(0, A_MAX) || null,
     published: body.is_published === "on" || body.is_published === "1",
   };
 }
@@ -162,9 +234,9 @@ router.post("/", async (req, res) => {
   }
   try {
     const r = await query(
-      `INSERT INTO faq_items (question, answer, is_published, sort_order)
-       VALUES ($1, $2, TRUE, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM faq_items)) RETURNING id`,
-      [v.question, v.answer],
+      `INSERT INTO faq_items (question, answer, question_en, answer_en, is_published, sort_order)
+       VALUES ($1, $2, $3, $4, TRUE, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM faq_items)) RETURNING id`,
+      [v.question, v.answer, v.questionEn, v.answerEn],
     );
     req.flash("success", "เพิ่มคำถามแล้ว");
     res.redirect("/board/faq#faq-" + r.rows[0].id);
@@ -184,7 +256,10 @@ router.post("/:id/update", async (req, res) => {
       req.flash("error", "กรุณาใส่ทั้งคำถามและคำตอบ");
       return res.redirect("/board/faq#faq-" + it.id);
     }
-    await query("UPDATE faq_items SET question = $1, answer = $2, is_published = $3 WHERE id = $4", [v.question, v.answer, v.published, it.id]);
+    await query(
+      "UPDATE faq_items SET question = $1, answer = $2, question_en = $3, answer_en = $4, is_published = $5 WHERE id = $6",
+      [v.question, v.answer, v.questionEn, v.answerEn, v.published, it.id],
+    );
     req.flash("success", "บันทึกคำถามแล้ว");
     res.redirect("/board/faq#faq-" + it.id);
   } catch (err) {
@@ -230,4 +305,4 @@ router.post("/:id/delete", async (req, res) => {
   }
 });
 
-module.exports = { router, getPublicFaq, defaultFaq };
+module.exports = { router, getPublicFaq, defaultFaq, defaultFaqEn };

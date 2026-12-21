@@ -548,6 +548,7 @@ const SETTING_KEYS = [
   "event_date",
   "event_date_end",
   "event_date_label",
+  "event_date_label_en",
   "promo_active",
   "promo_end_date",
   "registration_open_date",
@@ -587,6 +588,7 @@ router.post("/settings", requireLogin, requireAdmin, async (req, res) => {
       );
     }
 
+    require("../utils/event-info").clearEventInfoCache(); // footer date / venue update right away
     req.flash("success", "บันทึกการตั้งค่าแล้ว");
   } catch (err) {
     console.error(err);
