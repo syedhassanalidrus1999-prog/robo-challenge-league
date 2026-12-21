@@ -1,0 +1,189 @@
+<%
+  // ปิดรอบ / เริ่มรอบใหม่ — data from routes/seasons.js
+  var num = function (n) { return Number(n || 0).toLocaleString('th-TH'); };
+  var dLong = function (d) { return d ? new Date(d).toLocaleString('th-TH', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }) : '-'; };
+  var ORDER = ['teams', 'scores', 'payments', 'preorders', 'coupons', 'team_coupons', 'survey_responses'];
+  var totalRows = 0; ORDER.forEach(function (k) { totalRows += counts[k] || 0; });
+  var hasData = (counts.teams || 0) + (counts.preorders || 0) + (counts.payments || 0) > 0;
+  var openCount = (open.teamsPending || 0) + (open.paymentsPending || 0) + (open.preordersOpen || 0);
+%>
+<style>
+  .sn-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 1000px) { .sn-grid { grid-template-columns: 1fr; } }
+  .sn-intro { color: #475569; font-size: 14px; line-height: 1.7; margin: 0 0 14px; }
+  .sn-counts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .sn-count { border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px; background: #fff; }
+  .sn-count b { display: block; font-size: 20px; color: #0F172A; font-variant-numeric: tabular-nums; }
+  .sn-count span { font-size: 12.5px; color: #64748B; }
+  .sn-keep { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .sn-keep { grid-template-columns: 1fr; } }
+  .sn-list { border-radius: 10px; padding: 12px 14px; font-size: 13.5px; }
+  .sn-list h4 { margin: 0 0 6px; font-size: 13.5px; display: flex; gap: 6px; align-items: center; }
+  .sn-list ul { margin: 0; padding-left: 18px; color: #334155; line-height: 1.75; }
+  .sn-move { background: #FFF7ED; border: 1px solid #FED7AA; }
+  .sn-move h4 { color: #9A3412; }
+  .sn-stay { background: #F0FDF4; border: 1px solid #BBF7D0; }
+  .sn-stay h4 { color: #166534; }
+  .sn-steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .sn-step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; }
+  .sn-step::before { counter-increment: s; content: counter(s); width: 26px; height: 26px; border-radius: 50%; background: #EFF6FF; color: #1D4ED8; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .sn-step h4 { margin: 2px 0 4px; font-size: 14.5px; color: #0F172A; }
+  .sn-step p { margin: 0 0 8px; font-size: 13px; color: #64748B; line-height: 1.6; }
+  .sn-warn { background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.65; }
+  .sn-warn a { color: inherit; font-weight: 700; }
+  .sn-ok { color: #166534; font-size: 13px; display: flex; gap: 6px; align-items: center; }
+  .sn-check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: #334155; margin: 10px 0; cursor: pointer; line-height: 1.55; }
+  .sn-check input { margin-top: 3px; width: 16px; height: 16px; flex: 0 0 auto; }
+  .sn-danger { background: #DC2626 !important; border-color: #DC2626 !important; color: #fff !important; }
+  .sn-danger:hover:not(:disabled) { background: #B91C1C !important; }
+  .sn-confirm-hint { font-size: 12.5px; color: #64748B; margin: 4px 0 6px; }
+  .sn-confirm-hint code { background: #F1F5F9; padding: 1px 6px; border-radius: 5px; color: #0F172A; font-family: inherit; font-weight: 700; }
+  .sn-past { display: grid; gap: 10px; }
+  .sn-season { display: flex; align-items: center; gap: 12px; border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px 14px; text-decoration: none; color: inherit; background: #fff; }
+  .sn-season:hover { border-color: #93C5FD; box-shadow: 0 2px 8px rgba(37, 99, 235, .08); }
+  .sn-season-ic { width: 40px; height: 40px; border-radius: 10px; background: #F1F5F9; color: #475569; display: flex; align-items: center; justify-content: center; font-size: 20px; flex: 0 0 auto; }
+  .sn-season-main { flex: 1; min-width: 0; }
+  .sn-season-name { font-weight: 700; color: #0F172A; }
+  .sn-season-meta { font-size: 12.5px; color: #64748B; }
+  .sn-tag { font-size: 11.5px; font-weight: 600; border-radius: 99px; padding: 2px 8px; background: #F1F5F9; color: #475569; white-space: nowrap; }
+  .sn-tag.is-purged { background: #ECFDF5; color: #047857; }
+  .sn-empty { text-align: center; color: #94A3B8; padding: 24px 8px; font-size: 13.5px; }
+  .sn-empty i { display: block; font-size: 30px; opacity: .6; margin-bottom: 6px; }
+</style>
+
+<div class="sn-grid">
+  <div class="card">
+    <div class="card-hd"><div class="card-title"><i class="ti ti-calendar-event"></i> รอบปัจจุบัน</div></div>
+    <div class="card-body">
+      <p class="sn-intro">
+        เมื่อการแข่งขันรอบนี้จบและจะเปิดรับสมัครรอบใหม่ ให้ <strong>ปิดรอบ</strong> ระบบจะย้ายข้อมูลของรอบนี้ไปเก็บใน <strong>คลังรอบเก่า</strong>
+        (ยังเปิดดูและดาวน์โหลดได้) แล้วเริ่มรอบใหม่ด้วยรายการที่ว่างเปล่า — ไม่มีข้อมูลถูกลบทิ้ง
+      </p>
+      <div class="sn-counts">
+        <% ORDER.forEach(function (k) { if (counts[k] === undefined) return; %>
+          <div class="sn-count"><b><%= num(counts[k]) %></b><span><%= TABLE_LABEL[k] %></span></div>
+        <% }) %>
+      </div>
+      <div class="sn-keep">
+        <div class="sn-list sn-move">
+          <h4><i class="ti ti-archive"></i> ย้ายไปคลังรอบเก่า</h4>
+          <ul>
+            <li>ทีมที่สมัคร และการ Check-in</li>
+            <li>คะแนนทุกรอบ</li>
+            <li>สลิปชำระเงิน (ค่าสมัคร + Pre-order)</li>
+            <li>คำสั่งซื้อ Pre-order</li>
+            <li>คูปองอาหาร และแบบประเมิน</li>
+          </ul>
+        </div>
+        <div class="sn-list sn-stay">
+          <h4><i class="ti ti-circle-check"></i> คงไว้ใช้ต่อในรอบใหม่</h4>
+          <ul>
+            <li>บัญชีผู้สมัคร (ล็อกอินเดิมได้)</li>
+            <li>ผู้ใช้หลังบ้าน และกรรมการ</li>
+            <li>เกณฑ์คะแนน แม่แบบเกียรติบัตร</li>
+            <li>FAQ แกลเลอรี เอกสาร โลโก้ผู้สนับสนุน</li>
+            <li>ราคาสินค้า และบัญชีรับเงิน</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="card-title"><i class="ti ti-player-skip-forward"></i> ปิดรอบนี้</div></div>
+    <div class="card-body">
+      <% if (!hasData) { %>
+        <div class="sn-empty"><i class="ti ti-mood-empty"></i>รอบปัจจุบันยังไม่มีทีม สลิป หรือคำสั่งซื้อ — ยังไม่ต้องปิดรอบ</div>
+      <% } else { %>
+        <ol class="sn-steps">
+          <li class="sn-step"><div>
+            <h4>ดาวน์โหลดสำรองข้อมูล</h4>
+            <p>เก็บไฟล์ไว้ในเครื่องก่อน เผื่อต้องใช้ภายหลัง (ไฟล์มีข้อมูลส่วนตัว เก็บให้ปลอดภัย)</p>
+            <a class="btn btn-secondary btn-sm" href="/board/seasons/backup.json" id="snBackup"><i class="ti ti-download"></i> ดาวน์โหลดสำรอง (.json)</a>
+          </div></li>
+          <li class="sn-step"><div>
+            <h4>ตรวจงานที่ยังค้าง</h4>
+            <% if (openCount) { %>
+              <div class="sn-warn">
+                <i class="ti ti-alert-triangle"></i> ยังมีงานค้างในรอบนี้:
+                <% if (open.teamsPending) { %><a href="/teams?tier=all&status=pending">ทีมรออนุมัติ <%= open.teamsPending %></a> · <% } %>
+                <% if (open.paymentsPending) { %><a href="/board/payments">สลิปรอตรวจ <%= open.paymentsPending %></a> · <% } %>
+                <% if (open.preordersOpen) { %><a href="/board/preorders">Pre-order ยังไม่จัดส่ง <%= open.preordersOpen %></a><% } %>
+                <br>ปิดรอบได้ แต่รายการเหล่านี้จะย้ายไปอยู่ในคลังและจัดการต่อในหน้าปกติไม่ได้
+              </div>
+            <% } else { %>
+              <div class="sn-ok"><i class="ti ti-circle-check"></i> ไม่มีทีม สลิป หรือ Pre-order ค้าง</div>
+            <% } %>
+          </div></li>
+          <li class="sn-step"><div>
+            <h4>ตั้งชื่อรอบและยืนยัน</h4>
+            <form method="POST" action="/board/seasons/close" id="snClose">
+              <div class="fg" style="margin-bottom:8px">
+                <label class="fl" for="snLabel">ชื่อรอบที่จะปิด</label>
+                <input class="fi" id="snLabel" name="label" value="<%= suggest %>" maxlength="60" required>
+              </div>
+              <label class="sn-check">
+                <input type="checkbox" name="reset_settings" value="1" checked>
+                <span>ล้างวันที่ของรอบนี้ด้วย (วันเปิด–ปิดรับสมัคร วันแข่ง วันคูปอง) และปิดแบบประเมินกับโปรโมชั่น — แล้วค่อยตั้งของรอบใหม่ในหน้าตั้งค่า</span>
+              </label>
+              <label class="fl" for="snConfirm">พิมพ์ชื่อรอบอีกครั้งเพื่อยืนยัน</label>
+              <div class="sn-confirm-hint">พิมพ์ <code id="snEcho"><%= suggest %></code></div>
+              <input class="fi" id="snConfirm" name="confirm" autocomplete="off" required>
+              <button type="submit" class="btn sn-danger" id="snSubmit" style="margin-top:12px;width:100%;justify-content:center" disabled>
+                <i class="ti ti-archive"></i> ปิดรอบและเริ่มรอบใหม่
+              </button>
+            </form>
+          </div></li>
+        </ol>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <div class="card-hd"><div class="card-title"><i class="ti ti-history"></i> คลังรอบเก่า</div></div>
+  <div class="card-body">
+    <% if (!seasons.length) { %>
+      <div class="sn-empty"><i class="ti ti-archive-off"></i>ยังไม่มีรอบที่ปิดแล้ว</div>
+    <% } else { %>
+      <div class="sn-past">
+        <% seasons.forEach(function (s) { var c = s.counts || {}; %>
+          <a class="sn-season" href="/board/seasons/<%= encodeURIComponent(s.label) %>">
+            <div class="sn-season-ic"><i class="ti ti-archive"></i></div>
+            <div class="sn-season-main">
+              <div class="sn-season-name"><%= s.label %></div>
+              <div class="sn-season-meta"><%= num(c.teams) %> ทีม · <%= num(c.preorders) %> Pre-order · <%= num(c.payments) %> สลิป · ปิดเมื่อ <%= dLong(s.closed_at) %><%= s.closed_by ? ' โดย ' + s.closed_by : '' %></div>
+            </div>
+            <% if (s.purged_at) { %><span class="sn-tag is-purged">ลบข้อมูลส่วนตัวแล้ว</span><% } %>
+            <i class="ti ti-chevron-right" style="color:#94A3B8"></i>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var label = document.getElementById('snLabel');
+    var confirmEl = document.getElementById('snConfirm');
+    var btn = document.getElementById('snSubmit');
+    var echo = document.getElementById('snEcho');
+    var form = document.getElementById('snClose');
+    if (!label || !confirmEl) return;
+    var norm = function (v) { return v.replace(/\s+/g, ' ').trim(); };
+    function sync() {
+      echo.textContent = norm(label.value) || '…';
+      btn.disabled = !norm(label.value) || norm(confirmEl.value) !== norm(label.value);
+    }
+    label.addEventListener('input', sync);
+    confirmEl.addEventListener('input', sync);
+    sync();
+    form.addEventListener('submit', function (e) {
+      var msg = 'ปิดรอบ “' + norm(label.value) + '” ใช่ไหม?\n\nทีม คะแนน สลิป และ Pre-order ทั้งหมดของรอบนี้จะย้ายไปคลังรอบเก่า และหน้าจัดการต่าง ๆ จะว่างเพื่อเริ่มรอบใหม่';
+      if (!window.confirm(msg)) { e.preventDefault(); return; }
+      btn.disabled = true;
+      btn.innerHTML = '<i class="ti ti-loader-2"></i> กำลังปิดรอบ...';
+    });
+  })();
+</script>

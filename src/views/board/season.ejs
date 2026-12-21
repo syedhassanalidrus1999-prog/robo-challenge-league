@@ -1,0 +1,173 @@
+<%
+  // one archived round — data from routes/seasons.js
+  var TN = { beginner: 'Beginner', intermediate: 'Intermediate', advance: 'Advance' };
+  var TC = { beginner: '#16A34A', intermediate: '#2563EB', advance: '#EA580C' };
+  var ST = { approved: ['อนุมัติแล้ว', 'badge-green'], rejected: ['ไม่อนุมัติ', 'badge-red'], pending: ['รอพิจารณา', 'badge-amber'] };
+  var OS = { pending: 'รอยืนยัน', confirmed: 'ยืนยันแล้ว', shipped: 'จัดส่งแล้ว', cancelled: 'ยกเลิก' };
+  var num = function (n) { return Number(n || 0).toLocaleString('th-TH'); };
+  var baht = function (n) { return '฿' + Number(n || 0).toLocaleString('th-TH', { maximumFractionDigits: 0 }); };
+  var dLong = function (d) { return d ? new Date(d).toLocaleString('th-TH', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }) : '-'; };
+  var dShort = function (d) { return d ? new Date(d).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', timeZone: 'Asia/Bangkok' }) : '-'; };
+  var c = season.counts || {};
+  var sm = season.summary || {};
+  var byTier = { beginner: 0, intermediate: 0, advance: 0 }; var approved = 0;
+  teams.forEach(function (t) { if (byTier[t.tier] !== undefined) byTier[t.tier]++; if (t.status === 'approved') approved++; });
+  var enc = encodeURIComponent(season.label);
+%>
+<style>
+  .ss-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .ss-top .ss-meta { flex: 1; min-width: 220px; color: #64748B; font-size: 13.5px; }
+  .ss-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .ss-kpi { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px 14px; }
+  .ss-kpi b { display: block; font-size: 22px; color: #0F172A; font-variant-numeric: tabular-nums; }
+  .ss-kpi span { font-size: 12.5px; color: #64748B; }
+  .ss-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .ss-tab { border: 1px solid #E2E8F0; background: #fff; border-radius: 99px; padding: 6px 13px; font: inherit; font-size: 13px; font-weight: 600; color: #475569; cursor: pointer; }
+  .ss-tab.on { background: #0F172A; color: #fff; border-color: #0F172A; }
+  .ss-panel[hidden] { display: none; }
+  .ss-wrap { overflow-x: auto; }
+  .ss-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .ss-tbl th { text-align: left; font-size: 12px; font-weight: 600; color: #64748B; background: #F8FAFC; padding: 8px 12px; border-bottom: 1px solid #EEF2F7; white-space: nowrap; }
+  .ss-tbl td { padding: 9px 12px; border-bottom: 1px solid #F1F5F9; vertical-align: top; }
+  .ss-tbl .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ss-id { font-weight: 700; font-size: 12px; }
+  .ss-sub { font-size: 12px; color: #64748B; }
+  .ss-search { display: flex; align-items: center; gap: 8px; border: 1px solid #E2E8F0; border-radius: 10px; padding: 0 12px; background: #F8FAFC; max-width: 360px; margin-bottom: 10px; }
+  .ss-search input { border: 0; background: transparent; padding: 8px 0; font: inherit; font-size: 13.5px; width: 100%; outline: none; }
+  .ss-purge { border: 1px solid #FECACA; background: #FEF2F2; border-radius: 12px; padding: 14px 16px; margin-top: 16px; }
+  .ss-purge h4 { margin: 0 0 6px; color: #991B1B; font-size: 14.5px; display: flex; gap: 6px; align-items: center; }
+  .ss-purge p { margin: 0 0 10px; font-size: 13px; color: #7F1D1D; line-height: 1.65; }
+  .ss-purge form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .ss-purge .fi { max-width: 260px; background: #fff; }
+  .ss-done { border: 1px solid #A7F3D0; background: #ECFDF5; color: #065F46; border-radius: 12px; padding: 12px 16px; margin-top: 16px; font-size: 13.5px; display: flex; gap: 8px; align-items: center; }
+  .ss-empty { text-align: center; padding: 26px; color: #94A3B8; font-size: 13.5px; }
+</style>
+
+<div class="ss-top">
+  <a class="btn btn-ghost btn-sm" href="/board/seasons"><i class="ti ti-arrow-left"></i> คลังรอบเก่า</a>
+  <div class="ss-meta">ปิดรอบเมื่อ <%= dLong(season.closed_at) %><%= season.closed_by ? ' โดย ' + season.closed_by : '' %> · ข้อมูลในหน้านี้อ่านอย่างเดียว</div>
+  <a class="btn btn-secondary btn-sm" href="/board/seasons/<%= enc %>/backup.json"><i class="ti ti-download"></i> ดาวน์โหลด (.json)</a>
+</div>
+
+<div class="ss-kpis">
+  <div class="ss-kpi"><b><%= num(teams.length) %></b><span>ทีม (อนุมัติ <%= num(approved) %>)</span></div>
+  <div class="ss-kpi"><b><%= num(byTier.beginner) %> · <%= num(byTier.intermediate) %> · <%= num(byTier.advance) %></b><span>Beginner · Intermediate · Advance</span></div>
+  <div class="ss-kpi"><b><%= baht(sm.paymentsApproved && sm.paymentsApproved.total) %></b><span>ยอดที่ตรวจสลิปแล้ว (<%= num(sm.paymentsApproved && sm.paymentsApproved.n) %> รายการ)</span></div>
+  <div class="ss-kpi"><b><%= num(preorders.length) %></b><span>คำสั่งซื้อ Pre-order (<%= baht(sm.preorders && sm.preorders.total) %>)</span></div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="ss-tabs" role="tablist">
+      <button type="button" class="ss-tab on" data-p="teams" role="tab">ทีม <%= num(teams.length) %></button>
+      <button type="button" class="ss-tab" data-p="preorders" role="tab">Pre-order <%= num(preorders.length) %></button>
+      <button type="button" class="ss-tab" data-p="slips" role="tab">สลิป <%= num(payments.length) %></button>
+    </div>
+
+    <div class="ss-panel" id="p-teams">
+      <% if (!teams.length) { %><div class="ss-empty">ไม่มีทีมในรอบนี้</div><% } else { %>
+      <div class="ss-search"><i class="ti ti-search" style="color:#94A3B8"></i><input type="search" id="ssQ" placeholder="ค้นหา ชื่อทีม · รหัส · สถาบัน · นักเรียน" aria-label="ค้นหาทีม"></div>
+      <div class="ss-wrap">
+        <table class="ss-tbl">
+          <thead><tr><th>ทีม</th><th>สถาบัน</th><th>นักเรียน</th><th>โค้ช</th><th>สถานะ</th><th class="num">ชำระแล้ว</th><th class="num">คะแนน ร.1</th><th class="num">คะแนน ร.2</th></tr></thead>
+          <tbody>
+            <% teams.forEach(function (t) { var st = ST[t.status] || ST.pending; var b = best[t.id] || {};
+                 var studs = [t.student_1, t.student_2, t.student_3].filter(Boolean);
+                 var hay = [t.id, t.name, t.institution, t.coach].concat(studs).join(' ').toLowerCase(); %>
+              <tr class="ss-row" data-q="<%= hay %>">
+                <td><div style="font-weight:700;color:#0F172A"><%= t.name %></div><span class="ss-id" style="color:<%= TC[t.tier] || '#64748B' %>"><%= t.id %> · <%= TN[t.tier] || t.tier %></span></td>
+                <td><%= t.institution || '—' %></td>
+                <td><% studs.forEach(function (s, i) { var n = [t.student_1, t.student_2, t.student_3].indexOf(s) + 1; %><div><%= s %><% if (t['student_' + n + '_checked_in']) { %> <i class="ti ti-circle-check-filled" style="color:#16A34A" title="Check-in แล้ว"></i><% } %></div><% }) %><% if (!studs.length) { %>—<% } %></td>
+                <td><%= t.coach || '—' %><% if (t.phone) { %><div class="ss-sub"><%= t.phone %></div><% } %></td>
+                <td><span class="badge <%= st[1] %>"><%= st[0] %></span></td>
+                <td class="num"><%= paidByTeam[t.id] ? baht(paidByTeam[t.id]) : '—' %></td>
+                <td class="num"><%= b[1] != null ? b[1] : '—' %></td>
+                <td class="num"><%= b[2] != null ? b[2] : '—' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <% } %>
+    </div>
+
+    <div class="ss-panel" id="p-preorders" hidden>
+      <% if (!preorders.length) { %><div class="ss-empty">ไม่มีคำสั่งซื้อในรอบนี้</div><% } else { %>
+      <div class="ss-wrap">
+        <table class="ss-tbl">
+          <thead><tr><th>#</th><th>วันที่</th><th>โรงเรียน / ผู้สั่ง</th><th>จังหวัด</th><th>สถานะ</th><th class="num">ยอด</th></tr></thead>
+          <tbody>
+            <% preorders.forEach(function (o) { %>
+              <tr>
+                <td class="ss-id">#<%= o.id %></td>
+                <td><%= dShort(o.created_at) %></td>
+                <td><%= o.school_name || '—' %><% if (o.contact_name) { %><div class="ss-sub"><%= o.contact_name %><%= o.phone ? ' · ' + o.phone : '' %></div><% } %></td>
+                <td><%= o.province || '—' %></td>
+                <td><%= OS[o.status] || o.status || '—' %></td>
+                <td class="num"><%= baht(o.total_price) %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <% } %>
+    </div>
+
+    <div class="ss-panel" id="p-slips" hidden>
+      <% if (!payments.length) { %><div class="ss-empty">ไม่มีสลิปในรอบนี้</div><% } else { %>
+      <div class="ss-wrap">
+        <table class="ss-tbl">
+          <thead><tr><th>#</th><th>วันที่ส่ง</th><th>ของ</th><th>สถานะ</th><th class="num">ยอด</th><th>สลิป</th></tr></thead>
+          <tbody>
+            <% var slipById = {}; slips.forEach(function (s) { slipById[s.id] = s.url; });
+               payments.forEach(function (p) { %>
+              <tr>
+                <td class="ss-id">#<%= p.id %></td>
+                <td><%= dShort(p.created_at) %></td>
+                <td><%= p.kind === 'team' ? 'ค่าสมัคร ทีม ' + (p.team_id || '') : 'Pre-order #' + (p.preorder_id || '') %></td>
+                <td><%= p.status === 'approved' ? 'ผ่าน' : p.status === 'rejected' ? 'ไม่ผ่าน' : p.status === 'pending' ? 'รอตรวจ' : (p.status || '—') %></td>
+                <td class="num"><%= baht(p.amount) %></td>
+                <td><% if (slipById[p.id]) { %><a href="<%= slipById[p.id] %>" target="_blank" rel="noopener">ดูสลิป</a><% } else { %>—<% } %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<% if (season.purged_at) { %>
+  <div class="ss-done"><i class="ti ti-shield-check"></i> ลบข้อมูลส่วนตัวของรอบนี้แล้วเมื่อ <%= dLong(season.purged_at) %> — เหลือชื่อทีม สถาบัน ชื่อนักเรียน โค้ช และผลคะแนน</div>
+<% } else { %>
+  <div class="ss-purge">
+    <h4><i class="ti ti-shield-lock"></i> ลบข้อมูลส่วนตัวของรอบนี้ (PDPA)</h4>
+    <p>
+      เมื่อไม่ต้องใช้แล้ว ควรลบข้อมูลส่วนตัวที่เก็บไว้ ได้แก่ เบอร์โทร อีเมล วันเกิดนักเรียน ที่อยู่จัดส่ง ข้อมูลใบกำกับภาษี ลิงก์สลิป
+      และชื่อ/เบอร์ในแบบประเมิน ชื่อทีม สถาบัน ชื่อนักเรียน โค้ช และผลคะแนนจะยังเก็บไว้เป็นประวัติ <strong>ย้อนกลับไม่ได้</strong> — ดาวน์โหลดสำรองไว้ก่อนถ้าจำเป็น
+    </p>
+    <form method="POST" action="/board/seasons/<%= enc %>/purge" onsubmit="return confirm('ลบข้อมูลส่วนตัวของรอบ ' + <%= JSON.stringify(season.label) %> + ' ใช่ไหม? ย้อนกลับไม่ได้')">
+      <input class="fi" name="confirm" placeholder="พิมพ์ <%= season.label %> เพื่อยืนยัน" autocomplete="off" required aria-label="พิมพ์ชื่อรอบเพื่อยืนยัน">
+      <button type="submit" class="btn btn-sm" style="background:#DC2626;border-color:#DC2626;color:#fff"><i class="ti ti-eraser"></i> ลบข้อมูลส่วนตัว</button>
+    </form>
+  </div>
+<% } %>
+
+<script>
+  (function () {
+    var tabs = document.querySelectorAll('.ss-tab');
+    for (var i = 0; i < tabs.length; i++) tabs[i].addEventListener('click', function () {
+      for (var j = 0; j < tabs.length; j++) {
+        var on = tabs[j] === this;
+        tabs[j].classList.toggle('on', on);
+        document.getElementById('p-' + tabs[j].getAttribute('data-p')).hidden = !on;
+      }
+    });
+    var q = document.getElementById('ssQ');
+    if (q) q.addEventListener('input', function () {
+      var v = q.value.trim().toLowerCase(); var rows = document.querySelectorAll('.ss-row');
+      for (var k = 0; k < rows.length; k++) rows[k].style.display = !v || rows[k].getAttribute('data-q').indexOf(v) > -1 ? '' : 'none';
+    });
+  })();
+</script>
