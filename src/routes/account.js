@@ -55,15 +55,15 @@ router.post("/login", loginLimit, async (req, res, nextFn) => {
   const next = A.safeNext(req.body.next);
   const email = A.normalizeEmail(req.body.email);
   const fail = (msg) => render(res, "login", { next, errorMsg: msg, form: { email: req.body.email || "" } });
-  if (req.rateLimited) return fail("ลองเข้าสู่ระบบหลายครั้งเกินไป กรุณารอ 15 นาทีแล้วลองใหม่");
-  if (!email || !req.body.password) return fail("กรุณากรอกอีเมลและรหัสผ่าน");
+  if (req.rateLimited) return fail(req.tt("ลองเข้าสู่ระบบหลายครั้งเกินไป กรุณารอ 15 นาทีแล้วลองใหม่", "Too many login attempts. Please wait 15 minutes and try again."));
+  if (!email || !req.body.password) return fail(req.tt("กรุณากรอกอีเมลและรหัสผ่าน", "Please enter your email and password."));
   try {
     const r = await query("SELECT * FROM accounts WHERE LOWER(email) = $1", [email]);
     const acc = r.rows[0];
     // compare against a fake hash even when the email doesn't exist → response time doesn't reveal whether the email is registered
     const ok = await bcrypt.compare(String(req.body.password), (acc && acc.password_hash) || DUMMY_HASH);
-    if (!acc || !acc.password_hash || !ok) return fail("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
-    if (!acc.is_active) return fail("บัญชีนี้ถูกปิดใช้งาน กรุณาติดต่อทีมงานทาง LINE @rcl.robo");
+    if (!acc || !acc.password_hash || !ok) return fail(req.tt("อีเมลหรือรหัสผ่านไม่ถูกต้อง", "Wrong email or password."));
+    if (!acc.is_active) return fail(req.tt("บัญชีนี้ถูกปิดใช้งาน กรุณาติดต่อทีมงานทาง LINE @rcl.robo", "This account is disabled. Please contact us on LINE @rcl.robo."));
     A.loginAccount(req, acc, (err) => (err ? nextFn(err) : res.redirect(next)));
   } catch (err) {
     nextFn(err);
@@ -81,18 +81,18 @@ router.post("/register", registerLimit, async (req, res, nextFn) => {
   const next = A.safeNext(req.body.next);
   const form = { display_name: req.body.display_name || "", email: req.body.email || "", phone: req.body.phone || "" };
   const fail = (msg) => render(res, "register", { next, errorMsg: msg, form });
-  if (req.rateLimited) return fail("สมัครหลายครั้งเกินไป กรุณาลองใหม่ภายหลัง");
+  if (req.rateLimited) return fail(req.tt("สมัครหลายครั้งเกินไป กรุณาลองใหม่ภายหลัง", "Too many sign-up attempts. Please try again later."));
 
   const name = String(req.body.display_name || "").trim().slice(0, 120);
   const email = A.normalizeEmail(req.body.email);
   const phone = A.digits(req.body.phone);
   const pw = String(req.body.password || "");
-  if (!name) return fail("กรุณากรอกชื่อ-นามสกุล");
-  if (!email) return fail("รูปแบบอีเมลไม่ถูกต้อง");
-  if (phone.length < 9 || phone.length > 10) return fail("กรุณากรอกเบอร์โทรศัพท์ 9–10 หลัก");
-  if (pw.length < 8) return fail("รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร");
-  if (pw !== String(req.body.password2 || "")) return fail("ยืนยันรหัสผ่านไม่ตรงกัน");
-  if (req.body.consent !== "1") return fail("กรุณายอมรับการเก็บและใช้ข้อมูลส่วนบุคคล");
+  if (!name) return fail(req.tt("กรุณากรอกชื่อ-นามสกุล", "Please enter your full name."));
+  if (!email) return fail(req.tt("รูปแบบอีเมลไม่ถูกต้อง", "That email address doesn't look right."));
+  if (phone.length < 9 || phone.length > 10) return fail(req.tt("กรุณากรอกเบอร์โทรศัพท์ 9–10 หลัก", "Please enter a 9–10 digit phone number."));
+  if (pw.length < 8) return fail(req.tt("รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร", "Passwords need at least 8 characters."));
+  if (pw !== String(req.body.password2 || "")) return fail(req.tt("ยืนยันรหัสผ่านไม่ตรงกัน", "The two passwords don't match."));
+  if (req.body.consent !== "1") return fail(req.tt("กรุณายอมรับการเก็บและใช้ข้อมูลส่วนบุคคล", "Please agree to the collection and use of personal data."));
 
   try {
     const hash = await bcrypt.hash(pw, 10);
@@ -101,8 +101,8 @@ router.post("/register", registerLimit, async (req, res, nextFn) => {
        ON CONFLICT DO NOTHING RETURNING *`,
       [email, hash, name, phone],
     );
-    if (!r.rows[0]) return fail("อีเมลนี้มีบัญชีอยู่แล้ว — เข้าสู่ระบบ หรือกด “ลืมรหัสผ่าน”");
-    req.flash("success", "สร้างบัญชีเรียบร้อย ยินดีต้อนรับ " + name);
+    if (!r.rows[0]) return fail(req.tt("อีเมลนี้มีบัญชีอยู่แล้ว — เข้าสู่ระบบ หรือกด “ลืมรหัสผ่าน”", "This email already has an account. Log in, or use “Forgot password”."));
+    req.flash("success", req.tt("สร้างบัญชีเรียบร้อย ยินดีต้อนรับ " + name, "Account created. Welcome, " + name + "!"));
     A.loginAccount(req, r.rows[0], (err) => (err ? nextFn(err) : res.redirect(next)));
   } catch (err) {
     nextFn(err);
@@ -170,8 +170,8 @@ router.post("/reset/:token", async (req, res, nextFn) => {
     const t = await findResetToken(req.params.token);
     if (!t) return render(res, "reset", { token: req.params.token, valid: false, done: false });
     const pw = String(req.body.password || "");
-    if (pw.length < 8) return render(res, "reset", { token: req.params.token, valid: true, done: false, errorMsg: "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร" });
-    if (pw !== String(req.body.password2 || "")) return render(res, "reset", { token: req.params.token, valid: true, done: false, errorMsg: "ยืนยันรหัสผ่านไม่ตรงกัน" });
+    if (pw.length < 8) return render(res, "reset", { token: req.params.token, valid: true, done: false, errorMsg: req.tt("รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร", "Passwords need at least 8 characters.") });
+    if (pw !== String(req.body.password2 || "")) return render(res, "reset", { token: req.params.token, valid: true, done: false, errorMsg: req.tt("ยืนยันรหัสผ่านไม่ตรงกัน", "The two passwords don't match.") });
     await query("UPDATE accounts SET password_hash = $1 WHERE id = $2", [await bcrypt.hash(pw, 10), t.id]);
     await query("UPDATE account_tokens SET used_at = NOW() WHERE token_hash = $1", [t.token_hash]);
     render(res, "reset", { token: "", valid: true, done: true });
@@ -246,10 +246,10 @@ router.get("/line/callback", async (req, res, nextFn) => {
     // linking LINE to the logged-in account (from the account settings page)
     if (saved.link && req.session.account) {
       if (existing && existing.id !== req.session.account.id) {
-        req.flash("error", "บัญชี LINE นี้ผูกกับบัญชีอื่นอยู่แล้ว");
+        req.flash("error", req.tt("บัญชี LINE นี้ผูกกับบัญชีอื่นอยู่แล้ว", "This LINE account is already linked to another account."));
       } else {
         await query("UPDATE accounts SET line_user_id = $1, picture_url = COALESCE(picture_url, $2) WHERE id = $3", [lineId, prof.picture || null, req.session.account.id]);
-        req.flash("success", "เชื่อมบัญชี LINE เรียบร้อย ต่อไปกด “เข้าสู่ระบบด้วย LINE” ได้เลย");
+        req.flash("success", req.tt("เชื่อมบัญชี LINE เรียบร้อย ต่อไปกด “เข้าสู่ระบบด้วย LINE” ได้เลย", "LINE connected. From now on you can use “Continue with LINE”."));
       }
       return res.redirect("/my/settings");
     }
@@ -266,7 +266,7 @@ router.get("/line/callback", async (req, res, nextFn) => {
           [lineId, String(prof.name || "ผู้ใช้ LINE").slice(0, 120), prof.picture || null, email && !taken ? email : null],
         )
       ).rows[0];
-      req.flash("success", "สร้างบัญชีด้วย LINE เรียบร้อย กรุณาเพิ่มเบอร์โทรในหน้าตั้งค่าบัญชี");
+      req.flash("success", req.tt("สร้างบัญชีด้วย LINE เรียบร้อย กรุณาเพิ่มเบอร์โทรในหน้าตั้งค่าบัญชี", "Account created with LINE. Please add your phone number in account settings."));
     } else {
       await query("UPDATE accounts SET picture_url = $1 WHERE id = $2", [prof.picture || acc.picture_url, acc.id]);
     }
@@ -346,7 +346,7 @@ router.get("/google/callback", async (req, res, nextFn) => {
     // linking Google to the logged-in account (from the account settings page)
     if (saved.link && req.session.account) {
       if (existing && existing.id !== req.session.account.id) {
-        req.flash("error", "บัญชี Google นี้ผูกกับบัญชีอื่นอยู่แล้ว");
+        req.flash("error", req.tt("บัญชี Google นี้ผูกกับบัญชีอื่นอยู่แล้ว", "This Google account is already linked to another account."));
       } else {
         await query(
           `UPDATE accounts SET google_sub = $1, picture_url = COALESCE(picture_url, $2),
@@ -354,7 +354,7 @@ router.get("/google/callback", async (req, res, nextFn) => {
             WHERE id = $3`,
           [sub, prof.picture || null, req.session.account.id, email],
         );
-        req.flash("success", "เชื่อมบัญชี Google เรียบร้อย ต่อไปกด “เข้าสู่ระบบด้วย Google” ได้เลย");
+        req.flash("success", req.tt("เชื่อมบัญชี Google เรียบร้อย ต่อไปกด “เข้าสู่ระบบด้วย Google” ได้เลย", "Google connected. From now on you can use “Continue with Google”."));
       }
       return res.redirect("/my/settings");
     }
@@ -364,7 +364,7 @@ router.get("/google/callback", async (req, res, nextFn) => {
       // an account with this email already exists (made with email+password or LINE) → don't merge automatically,
       // because that email was never verified by us (someone else could have registered it first)
       if (email && (await query("SELECT 1 FROM accounts WHERE LOWER(email) = $1", [email])).rows.length) {
-        req.flash("error", "อีเมล " + email + " มีบัญชีอยู่แล้ว กรุณาเข้าสู่ระบบด้วยรหัสผ่าน (หรือกด “ลืมรหัสผ่าน”) แล้วกด “เชื่อมบัญชี Google” ในหน้าตั้งค่าบัญชี");
+        req.flash("error", req.tt("อีเมล " + email + " มีบัญชีอยู่แล้ว กรุณาเข้าสู่ระบบด้วยรหัสผ่าน (หรือกด “ลืมรหัสผ่าน”) แล้วกด “เชื่อมบัญชี Google” ในหน้าตั้งค่าบัญชี", "The email " + email + " already has an account. Log in with your password (or use “Forgot password”), then use “Connect Google” in account settings."));
         return res.redirect("/account/login");
       }
       acc = (
@@ -373,7 +373,7 @@ router.get("/google/callback", async (req, res, nextFn) => {
           [sub, String(prof.name || (email || "").split("@")[0] || "ผู้ใช้ Google").slice(0, 120), prof.picture || null, email],
         )
       ).rows[0];
-      req.flash("success", "สร้างบัญชีด้วย Google เรียบร้อย กรุณาเพิ่มเบอร์โทรในหน้าตั้งค่าบัญชี");
+      req.flash("success", req.tt("สร้างบัญชีด้วย Google เรียบร้อย กรุณาเพิ่มเบอร์โทรในหน้าตั้งค่าบัญชี", "Account created with Google. Please add your phone number in account settings."));
     } else if (prof.picture) {
       await query("UPDATE accounts SET picture_url = $1 WHERE id = $2", [prof.picture, acc.id]);
     }

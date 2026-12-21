@@ -11,12 +11,22 @@
       desc: 'สำหรับระดับสูง เหมาะกับนักเรียนที่มีทักษะและประสบการณ์สูง พร้อมรับความท้าทาย',
       age: 'ไม่เกิน 18 ปี', robot: 'ไม่จำกัดประเภทหุ่นยนต์', score: '180', img: '/images/advance home.png' }
   };
+  var TIER_DESC_EN = {
+    beginner: 'For beginners: students who are just starting to learn programming and robotics.',
+    intermediate: 'For the middle level: students with some experience who want a bigger challenge.',
+    advance: 'For the top level: skilled, experienced students ready for a real challenge.'
+  };
   var TI = typeof tierInfo !== 'undefined' && tierInfo ? tierInfo : {};
   Object.keys(TIER_INFO).forEach(function (k) {
     var src = TI[k] || {};
     ['age', 'robot', 'score', 'img'].forEach(function (f) { if (src[f]) TIER_INFO[k][f] = src[f]; });
     var m = String(TIER_INFO[k].age).match(/\d+/);
     TIER_INFO[k].ageMax = m ? m[0] : '';
+    if (isEn) {
+      TIER_INFO[k].desc = TIER_DESC_EN[k];
+      TIER_INFO[k].age = trTier(TIER_INFO[k].age);
+      TIER_INFO[k].robot = trTier(TIER_INFO[k].robot);
+    }
   });
 
   var RS = typeof regState !== 'undefined' && regState ? regState : 'open';
@@ -32,17 +42,17 @@
   function fmtDob(v) {
     if (!v) return '';
     var d = new Date(v);
-    return isNaN(d) ? v : d.toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
+    return isNaN(d) ? v : d.toLocaleDateString(dateLocale, { day: 'numeric', month: 'long', year: 'numeric' });
   }
   function dateVal(v) { return String(v || '').trim().slice(0, 10); }
 %>
     <!DOCTYPE html>
-    <html lang="th">
+    <html lang="<%= lang %>">
 
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>สมัครแข่งขัน — Robo Challenge League</title>
+        <title><%= tt('สมัครแข่งขัน', 'Register') %> — Robo Challenge League</title>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link rel="stylesheet"
@@ -1317,7 +1327,7 @@
                 }
 
                 .member-num::before {
-                    content: 'คนที่ ';
+                    content: '<%= tt('คนที่ ', 'No. ') %>';
                     font-weight: 600;
                 }
 
@@ -1397,7 +1407,7 @@
 
     <body class="site-bg">
 
-        <%- include('../partials/public-topbar', { navActive: 'register' }) %>
+        <%- include('../partials/public-topbar', { navActive: 'register', i18n: true }) %>
 
         <% if (isSuccess) { %>
 
@@ -1406,13 +1416,13 @@
                 <div class="success-card">
                     <div class="success-banner">
                         <div class="success-icon"><i class="ti ti-circle-check" aria-hidden="true"></i></div>
-                        <h1 class="success-title">ส่งใบสมัครสำเร็จ!</h1>
-                        <div class="success-subtitle">บันทึกข้อมูลเรียบร้อยแล้ว ทีมนี้อยู่ในบัญชีของคุณ ดูสถานะและชำระค่าสมัครได้ที่หน้า “บัญชีของฉัน”</div>
-                        <div class="success-id-label">รหัสทีมของคุณ</div>
+                        <h1 class="success-title"><%= tt('ส่งใบสมัครสำเร็จ!', 'Application sent!') %></h1>
+                        <div class="success-subtitle"><%= tt('บันทึกข้อมูลเรียบร้อยแล้ว ทีมนี้อยู่ในบัญชีของคุณ ดูสถานะและชำระค่าสมัครได้ที่หน้า “บัญชีของฉัน”', 'Your details are saved and this team is in your account. Check its status and pay the fee on the “My account” page.') %></div>
+                        <div class="success-id-label"><%= tt('รหัสทีมของคุณ', 'Your team ID') %></div>
                         <div class="success-id-row">
                             <div class="success-id" id="teamIdText"><%= teamId %></div>
                             <button type="button" class="copy-btn" data-copy="<%= teamId %>">
-                                <i class="ti ti-copy" aria-hidden="true"></i> <span>คัดลอก</span>
+                                <i class="ti ti-copy" aria-hidden="true"></i> <span><%= tt('คัดลอก', 'Copy') %></span>
                             </button>
                         </div>
                         <div class="team-meta">
@@ -1422,51 +1432,51 @@
                     </div>
 
                     <div class="success-body">
-                        <ol class="next-steps" aria-label="ขั้นตอนต่อไป">
+                        <ol class="next-steps" aria-label="<%= tt('ขั้นตอนต่อไป', 'Next steps') %>">
                             <li class="is-main">
                                 <span class="step-num">1</span>
-                                <div><strong>ชำระค่าสมัคร <%= typeof regFee !== 'undefined' && regFee ? Number(regFee).toLocaleString('th-TH') : '2,000' %> บาท</strong><small>โอนเข้าบัญชีแล้วอัปโหลดสลิปในหน้าทีมของคุณ</small></div>
+                                <% var feeTxt = typeof regFee !== 'undefined' && regFee ? Number(regFee).toLocaleString('th-TH') : '2,000'; %><div><strong><%= tt('ชำระค่าสมัคร ' + feeTxt + ' บาท', 'Pay the ' + feeTxt + ' THB entry fee') %></strong><small><%= tt('โอนเข้าบัญชีแล้วอัปโหลดสลิปในหน้าทีมของคุณ', 'Transfer to our bank account, then upload the slip on your team page') %></small></div>
                                 <a href="/my/teams/<%= encodeURIComponent(teamId) %>#pay" class="line-id">
-                                    <i class="ti ti-upload" aria-hidden="true"></i> ไปหน้าชำระเงิน
+                                    <i class="ti ti-upload" aria-hidden="true"></i> <%= tt('ไปหน้าชำระเงิน', 'Go to payment') %>
                                 </a>
                             </li>
                             <li>
                                 <span class="step-num">2</span>
-                                <div><strong>รอทีมงานตรวจสลิป</strong><small>ประมาณ 1–2 วันทำการ ดูผลได้ที่ “บัญชีของฉัน”</small></div>
+                                <div><strong><%= tt('รอทีมงานตรวจสลิป', 'We check your slip') %></strong><small><%= tt('ประมาณ 1–2 วันทำการ ดูผลได้ที่ “บัญชีของฉัน”', 'About 1–2 working days. See the result in “My account”') %></small></div>
                             </li>
                             <li>
                                 <span class="step-num">3</span>
-                                <div><strong>รอแอดมินอนุมัติทีม</strong><small>แก้ไขข้อมูลทีมได้เองจนกว่าจะได้รับการอนุมัติ</small></div>
+                                <div><strong><%= tt('รอแอดมินอนุมัติทีม', 'An admin approves the team') %></strong><small><%= tt('แก้ไขข้อมูลทีมได้เองจนกว่าจะได้รับการอนุมัติ', 'You can edit the team details yourself until it is approved') %></small></div>
                             </li>
                         </ol>
 
                         <div class="info-card">
-                            <div class="info-title"><i class="ti ti-clipboard-check" aria-hidden="true"></i> ข้อมูลที่กรอก — กรุณาตรวจสอบ</div>
+                            <div class="info-title"><i class="ti ti-clipboard-check" aria-hidden="true"></i> <%= tt('ข้อมูลที่กรอก — กรุณาตรวจสอบ', 'Your details — please check them') %></div>
                             <div class="info-grid">
                                 <div>
-                                    <div class="info-label">ชื่อทีม</div>
+                                    <div class="info-label"><%= tt('ชื่อทีม', 'Team name') %></div>
                                     <div class="info-value"><%= fd.name || '—' %></div>
                                 </div>
                                 <div>
-                                    <div class="info-label">สถาบัน / โรงเรียน</div>
+                                    <div class="info-label"><%= tt('สถาบัน / โรงเรียน', 'School / institution') %></div>
                                     <div class="info-value"><%= fd.institution || '—' %></div>
                                 </div>
                                 <div>
-                                    <div class="info-label">เบอร์โทรติดต่อ</div>
+                                    <div class="info-label"><%= tt('เบอร์โทรติดต่อ', 'Contact phone') %></div>
                                     <div class="info-value"><%= fd.phone || '—' %></div>
                                 </div>
                                 <div>
-                                    <div class="info-label">ผู้ควบคุมทีม</div>
+                                    <div class="info-label"><%= tt('ผู้ควบคุมทีม', 'Coach') %></div>
                                     <div class="info-value"><%= fd.coach || '—' %></div>
                                 </div>
                                 <div>
-                                    <div class="info-label">อีเมลผู้ควบคุมทีม</div>
+                                    <div class="info-label"><%= tt('อีเมลผู้ควบคุมทีม', 'Coach email') %></div>
                                     <div class="info-value"><%= fd.coach_email || '—' %></div>
                                 </div>
                             </div>
 
                             <div class="member-list">
-                                <div class="member-list-title">สมาชิกทีม</div>
+                                <div class="member-list-title"><%= tt('สมาชิกทีม', 'Team members') %></div>
                                 <% [1, 2, 3].forEach(function (n) { if (fd['student_' + n]) { %>
                                     <div class="member-row">
                                         <span class="member-name"><%= n %>. <%= fd['student_' + n] %></span>
@@ -1474,12 +1484,12 @@
                                     </div>
                                 <% } }); %>
                             </div>
-                            <p class="info-foot">ข้อมูลผิด? <a href="/my/teams/<%= encodeURIComponent(teamId) %>#edit">แก้ไขได้ที่หน้าทีม</a> (ก่อนแอดมินอนุมัติ)</p>
+                            <p class="info-foot"><%= tt('ข้อมูลผิด?', 'Something wrong?') %> <a href="/my/teams/<%= encodeURIComponent(teamId) %>#edit"><%= tt('แก้ไขได้ที่หน้าทีม', 'Edit it on the team page') %></a> <%= tt('(ก่อนแอดมินอนุมัติ)', '(before an admin approves it)') %></p>
                         </div>
 
                         <div class="action-row">
-                            <a href="/register" class="btn btn-secondary"><i class="ti ti-plus" aria-hidden="true"></i> สมัครทีมอื่น</a>
-                            <a href="/my/teams/<%= encodeURIComponent(teamId) %>" class="btn btn-primary"><i class="ti ti-user-circle" aria-hidden="true"></i> ไปหน้าทีมของฉัน</a>
+                            <a href="/register" class="btn btn-secondary"><i class="ti ti-plus" aria-hidden="true"></i> <%= tt('สมัครทีมอื่น', 'Register another team') %></a>
+                            <a href="/my/teams/<%= encodeURIComponent(teamId) %>" class="btn btn-primary"><i class="ti ti-user-circle" aria-hidden="true"></i> <%= tt('ไปหน้าทีมของฉัน', 'Go to my team') %></a>
                         </div>
                     </div>
                 </div>
@@ -1491,14 +1501,14 @@
             <main class="reg-page is-form" style="<%= themeStyle %>">
                 <div class="reg-hero">
                     <div class="reg-hero-emoji" aria-hidden="true"><%= T.emoji %></div>
-                    <h1 class="reg-hero-title">สมัครรุ่น <span><%= T.label %></span></h1>
+                    <h1 class="reg-hero-title"><%= tt('สมัครรุ่น', 'Register:') %> <span><%= T.label %></span></h1>
                     <div class="reg-hero-sub">
-                        <%= RS === 'open' ? 'กรอกข้อมูลให้ครบ แล้วกดส่งใบสมัคร ใช้เวลาประมาณ 3 นาที' : 'ข้อมูลรุ่นการแข่งขัน' %>
+                        <%= RS === 'open' ? tt('กรอกข้อมูลให้ครบ แล้วกดส่งใบสมัคร ใช้เวลาประมาณ 3 นาที', 'Fill in every field and send the application. It takes about 3 minutes.') : tt('ข้อมูลรุ่นการแข่งขัน', 'Category details') %>
                     </div>
                     <div class="tier-meta-chips">
-                        <span class="chip"><i class="ti ti-cake" aria-hidden="true"></i> อายุ<%= T.age %></span>
+                        <span class="chip"><i class="ti ti-cake" aria-hidden="true"></i> <%= tt('อายุ' + T.age, T.age) %></span>
                         <span class="chip"><i class="ti ti-robot" aria-hidden="true"></i> <%= T.robot %></span>
-                        <span class="chip"><i class="ti ti-target-arrow" aria-hidden="true"></i> คะแนนเต็ม <%= T.score %></span>
+                        <span class="chip"><i class="ti ti-target-arrow" aria-hidden="true"></i> <%= tt('คะแนนเต็ม', 'Max score') %> <%= T.score %></span>
                     </div>
                 </div>
 
@@ -1506,18 +1516,18 @@
                     <div class="reg-closed-card">
                         <div class="reg-closed-icon"><i class="ti <%= RS === 'upcoming' ? 'ti-clock' : 'ti-lock' %>" aria-hidden="true"></i></div>
                         <% if (RS === 'upcoming') { %>
-                            <h2>ยังไม่เปิดรับสมัคร</h2>
-                            <p><%= openLabel ? 'เปิดรับสมัครวันที่ ' + openLabel : 'เปิดรับสมัครเร็ว ๆ นี้' %> ระหว่างนี้อ่านกติกาเตรียมตัวได้เลย</p>
+                            <h2><%= tt('ยังไม่เปิดรับสมัคร', 'Registration is not open yet') %></h2>
+                            <p><%= openLabel ? tt('เปิดรับสมัครวันที่ ' + openLabel, 'Registration opens on ' + openLabel + '.') : tt('เปิดรับสมัครเร็ว ๆ นี้', 'Registration opens soon.') %> <%= tt('ระหว่างนี้อ่านกติกาเตรียมตัวได้เลย', 'In the meantime, read the rules and get ready.') %></p>
                             <div class="action-row">
-                                <a href="/register" class="btn btn-secondary"><i class="ti ti-arrow-left" aria-hidden="true"></i> ดูรุ่นทั้งหมด</a>
-                                <a href="/docs#<%= curTier %>" class="btn btn-primary"><i class="ti ti-file-text" aria-hidden="true"></i> อ่านกติการุ่นนี้</a>
+                                <a href="/register" class="btn btn-secondary"><i class="ti ti-arrow-left" aria-hidden="true"></i> <%= tt('ดูรุ่นทั้งหมด', 'All categories') %></a>
+                                <a href="/docs#<%= curTier %>" class="btn btn-primary"><i class="ti ti-file-text" aria-hidden="true"></i> <%= tt('อ่านกติการุ่นนี้', 'Read the rules for this category') %></a>
                             </div>
                         <% } else { %>
-                            <h2>ปิดรับสมัครแล้ว</h2>
-                            <p>ขอบคุณทุกทีมที่ให้ความสนใจ ดูรายชื่อทีมที่สมัครในรุ่นนี้ได้</p>
+                            <h2><%= tt('ปิดรับสมัครแล้ว', 'Registration is closed') %></h2>
+                            <p><%= tt('ขอบคุณทุกทีมที่ให้ความสนใจ ดูรายชื่อทีมที่สมัครในรุ่นนี้ได้', 'Thank you to every team for your interest. You can see the teams registered in this category.') %></p>
                             <div class="action-row">
-                                <a href="/register" class="btn btn-secondary"><i class="ti ti-arrow-left" aria-hidden="true"></i> ดูรุ่นทั้งหมด</a>
-                                <a href="/competition?view=teams&amp;tier=<%= curTier %>" class="btn btn-primary"><i class="ti ti-users" aria-hidden="true"></i> ดูทีมรุ่นนี้</a>
+                                <a href="/register" class="btn btn-secondary"><i class="ti ti-arrow-left" aria-hidden="true"></i> <%= tt('ดูรุ่นทั้งหมด', 'All categories') %></a>
+                                <a href="/competition?view=teams&amp;tier=<%= curTier %>" class="btn btn-primary"><i class="ti ti-users" aria-hidden="true"></i> <%= tt('ดูทีมรุ่นนี้', 'See teams in this category') %></a>
                             </div>
                         <% } %>
                     </div>
@@ -1540,34 +1550,34 @@
                                 <div class="form-section-head">
                                     <span class="form-section-icon"><i class="ti ti-users-group" aria-hidden="true"></i></span>
                                     <div>
-                                        <h2 class="form-section-title">ข้อมูลทีม</h2>
-                                        <div class="form-section-sub">ชื่อทีมจะแสดงในรายชื่อทีมและผลคะแนน · <span class="req">*</span> จำเป็นต้องกรอก</div>
+                                        <h2 class="form-section-title"><%= tt('ข้อมูลทีม', 'Team details') %></h2>
+                                        <div class="form-section-sub"><%= tt('ชื่อทีมจะแสดงในรายชื่อทีมและผลคะแนน', 'The team name appears in the team list and results') %> · <span class="req">*</span> <%= tt('จำเป็นต้องกรอก', 'required') %></div>
                                     </div>
                                 </div>
 
                                 <div class="form-grid">
                                     <div class="fg">
-                                        <label class="fl" for="f-name">ชื่อทีม <span class="req">*</span></label>
-                                        <input class="fi" id="f-name" name="name" placeholder="ชื่อทีม" required maxlength="100"
+                                        <label class="fl" for="f-name"><%= tt('ชื่อทีม', 'Team name') %> <span class="req">*</span></label>
+                                        <input class="fi" id="f-name" name="name" placeholder="<%= tt('ชื่อทีม', 'Team name') %>" required maxlength="100"
                                             value="<%= fd.name || '' %>">
                                     </div>
                                     <div class="fg">
-                                        <label class="fl" for="f-institution">สถาบัน / โรงเรียน <span class="req">*</span></label>
-                                        <input class="fi" id="f-institution" name="institution" placeholder="ชื่อสถาบัน" required
+                                        <label class="fl" for="f-institution"><%= tt('สถาบัน / โรงเรียน', 'School / institution') %> <span class="req">*</span></label>
+                                        <input class="fi" id="f-institution" name="institution" placeholder="<%= tt('ชื่อสถาบัน', 'School name') %>" required
                                             autocomplete="organization" value="<%= fd.institution || '' %>">
                                     </div>
                                     <div class="fg">
-                                        <label class="fl" for="f-phone">เบอร์โทรติดต่อ <span class="req">*</span></label>
+                                        <label class="fl" for="f-phone"><%= tt('เบอร์โทรติดต่อ', 'Contact phone') %> <span class="req">*</span></label>
                                         <input class="fi" id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"
                                             placeholder="0XX-XXX-XXXX" required value="<%= fd.phone || '' %>">
                                     </div>
                                     <div class="fg">
-                                        <label class="fl" for="f-coach">ชื่อผู้ควบคุมทีม <span class="req">*</span></label>
+                                        <label class="fl" for="f-coach"><%= tt('ชื่อผู้ควบคุมทีม', 'Coach name') %> <span class="req">*</span></label>
                                         <input class="fi" id="f-coach" name="coach" autocomplete="name"
-                                            placeholder="ชื่อ-นามสกุล ครูผู้ควบคุมทีม" required value="<%= fd.coach || '' %>">
+                                            placeholder="<%= tt('ชื่อ-นามสกุล ครูผู้ควบคุมทีม', 'Full name of the coaching teacher') %>" required value="<%= fd.coach || '' %>">
                                     </div>
                                     <div class="fg span-2">
-                                        <label class="fl" for="f-coach-email">อีเมลผู้ควบคุมทีม <span class="req">*</span></label>
+                                        <label class="fl" for="f-coach-email"><%= tt('อีเมลผู้ควบคุมทีม', 'Coach email') %> <span class="req">*</span></label>
                                         <input class="fi" id="f-coach-email" type="email" name="coach_email" autocomplete="email"
                                             placeholder="email@example.com" required value="<%= fd.coach_email || '' %>">
                                     </div>
@@ -1579,8 +1589,8 @@
                                 <div class="form-section-head">
                                     <span class="form-section-icon"><i class="ti ti-user-plus" aria-hidden="true"></i></span>
                                     <div>
-                                        <h2 class="form-section-title">สมาชิกทีม</h2>
-                                        <div class="form-section-sub">ทีมละ 2–3 คน อายุ<%= T.age %> · ชื่อนี้จะพิมพ์ลงเกียรติบัตร กรุณาสะกดให้ถูกต้อง</div>
+                                        <h2 class="form-section-title"><%= tt('สมาชิกทีม', 'Team members') %></h2>
+                                        <div class="form-section-sub"><%= tt('ทีมละ 2–3 คน อายุ' + T.age, '2–3 per team, ' + T.age.charAt(0).toLowerCase() + T.age.slice(1)) %> · <%= tt('ชื่อนี้จะพิมพ์ลงเกียรติบัตร กรุณาสะกดให้ถูกต้อง', 'These names are printed on the certificates, so please spell them correctly') %></div>
                                     </div>
                                 </div>
 
@@ -1591,15 +1601,15 @@
                                             <div class="member-fields">
                                                 <div class="fg">
                                                     <label class="fl" for="f-s<%= n %>">
-                                                        ผู้แข่งขันคนที่ <%= n %>
-                                                        <% if (required) { %><span class="req">*</span><% } else { %><span class="opt">(ไม่บังคับ)</span><% } %>
+                                                        <%= tt('ผู้แข่งขันคนที่', 'Competitor') %> <%= n %>
+                                                        <% if (required) { %><span class="req">*</span><% } else { %><span class="opt"><%= tt('(ไม่บังคับ)', '(optional)') %></span><% } %>
                                                     </label>
-                                                    <input class="fi" id="f-s<%= n %>" name="student_<%= n %>" placeholder="ชื่อ-นามสกุล"
+                                                    <input class="fi" id="f-s<%= n %>" name="student_<%= n %>" placeholder="<%= tt('ชื่อ-นามสกุล', 'Full name') %>"
                                                         <%= required ? 'required' : '' %> value="<%= fd['student_' + n] || '' %>">
                                                 </div>
                                                 <div class="fg">
                                                     <label class="fl" for="f-s<%= n %>-dob">
-                                                        วันเกิด <% if (required) { %><span class="req">*</span><% } %>
+                                                        <%= tt('วันเกิด', 'Date of birth') %> <% if (required) { %><span class="req">*</span><% } %>
                                                     </label>
                                                     <input class="fi js-dob" id="f-s<%= n %>-dob" type="date" name="student_<%= n %>_dob"
                                                         <%= required ? 'required' : '' %> value="<%= dateVal(fd['student_' + n + '_dob']) %>"
@@ -1613,37 +1623,37 @@
                             </section>
 
                             <div class="form-actions">
-                                <a href="/register" class="btn btn-secondary"><i class="ti ti-arrow-left" aria-hidden="true"></i> เลือกรุ่นอื่น</a>
-                                <button type="submit" class="btn btn-primary" id="submitBtn"><i class="ti ti-send" aria-hidden="true"></i> ส่งใบสมัคร</button>
+                                <a href="/register" class="btn btn-secondary"><i class="ti ti-arrow-left" aria-hidden="true"></i> <%= tt('เลือกรุ่นอื่น', 'Choose another category') %></a>
+                                <button type="submit" class="btn btn-primary" id="submitBtn"><i class="ti ti-send" aria-hidden="true"></i> <%= tt('ส่งใบสมัคร', 'Send application') %></button>
                             </div>
                         </div>
                     </form>
 
                     <aside class="form-aside">
                         <div class="aside-card aside-tier">
-                            <img src="<%= T.img %>" alt="สนามแข่งขันรุ่น <%= T.label %>" loading="lazy">
+                            <img src="<%= T.img %>" alt="<%= tt('สนามแข่งขันรุ่น ', 'Competition field: ') + T.label %>" loading="lazy">
                             <dl class="aside-specs">
-                                <div><dt>รุ่นอายุ</dt><dd><%= T.age %></dd></div>
-                                <div><dt>หุ่นยนต์</dt><dd><%= T.robot %></dd></div>
-                                <div><dt>คะแนนเต็ม</dt><dd><%= T.score %> คะแนน</dd></div>
+                                <div><dt><%= tt('รุ่นอายุ', 'Age group') %></dt><dd><%= T.age %></dd></div>
+                                <div><dt><%= tt('หุ่นยนต์', 'Robot') %></dt><dd><%= T.robot %></dd></div>
+                                <div><dt><%= tt('คะแนนเต็ม', 'Max score') %></dt><dd><%= T.score %> <%= tt('คะแนน', 'points') %></dd></div>
                             </dl>
                         </div>
 
                         <div class="aside-card">
-                            <h3><i class="ti ti-ticket" aria-hidden="true"></i> ค่าสมัคร</h3>
-                            <div class="aside-fee">2,000 <small>บาท / ทีม</small></div>
-                            <p class="aside-note">ชำระผ่าน LINE @rcl.robo หลังส่งใบสมัคร · ทีมละ 2–3 คน + ครู 1 คน</p>
+                            <h3><i class="ti ti-ticket" aria-hidden="true"></i> <%= tt('ค่าสมัคร', 'Entry fee') %></h3>
+                            <div class="aside-fee">2,000 <small><%= tt('บาท / ทีม', 'THB / team') %></small></div>
+                            <p class="aside-note"><%= tt('ชำระผ่าน LINE @rcl.robo หลังส่งใบสมัคร · ทีมละ 2–3 คน + ครู 1 คน', 'Pay via LINE @rcl.robo after you apply · 2–3 students + 1 teacher per team') %></p>
                             <% if (closeLabel) { %>
-                                <p class="aside-deadline"><i class="ti ti-calendar-due" aria-hidden="true"></i> ปิดรับสมัคร <%= closeLabel %></p>
+                                <p class="aside-deadline"><i class="ti ti-calendar-due" aria-hidden="true"></i> <%= tt('ปิดรับสมัคร', 'Registration closes') %> <%= closeLabel %></p>
                             <% } %>
                         </div>
 
                         <div class="aside-card">
-                            <h3><i class="ti ti-list-check" aria-hidden="true"></i> ก่อนส่งใบสมัคร</h3>
+                            <h3><i class="ti ti-list-check" aria-hidden="true"></i> <%= tt('ก่อนส่งใบสมัคร', 'Before you apply') %></h3>
                             <ul class="check-list">
-                                <li>อ่าน<a href="/docs#<%= curTier %>" target="_blank" rel="noopener">กติกาทั่วไปและกติการุ่น <%= T.label %></a></li>
-                                <li>ผู้แข่งขันอายุ<%= T.age %></li>
-                                <li>เตรียมวันเกิดของผู้แข่งขันทุกคน</li>
+                                <li><%= tt('อ่าน', 'Read the ') %><a href="/docs#<%= curTier %>" target="_blank" rel="noopener"><%= tt('กติกาทั่วไปและกติการุ่น', 'general rules and the rules for') %> <%= T.label %></a></li>
+                                <li><%= tt('ผู้แข่งขันอายุ' + T.age, 'Competitors: ' + T.age.charAt(0).toLowerCase() + T.age.slice(1)) %></li>
+                                <li><%= tt('เตรียมวันเกิดของผู้แข่งขันทุกคน', 'Have every competitor\'s date of birth ready') %></li>
                             </ul>
                         </div>
                     </aside>
@@ -1656,29 +1666,29 @@
             <!-- ================= TIER SELECTION ================= -->
             <main class="reg-page is-wide">
                 <div class="reg-hero">
-                    <h1 class="reg-hero-title">สมัคร<span>แข่งขัน</span></h1>
-                    <div class="reg-hero-sub">เลือกรุ่นตามอายุของผู้แข่งขัน แล้วกรอกใบสมัครออนไลน์</div>
+                    <h1 class="reg-hero-title"><% if (isEn) { %>Register <span>your team</span><% } else { %>สมัคร<span>แข่งขัน</span><% } %></h1>
+                    <div class="reg-hero-sub"><%= tt('เลือกรุ่นตามอายุของผู้แข่งขัน แล้วกรอกใบสมัครออนไลน์', 'Choose a category by your competitors\' age, then fill in the online application.') %></div>
                 </div>
 
                 <% if (RS === 'closed') { %>
                     <div class="reg-state is-closed" role="status">
                         <i class="ti ti-lock" aria-hidden="true"></i>
-                        <div><strong>ปิดรับสมัครแล้ว</strong><span>ขอบคุณทุกทีมที่ให้ความสนใจ ดูรายชื่อทีมที่สมัครได้ในแต่ละรุ่น</span></div>
+                        <div><strong><%= tt('ปิดรับสมัครแล้ว', 'Registration is closed') %></strong><span><%= tt('ขอบคุณทุกทีมที่ให้ความสนใจ ดูรายชื่อทีมที่สมัครได้ในแต่ละรุ่น', 'Thank you to every team for your interest. See the registered teams in each category.') %></span></div>
                     </div>
                 <% } else { %>
                     <% if (RS === 'upcoming') { %>
                         <div class="reg-state is-upcoming" role="status">
                             <i class="ti ti-clock" aria-hidden="true"></i>
-                            <div><strong>ยังไม่เปิดรับสมัคร</strong><span><%= openLabel ? 'เปิดรับสมัครวันที่ ' + openLabel : 'เปิดรับสมัครเร็ว ๆ นี้' %></span></div>
+                            <div><strong><%= tt('ยังไม่เปิดรับสมัคร', 'Registration is not open yet') %></strong><span><%= openLabel ? tt('เปิดรับสมัครวันที่ ' + openLabel, 'Registration opens on ' + openLabel) : tt('เปิดรับสมัครเร็ว ๆ นี้', 'Registration opens soon') %></span></div>
                         </div>
                     <% } %>
                     <div class="reg-facts">
                         <% if (RS === 'open' && closeLabel) { %>
-                            <div class="reg-fact is-deadline"><i class="ti ti-calendar-due" aria-hidden="true"></i><div><span>ปิดรับสมัคร</span><strong><%= closeLabel %></strong></div></div>
+                            <div class="reg-fact is-deadline"><i class="ti ti-calendar-due" aria-hidden="true"></i><div><span><%= tt('ปิดรับสมัคร', 'Registration closes') %></span><strong><%= closeLabel %></strong></div></div>
                         <% } %>
-                        <div class="reg-fact"><i class="ti ti-ticket" aria-hidden="true"></i><div><span>ค่าสมัคร</span><strong>2,000 บาท / ทีม</strong></div></div>
-                        <div class="reg-fact"><i class="ti ti-users" aria-hidden="true"></i><div><span>สมาชิก</span><strong>2–3 คน + ครู 1 คน</strong></div></div>
-                        <a class="reg-fact is-link" href="/docs"><i class="ti ti-file-text" aria-hidden="true"></i><div><span>ก่อนสมัคร</span><strong>อ่านกติกา <i class="ti ti-arrow-right" aria-hidden="true"></i></strong></div></a>
+                        <div class="reg-fact"><i class="ti ti-ticket" aria-hidden="true"></i><div><span><%= tt('ค่าสมัคร', 'Entry fee') %></span><strong><%= tt('2,000 บาท / ทีม', '2,000 THB / team') %></strong></div></div>
+                        <div class="reg-fact"><i class="ti ti-users" aria-hidden="true"></i><div><span><%= tt('สมาชิก', 'Members') %></span><strong><%= tt('2–3 คน + ครู 1 คน', '2–3 students + 1 teacher') %></strong></div></div>
+                        <a class="reg-fact is-link" href="/docs"><i class="ti ti-file-text" aria-hidden="true"></i><div><span><%= tt('ก่อนสมัคร', 'Before you apply') %></span><strong><%= tt('อ่านกติกา', 'Read the rules') %> <i class="ti ti-arrow-right" aria-hidden="true"></i></strong></div></a>
                     </div>
                 <% } %>
 
@@ -1689,22 +1699,22 @@
                         var tag = href ? 'a' : 'div'; %>
                         <<%= tag %> <% if (href) { %>href="<%= href %>"<% } %> class="tier-card t-<%= key %><%= href ? '' : ' is-static' %>">
                             <div class="tier-img">
-                                <img src="<%= t.img %>" alt="สนามแข่งขันรุ่น <%= t.label %>" loading="lazy">
+                                <img src="<%= t.img %>" alt="<%= tt('สนามแข่งขันรุ่น ', 'Competition field: ') + t.label %>" loading="lazy">
                                 <span class="tier-age"><%= t.age %></span>
                             </div>
                             <div class="tier-body">
                                 <div class="tier-name"><span aria-hidden="true"><%= t.emoji %></span> <%= t.label %></div>
                                 <div class="tier-desc"><%= t.desc %></div>
                                 <div class="tier-facts">
-                                    <div class="tier-fact"><span>หุ่นยนต์</span><span><%= t.robot %></span></div>
-                                    <div class="tier-fact"><span>คะแนนเต็ม</span><span><%= t.score %> คะแนน</span></div>
+                                    <div class="tier-fact"><span><%= tt('หุ่นยนต์', 'Robot') %></span><span><%= t.robot %></span></div>
+                                    <div class="tier-fact"><span><%= tt('คะแนนเต็ม', 'Max score') %></span><span><%= t.score %> <%= tt('คะแนน', 'points') %></span></div>
                                 </div>
                                 <% if (RS === 'open') { %>
-                                    <span class="tier-cta"><i class="ti ti-pencil-plus" aria-hidden="true"></i> สมัครรุ่นนี้</span>
+                                    <span class="tier-cta"><i class="ti ti-pencil-plus" aria-hidden="true"></i> <%= tt('สมัครรุ่นนี้', 'Register for this category') %></span>
                                 <% } else if (RS === 'closed') { %>
-                                    <span class="tier-cta is-muted"><i class="ti ti-users" aria-hidden="true"></i> ดูทีมรุ่นนี้</span>
+                                    <span class="tier-cta is-muted"><i class="ti ti-users" aria-hidden="true"></i> <%= tt('ดูทีมรุ่นนี้', 'See teams in this category') %></span>
                                 <% } else { %>
-                                    <span class="tier-cta is-disabled"><i class="ti ti-clock" aria-hidden="true"></i> <%= openLabel ? 'เปิดรับสมัคร ' + openLabel : 'เร็ว ๆ นี้' %></span>
+                                    <span class="tier-cta is-disabled"><i class="ti ti-clock" aria-hidden="true"></i> <%= openLabel ? tt('เปิดรับสมัคร ' + openLabel, 'Opens ' + openLabel) : tt('เร็ว ๆ นี้', 'Coming soon') %></span>
                                 <% } %>
                             </div>
                         </<%= tag %>>
@@ -1714,7 +1724,7 @@
                 <% if (RS !== 'closed') { %>
                     <div class="info-strip">
                         <i class="ti ti-info-circle" aria-hidden="true"></i>
-                        <span>หลังสมัครสำเร็จ จะได้ <strong>รหัสทีม</strong> ให้ส่งรหัสทีมใน LINE <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener"><strong>@rcl.robo</strong></a> เพื่อยืนยันและชำระค่าสมัคร</span>
+                        <% if (isEn) { %><span>After you apply you get a <strong>team ID</strong>. Send the team ID to LINE <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener"><strong>@rcl.robo</strong></a> to confirm and pay the entry fee.</span><% } else { %><span>หลังสมัครสำเร็จ จะได้ <strong>รหัสทีม</strong> ให้ส่งรหัสทีมใน LINE <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener"><strong>@rcl.robo</strong></a> เพื่อยืนยันและชำระค่าสมัคร</span><% } %>
                     </div>
                 <% } %>
             </main>
@@ -1723,6 +1733,7 @@
 
         <script>
             (function () {
+                var L = <%- JSON.stringify({ copied: tt('คัดลอกแล้ว', 'Copied'), copyFail: tt('คัดลอกไม่ได้', 'Couldn\'t copy'), copy: tt('คัดลอก', 'Copy'), ageAt: tt('อายุ ณ วันแข่ง ', 'Age on competition day: '), years: tt(' ปี', ''), over: tt(' · เกินเกณฑ์รุ่นนี้ (ไม่เกิน ', ' · over the limit for this category (up to '), overEnd: tt(' ปี)', ')'), sending: tt('กำลังส่งใบสมัคร…', 'Sending…') }).replace(/</g, '\\u003c') %>;
                 // คัดลอกรหัสทีม (หน้าสำเร็จ)
                 var copyBtn = document.querySelector('.copy-btn');
                 if (copyBtn) {
@@ -1730,9 +1741,9 @@
                         var text = copyBtn.getAttribute('data-copy');
                         var label = copyBtn.querySelector('span');
                         function done(ok) {
-                            label.textContent = ok ? 'คัดลอกแล้ว' : 'คัดลอกไม่ได้';
+                            label.textContent = ok ? L.copied : L.copyFail;
                             copyBtn.classList.toggle('is-done', ok);
-                            setTimeout(function () { label.textContent = 'คัดลอก'; copyBtn.classList.remove('is-done'); }, 2000);
+                            setTimeout(function () { label.textContent = L.copy; copyBtn.classList.remove('is-done'); }, 2000);
                         }
                         if (navigator.clipboard && navigator.clipboard.writeText) {
                             navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
@@ -1775,7 +1786,7 @@
                         var age = ageAt(dob, ev);
                         if (age < 0) return;
                         var over = ageMax && age > ageMax;
-                        hint.textContent = 'อายุ ณ วันแข่ง ' + age + ' ปี' + (over ? ' · เกินเกณฑ์รุ่นนี้ (ไม่เกิน ' + ageMax + ' ปี)' : '');
+                        hint.textContent = L.ageAt + age + L.years + (over ? L.over + ageMax + L.overEnd : '');
                         hint.className = 'age-hint ' + (over ? 'is-warn' : 'is-ok');
                     }
                     input.addEventListener('change', update);
@@ -1791,7 +1802,7 @@
                 // กันกดส่งซ้ำ
                 form.addEventListener('submit', function () {
                     submitBtn.disabled = true;
-                    submitBtn.innerHTML = '<i class="ti ti-loader-2 spin" aria-hidden="true"></i> กำลังส่งใบสมัคร…';
+                    submitBtn.innerHTML = '<i class="ti ti-loader-2 spin" aria-hidden="true"></i> ' + L.sending;
                 });
             })();
         </script>

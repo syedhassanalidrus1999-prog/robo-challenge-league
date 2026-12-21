@@ -32,7 +32,7 @@ router.use(A.accountTablesReady, requireAccount, csrfToken);
 function withSlip(req, res, next) {
   upload.single("slip")(req, res, (err) => {
     if (err) {
-      req.flash("error", err.code === "LIMIT_FILE_SIZE" ? "ไฟล์ใหญ่เกิน 5 MB" : "อัปโหลดไฟล์ไม่สำเร็จ");
+      req.flash("error", err.code === "LIMIT_FILE_SIZE" ? req.tt("ไฟล์ใหญ่เกิน 5 MB", "The file is larger than 5 MB.") : req.tt("อัปโหลดไฟล์ไม่สำเร็จ", "The upload failed."));
       return res.redirect(req.originalUrl.replace(/\/pay$/, ""));
     }
     next();
@@ -40,12 +40,27 @@ function withSlip(req, res, next) {
 }
 router.use((req, res, next) => (req.is("multipart/form-data") ? next() : verifyCsrf(req, res, next)));
 
-const fmtDate = (d, withTime) =>
-  d ? new Date(d).toLocaleString("th-TH", Object.assign({ day: "numeric", month: "short", year: "2-digit", timeZone: "Asia/Bangkok" }, withTime ? { hour: "2-digit", minute: "2-digit" } : {})) : "-";
+const dateFmt = (loc) => (d, withTime) =>
+  d ? new Date(d).toLocaleString(loc, Object.assign({ day: "numeric", month: "short", year: "2-digit", timeZone: "Asia/Bangkok" }, withTime ? { hour: "2-digit", minute: "2-digit" } : {})) : "-";
+const fmtDate = dateFmt("th-TH");
+const fmtDateEn = dateFmt("en-GB");
 const fmtMoney = (n) => Number(n || 0).toLocaleString("th-TH", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
+// status labels in the page language (each label has text + en)
+const inLang = (labels, en) => {
+  if (!en) return labels;
+  const out = {};
+  for (const k of Object.keys(labels)) out[k] = Object.assign({}, labels[k], { text: labels[k].en || labels[k].text });
+  return out;
+};
+
 function render(res, view, data) {
-  res.render("my/" + view, Object.assign({ layout: false, TIER_NAME, PAY_LABEL: A.PAY_LABEL, TEAM_LABEL: A.TEAM_LABEL, ORDER_LABEL: A.ORDER_LABEL, slipUrl, fmtDate, fmtMoney }, data));
+  const en = res.locals.lang === "en";
+  res.render("my/" + view, Object.assign({
+    layout: false, TIER_NAME,
+    PAY_LABEL: inLang(A.PAY_LABEL, en), TEAM_LABEL: inLang(A.TEAM_LABEL, en), ORDER_LABEL: inLang(A.ORDER_LABEL, en),
+    slipUrl, fmtDate: en ? fmtDateEn : fmtDate, fmtMoney,
+  }, data));
 }
 
 async function paymentsFor(kind, ids) {
@@ -85,7 +100,7 @@ async function ownTeam(req) {
 router.get("/teams/:id", async (req, res, next) => {
   try {
     const team = await ownTeam(req);
-    if (!team) return res.status(404).render("404", { layout: "layouts/public", title: "ไม่พบทีมนี้" });
+    if (!team) return res.status(404).render("404", { layout: "layouts/public", title: req.tt("ไม่พบทีมนี้", "Team not found") });
     const pay = await A.getPaySettings();
     const payments = await paymentsFor("team", [team.id]);
     const payState = A.paymentState(payments, pay.fee);
@@ -101,14 +116,14 @@ router.post("/teams/:id", async (req, res, next) => {
     const team = await ownTeam(req);
     if (!team) return res.redirect("/my");
     if (team.status !== "pending") {
-      req.flash("error", "ทีมนี้อนุมัติแล้ว แก้ไขข้อมูลไม่ได้ หากต้องการแก้ กรุณาติดต่อทีมงานทาง LINE @rcl.robo");
+      req.flash("error", req.tt("ทีมนี้อนุมัติแล้ว แก้ไขข้อมูลไม่ได้ หากต้องการแก้ กรุณาติดต่อทีมงานทาง LINE @rcl.robo", "This team is approved, so its details are locked. To change them, please contact us on LINE @rcl.robo."));
       return res.redirect("/my/teams/" + encodeURIComponent(team.id));
     }
     const b = req.body;
     const t = (v, n) => (v ? String(v).trim().slice(0, n) : null);
     const name = t(b.name, 100), institution = t(b.institution, 200), phone = A.digits(b.phone);
     if (!name || !institution || phone.length < 9) {
-      req.flash("error", "กรุณากรอกชื่อทีม สถาบัน และเบอร์โทรให้ครบ");
+      req.flash("error", req.tt("กรุณากรอกชื่อทีม สถาบัน และเบอร์โทรให้ครบ", "Please fill in the team name, school and phone number."));
       return res.redirect("/my/teams/" + encodeURIComponent(team.id) + "#edit");
     }
     const dob = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? v : null);
@@ -118,11 +133,11 @@ router.post("/teams/:id", async (req, res, next) => {
        WHERE id=$12 AND account_id=$13 AND status='pending'`,
       [name, institution, phone, t(b.coach, 100), A.normalizeEmail(b.coach_email), t(b.student_1, 100), dob(b.student_1_dob), t(b.student_2, 100), dob(b.student_2_dob), t(b.student_3, 100), dob(b.student_3_dob), team.id, req.account.id],
     );
-    req.flash("success", "บันทึกข้อมูลทีมเรียบร้อย");
+    req.flash("success", req.tt("บันทึกข้อมูลทีมเรียบร้อย", "Team details saved."));
     res.redirect("/my/teams/" + encodeURIComponent(team.id));
   } catch (err) {
     if (err.constraint) {
-      req.flash("error", "ชื่อทีมนี้มีอยู่แล้วในรุ่นและสถาบันเดียวกัน");
+      req.flash("error", req.tt("ชื่อทีมนี้มีอยู่แล้วในรุ่นและสถาบันเดียวกัน", "A team with this name already exists in the same category and school."));
       return res.redirect("/my/teams/" + encodeURIComponent(req.params.id) + "#edit");
     }
     next(err);
@@ -135,25 +150,25 @@ async function handleSlip(req, res, { kind, back, amountDue, ownerId }) {
     req.flash(ok ? "success" : "error", msg);
     res.redirect(back + "#pay");
   };
-  if (!req.file) return goBack("กรุณาเลือกไฟล์สลิป");
-  if (amountDue <= 0) return goBack("รายการนี้ชำระครบแล้ว");
+  if (!req.file) return goBack(req.tt("กรุณาเลือกไฟล์สลิป", "Please choose a slip image."));
+  if (amountDue <= 0) return goBack(req.tt("รายการนี้ชำระครบแล้ว", "This item is already paid in full."));
   let transferAt = null;
   if (req.body.transfer_at && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(req.body.transfer_at)) transferAt = req.body.transfer_at + ":00+07:00";
   let saved;
   try {
     saved = await saveSlip(req.file);
   } catch (e) {
-    if (e.message === "BAD_TYPE") return goBack("รองรับเฉพาะรูปภาพ JPG, PNG หรือ WEBP");
-    if (e.message === "TOO_BIG") return goBack("ไฟล์ใหญ่เกิน 5 MB");
+    if (e.message === "BAD_TYPE") return goBack(req.tt("รองรับเฉพาะรูปภาพ JPG, PNG หรือ WEBP", "Only JPG, PNG or WEBP images are accepted."));
+    if (e.message === "TOO_BIG") return goBack(req.tt("ไฟล์ใหญ่เกิน 5 MB", "The file is larger than 5 MB."));
     console.error("slip upload:", e.message);
-    return goBack("อัปโหลดสลิปไม่สำเร็จ กรุณาลองใหม่");
+    return goBack(req.tt("อัปโหลดสลิปไม่สำเร็จ กรุณาลองใหม่", "The slip upload failed. Please try again."));
   }
   await query(
     `INSERT INTO payments (account_id, kind, team_id, preorder_id, amount, transfer_at, slip_public_id, slip_format)
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
     [req.account.id, kind, kind === "team" ? ownerId : null, kind === "preorder" ? ownerId : null, amountDue, transferAt, saved.publicId, saved.format],
   );
-  goBack("ส่งสลิปเรียบร้อย ทีมงานจะตรวจสอบภายใน 1–2 วันทำการ", true);
+  goBack(req.tt("ส่งสลิปเรียบร้อย ทีมงานจะตรวจสอบภายใน 1–2 วันทำการ", "Slip sent. Our team will check it within 1–2 working days."), true);
 }
 
 router.post("/teams/:id/pay", withSlip, verifyCsrf, async (req, res, next) => {
@@ -162,14 +177,14 @@ router.post("/teams/:id/pay", withSlip, verifyCsrf, async (req, res, next) => {
     if (!team) return res.redirect("/my");
     const back = "/my/teams/" + encodeURIComponent(team.id);
     if (team.status === "rejected") {
-      req.flash("error", "ทีมนี้ไม่ได้รับการอนุมัติ ไม่ต้องชำระเงิน");
+      req.flash("error", req.tt("ทีมนี้ไม่ได้รับการอนุมัติ ไม่ต้องชำระเงิน", "This team was not approved, so no payment is needed."));
       return res.redirect(back);
     }
     const pay = await A.getPaySettings();
     const payments = await paymentsFor("team", [team.id]);
     const state = A.paymentState(payments, pay.fee);
     if (state === "paid" || state === "reviewing") {
-      req.flash("error", state === "paid" ? "ทีมนี้ชำระครบแล้ว" : "มีสลิปที่รอตรวจอยู่แล้ว");
+      req.flash("error", state === "paid" ? req.tt("ทีมนี้ชำระครบแล้ว", "This team is already paid in full.") : req.tt("มีสลิปที่รอตรวจอยู่แล้ว", "A slip is already waiting to be checked."));
       return res.redirect(back);
     }
     await handleSlip(req, res, { kind: "team", back, ownerId: team.id, amountDue: Math.max(0, pay.fee - sumApproved(payments)) });
@@ -189,7 +204,7 @@ async function ownOrder(req) {
 router.get("/orders/:id", async (req, res, next) => {
   try {
     const order = await ownOrder(req);
-    if (!order) return res.status(404).render("404", { layout: "layouts/public", title: "ไม่พบคำสั่งซื้อนี้" });
+    if (!order) return res.status(404).render("404", { layout: "layouts/public", title: req.tt("ไม่พบคำสั่งซื้อนี้", "Order not found") });
     const pay = await A.getPaySettings();
     const payments = await paymentsFor("preorder", [order.id]);
     let items = {};
@@ -221,8 +236,8 @@ router.post("/orders/:id/cancel", async (req, res, next) => {
           AND NOT EXISTS (SELECT 1 FROM payments WHERE kind = 'preorder' AND preorder_id = $1 AND status IN ('pending', 'approved'))`,
       [order.id, req.account.id],
     );
-    if (r.rowCount) req.flash("success", "ยกเลิกคำสั่งซื้อ #" + order.id + " แล้ว");
-    else req.flash("error", "ยกเลิกเองไม่ได้แล้ว เพราะส่งสลิปหรือทีมงานยืนยันคำสั่งซื้อแล้ว กรุณาติดต่อ LINE @rcl.robo");
+    if (r.rowCount) req.flash("success", req.tt("ยกเลิกคำสั่งซื้อ #" + order.id + " แล้ว", "Order #" + order.id + " cancelled."));
+    else req.flash("error", req.tt("ยกเลิกเองไม่ได้แล้ว เพราะส่งสลิปหรือทีมงานยืนยันคำสั่งซื้อแล้ว กรุณาติดต่อ LINE @rcl.robo", "This order can no longer be cancelled here, because a slip was sent or the order was confirmed. Please message LINE @rcl.robo."));
     res.redirect(back);
   } catch (err) {
     next(err);
@@ -235,13 +250,13 @@ router.post("/orders/:id/pay", withSlip, verifyCsrf, async (req, res, next) => {
     if (!order) return res.redirect("/my");
     const back = "/my/orders/" + order.id;
     if (order.status === "cancelled") {
-      req.flash("error", "คำสั่งซื้อนี้ถูกยกเลิกแล้ว");
+      req.flash("error", req.tt("คำสั่งซื้อนี้ถูกยกเลิกแล้ว", "This order was cancelled."));
       return res.redirect(back);
     }
     const payments = await paymentsFor("preorder", [order.id]);
     const state = A.paymentState(payments, order.total_price);
     if (state === "paid" || state === "reviewing") {
-      req.flash("error", state === "paid" ? "คำสั่งซื้อนี้ชำระครบแล้ว" : "มีสลิปที่รอตรวจอยู่แล้ว");
+      req.flash("error", state === "paid" ? req.tt("คำสั่งซื้อนี้ชำระครบแล้ว", "This order is already paid in full.") : req.tt("มีสลิปที่รอตรวจอยู่แล้ว", "A slip is already waiting to be checked."));
       return res.redirect(back);
     }
     await handleSlip(req, res, { kind: "preorder", back, ownerId: order.id, amountDue: Math.max(0, Number(order.total_price) - sumApproved(payments)) });
@@ -256,18 +271,18 @@ router.get("/claim", (req, res) => render(res, "claim", { me: req.account, error
 router.post("/claim", claimLimit, async (req, res, next) => {
   const form = { team_id: req.body.team_id || "", phone: req.body.phone || "" };
   const fail = (msg) => render(res, "claim", { me: req.account, errorMsg: msg, form });
-  if (req.rateLimited) return fail("ลองหลายครั้งเกินไป กรุณารอ 1 ชั่วโมง หรือติดต่อทีมงานทาง LINE @rcl.robo");
+  if (req.rateLimited) return fail(req.tt("ลองหลายครั้งเกินไป กรุณารอ 1 ชั่วโมง หรือติดต่อทีมงานทาง LINE @rcl.robo", "Too many attempts. Please wait 1 hour or contact us on LINE @rcl.robo."));
   const teamId = String(req.body.team_id || "").trim().toUpperCase();
   const phone = A.digits(req.body.phone);
-  if (!teamId || phone.length < 9) return fail("กรุณากรอกรหัสทีมและเบอร์โทรที่ใช้ตอนสมัคร");
+  if (!teamId || phone.length < 9) return fail(req.tt("กรุณากรอกรหัสทีมและเบอร์โทรที่ใช้ตอนสมัคร", "Please enter the team ID and the phone number used to register."));
   try {
     const r = await query("SELECT id, name, phone, account_id FROM teams WHERE UPPER(id) = $1", [teamId]);
     const team = r.rows[0];
     // same message whether the team doesn't exist or the phone doesn't match → can't be used to probe
-    if (!team || A.digits(team.phone) !== phone) return fail("รหัสทีมหรือเบอร์โทรไม่ตรงกับข้อมูลที่สมัครไว้");
-    if (team.account_id && team.account_id !== req.account.id) return fail("ทีมนี้ผูกกับบัญชีอื่นแล้ว หากเป็นทีมของคุณ กรุณาติดต่อทีมงานทาง LINE @rcl.robo");
+    if (!team || A.digits(team.phone) !== phone) return fail(req.tt("รหัสทีมหรือเบอร์โทรไม่ตรงกับข้อมูลที่สมัครไว้", "The team ID or phone number doesn't match the registration."));
+    if (team.account_id && team.account_id !== req.account.id) return fail(req.tt("ทีมนี้ผูกกับบัญชีอื่นแล้ว หากเป็นทีมของคุณ กรุณาติดต่อทีมงานทาง LINE @rcl.robo", "This team is linked to another account. If it is yours, please contact us on LINE @rcl.robo."));
     await query("UPDATE teams SET account_id = $1 WHERE id = $2 AND (account_id IS NULL OR account_id = $1)", [req.account.id, team.id]);
-    req.flash("success", "เพิ่มทีม " + team.name + " เข้าบัญชีของคุณแล้ว");
+    req.flash("success", req.tt("เพิ่มทีม " + team.name + " เข้าบัญชีของคุณแล้ว", "Team " + team.name + " added to your account."));
     res.redirect("/my/teams/" + encodeURIComponent(team.id));
   } catch (err) {
     next(err);
@@ -289,12 +304,12 @@ router.post("/settings/profile", async (req, res, next) => {
   try {
     const name = String(req.body.display_name || "").trim().slice(0, 120);
     const phone = A.digits(req.body.phone);
-    if (!name) req.flash("error", "กรุณากรอกชื่อ");
-    else if (phone && (phone.length < 9 || phone.length > 10)) req.flash("error", "เบอร์โทรต้องมี 9–10 หลัก");
+    if (!name) req.flash("error", req.tt("กรุณากรอกชื่อ", "Please enter your name."));
+    else if (phone && (phone.length < 9 || phone.length > 10)) req.flash("error", req.tt("เบอร์โทรต้องมี 9–10 หลัก", "Phone numbers need 9–10 digits."));
     else {
       await query("UPDATE accounts SET display_name = $1, phone = $2 WHERE id = $3", [name, phone || null, req.account.id]);
       req.session.account.name = name;
-      req.flash("success", "บันทึกข้อมูลเรียบร้อย");
+      req.flash("success", req.tt("บันทึกข้อมูลเรียบร้อย", "Details saved."));
       return res.redirect(A.safeNext(req.body.next, "/my/settings"));
     }
     res.redirect("/my/settings");
@@ -310,32 +325,32 @@ router.post("/settings/login", async (req, res, next) => {
     const email = A.normalizeEmail(req.body.email);
     const pw = String(req.body.password || "");
     if (me.password_hash && !(await bcrypt.compare(String(req.body.current_password || ""), me.password_hash))) {
-      req.flash("error", "รหัสผ่านปัจจุบันไม่ถูกต้อง");
+      req.flash("error", req.tt("รหัสผ่านปัจจุบันไม่ถูกต้อง", "Your current password is wrong."));
       return res.redirect("/my/settings#login");
     }
     if (!email) {
-      req.flash("error", "รูปแบบอีเมลไม่ถูกต้อง");
+      req.flash("error", req.tt("รูปแบบอีเมลไม่ถูกต้อง", "That email address doesn't look right."));
       return res.redirect("/my/settings#login");
     }
     if (pw && pw.length < 8) {
-      req.flash("error", "รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร");
+      req.flash("error", req.tt("รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร", "The new password needs at least 8 characters."));
       return res.redirect("/my/settings#login");
     }
     if (pw && pw !== String(req.body.password2 || "")) {
-      req.flash("error", "ยืนยันรหัสผ่านไม่ตรงกัน");
+      req.flash("error", req.tt("ยืนยันรหัสผ่านไม่ตรงกัน", "The two passwords don't match."));
       return res.redirect("/my/settings#login");
     }
     if (!pw && !me.password_hash) {
-      req.flash("error", "กรุณาตั้งรหัสผ่าน");
+      req.flash("error", req.tt("กรุณาตั้งรหัสผ่าน", "Please set a password."));
       return res.redirect("/my/settings#login");
     }
     const hash = pw ? await bcrypt.hash(pw, 10) : me.password_hash;
     await query("UPDATE accounts SET email = $1, password_hash = $2 WHERE id = $3", [email, hash, me.id]);
-    req.flash("success", "บันทึกการเข้าสู่ระบบด้วยอีเมลเรียบร้อย");
+    req.flash("success", req.tt("บันทึกการเข้าสู่ระบบด้วยอีเมลเรียบร้อย", "Email login saved."));
     res.redirect("/my/settings");
   } catch (err) {
     if (err.code === "23505") {
-      req.flash("error", "อีเมลนี้ถูกใช้กับบัญชีอื่นแล้ว");
+      req.flash("error", req.tt("อีเมลนี้ถูกใช้กับบัญชีอื่นแล้ว", "This email is already used by another account."));
       return res.redirect("/my/settings#login");
     }
     next(err);
@@ -348,10 +363,10 @@ function unlinkRoute(col, label, otherCol) {
     try {
       const a = req.account;
       if (!((a.has_password && a.email) || a[otherCol])) {
-        req.flash("error", "ตั้งอีเมลและรหัสผ่านก่อน จึงจะยกเลิกการเชื่อม " + label + " ได้ (ไม่อย่างนั้นจะเข้าสู่ระบบไม่ได้)");
+        req.flash("error", req.tt("ตั้งอีเมลและรหัสผ่านก่อน จึงจะยกเลิกการเชื่อม " + label + " ได้ (ไม่อย่างนั้นจะเข้าสู่ระบบไม่ได้)", "Set an email and password before disconnecting " + label + ", or you won't be able to log in."));
       } else {
         await query(`UPDATE accounts SET ${col} = NULL WHERE id = $1`, [a.id]);
-        req.flash("success", "ยกเลิกการเชื่อม " + label + " แล้ว");
+        req.flash("success", req.tt("ยกเลิกการเชื่อม " + label + " แล้ว", label + " disconnected."));
       }
       res.redirect("/my/settings");
     } catch (err) {

@@ -37,7 +37,7 @@ var DEFAULT_SOLDOUT = {
 // ─── buildTiers ───────────────────────────────────────────────────────────────
 // prices: { 'full': 3450, 'mat': 2850, 'field': 625, 'mission': 600 }
 // discounts: { 'full': 20, 'mat': 10, 'field': 0, 'mission': 0 }
-function buildTiers(prices, discounts, soldOut) {
+function buildTiers(prices, discounts, soldOut, en) {
   prices = prices || DEFAULT_PRICES;
   discounts = discounts || DEFAULT_DISCOUNTS;
   soldOut = soldOut || DEFAULT_SOLDOUT;
@@ -89,26 +89,26 @@ function buildTiers(prices, discounts, soldOut) {
   var itemDefs = [
     {
       type: "full",
-      name: (l) => "เซตสนาม " + l,
-      desc: "สนามไวนิล 236x114 ซม. + ชิ้นส่วนภารกิจครบชุด",
+      name: (l) => (en ? "Field set " : "เซตสนาม ") + l,
+      desc: en ? "Vinyl field 236x114 cm + full set of mission parts" : "สนามไวนิล 236x114 ซม. + ชิ้นส่วนภารกิจครบชุด",
       hasDetail: true,
     },
     {
       type: "mat",
-      name: (l) => "สนามอย่างเดียว " + l,
-      desc: "สนามไวนิล 236x114 ซม. ไม่รวมชิ้นส่วนภารกิจ",
+      name: (l) => (en ? "Field mat only " : "สนามอย่างเดียว ") + l,
+      desc: en ? "Vinyl field 236x114 cm, mission parts not included" : "สนามไวนิล 236x114 ซม. ไม่รวมชิ้นส่วนภารกิจ",
       hasDetail: true,
     },
     {
       type: "field",
-      name: (l) => "ไฟล์สนาม " + l,
-      desc: "ไฟล์สำหรับพิมพ์เอง ส่งทางอีเมล",
+      name: (l) => (en ? "Field file " : "ไฟล์สนาม ") + l,
+      desc: en ? "A file to print yourself, sent by email" : "ไฟล์สำหรับพิมพ์เอง ส่งทางอีเมล",
       hasDetail: true,
     },
     {
       type: "mission",
-      name: (l) => "ชิ้นส่วนภารกิจ " + l,
-      desc: "ชุดอุปกรณ์ภารกิจ (ไม่รวมสนาม)",
+      name: (l) => (en ? "Mission parts " : "ชิ้นส่วนภารกิจ ") + l,
+      desc: en ? "Mission equipment set (field not included)" : "ชุดอุปกรณ์ภารกิจ (ไม่รวมสนาม)",
       hasDetail: false,
     },
   ];
@@ -282,7 +282,7 @@ router.get("/", async (req, res) => {
 // ─── Register page helper ─────────────────────────────────────────────────────
 // ทุกหน้าของ /register ใช้ข้อมูลชุดเดียวกัน: ข้อมูลรุ่นจากหลังบ้าน + สถานะการรับสมัคร
 // regState: open | upcoming | closed (ตามวันเปิด-ปิดรับสมัคร หรือปิดเองด้วย registration_open = "false")
-function thaiDateLabel(value, withTime) {
+function thaiDateLabel(value, withTime, en) {
   var d = parseLocal(value);
   if (!d) return null;
   var opts = { day: "numeric", month: "short", year: "2-digit", timeZone: "Asia/Bangkok" };
@@ -290,7 +290,7 @@ function thaiDateLabel(value, withTime) {
     opts.hour = "2-digit";
     opts.minute = "2-digit";
   }
-  return d.toLocaleString("th-TH", opts) + (opts.hour ? " น." : "");
+  return d.toLocaleString(en ? "en-GB" : "th-TH", opts) + (opts.hour && !en ? " น." : "");
 }
 
 async function renderRegister(res, data) {
@@ -330,8 +330,8 @@ async function renderRegister(res, data) {
         tierInfo: buildTierInfo(settings),
         regState: regState,
         registrationOpen: regState === "open",
-        regOpenLabel: thaiDateLabel(settings.registration_open_date, true),
-        regCloseLabel: thaiDateLabel(settings.registration_close_date, true),
+        regOpenLabel: thaiDateLabel(settings.registration_open_date, true, res.locals.lang === "en"),
+        regCloseLabel: thaiDateLabel(settings.registration_close_date, true, res.locals.lang === "en"),
         eventDate: settings.event_date || null,
         regFee: parseFloat(settings.registration_fee) || 2000,
       },
@@ -380,7 +380,7 @@ router.post("/register", requireAccount, async (req, res) => {
       teamName: null,
       tier: tier || null,
       formData: req.body,
-      errorMsg: "กรุณากรอกข้อมูลให้ครบถ้วน",
+      errorMsg: req.tt("กรุณากรอกข้อมูลให้ครบถ้วน", "Please fill in every required field."),
     });
   }
   try {
@@ -433,9 +433,9 @@ router.post("/register", requireAccount, async (req, res) => {
   } catch (err) {
     console.error(err);
     // เพิ่ม check unique constraint
-    var errorMsg = "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง";
+    var errorMsg = req.tt("เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง", "Something went wrong. Please try again.");
     if (err.constraint === "unique_team_name_institution_tier") {
-      errorMsg = "ชื่อทีมนี้ได้สมัครในรุ่นนี้ไปแล้ว กรุณาตรวจสอบข้อมูลอีกครั้ง";
+      errorMsg = req.tt("ชื่อทีมนี้ได้สมัครในรุ่นนี้ไปแล้ว กรุณาตรวจสอบข้อมูลอีกครั้ง", "A team with this name is already registered in this category. Please check your details.");
     }
     return renderRegister(res, {
       success: false,
@@ -631,7 +631,7 @@ router.get("/docs", async (req, res) => {
 // ─── GET /preorder ────────────────────────────────────────────────────────────
 router.get("/preorder", async (req, res) => {
   const promo = await getPromoSettings();
-  const tiers = buildTiers(promo.prices, promo.discounts, promo.soldOut);
+  const tiers = buildTiers(promo.prices, promo.discounts, promo.soldOut, req.lang === "en");
   // logged in → prefill the buyer's details from the account
   let formData = {};
   if (req.session.account) {
@@ -659,7 +659,7 @@ router.get("/preorder", async (req, res) => {
 // ─── POST /preorder ───────────────────────────────────────────────────────────
 router.post("/preorder", requireAccount, async (req, res) => {
   const promo = await getPromoSettings();
-    const tiers = buildTiers(promo.prices, promo.discounts, promo.soldOut);
+    const tiers = buildTiers(promo.prices, promo.discounts, promo.soldOut, req.lang === "en");
 
   const {
     school_name,
@@ -693,7 +693,7 @@ router.post("/preorder", requireAccount, async (req, res) => {
   };
 
   if (!school_name || !contact_name || !phone || !items_json) {
-    renderData.errorMsg = "กรุณากรอกข้อมูลให้ครบถ้วน";
+    renderData.errorMsg = req.tt("กรุณากรอกข้อมูลให้ครบถ้วน", "Please fill in every required field.");
     return res.render("preorder/index", renderData);
   }
 
@@ -727,13 +727,13 @@ router.post("/preorder", requireAccount, async (req, res) => {
    });
    if (soldOutPicked.length) {
      renderData.errorMsg =
-       "สินค้าต่อไปนี้หมดแล้ว: " +
+       req.tt("สินค้าต่อไปนี้หมดแล้ว: ", "These items are sold out: ") +
        soldOutPicked
          .map(function (k) {
            return NAMES[k];
          })
          .join(", ") +
-       " กรุณานำออกจากรายการ";
+       req.tt(" กรุณานำออกจากรายการ", ". Please remove them from your order.");
      return res.render("preorder/index", renderData);
    }
 

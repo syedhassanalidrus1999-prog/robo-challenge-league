@@ -10,6 +10,7 @@
 //   dateLocale    'th-TH' | 'en-GB' for toLocaleDateString
 //   langHref      { th, en }: this page's URL in each language (for the switch)
 //   trTier(text)  English for the tier age / robot texts set in /board/settings
+//   req.tt        the same picker, for messages built in routes (flash, errors)
 //
 // Pages translated so far pass i18n: true to the topbar; the switch also shows on
 // any page while English is on, so a visitor can always switch back.
@@ -65,6 +66,7 @@ function langLocals(req, res, next) {
   res.locals.langHref = { th: hrefFor(req, "th"), en: hrefFor(req, "en") };
   res.locals.trTier = isEn ? trTier : (s) => s;
   req.lang = lang;
+  req.tt = res.locals.tt; // for flash messages written in routes: req.flash('error', req.tt('...', '...'))
   next();
 }
 

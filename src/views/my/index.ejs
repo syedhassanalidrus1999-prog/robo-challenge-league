@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="<%= lang %>">
 <head>
-  <%- include('../account/_head', { title: 'บัญชีของฉัน' }) %>
+  <%- include('../account/_head', { title: tt('บัญชีของฉัน', 'My account') }) %>
 </head>
 <%
   var unpaid = function (s) { return s === 'unpaid' || s === 'rejected'; };
@@ -12,7 +12,7 @@
   var phoneFmt = me.phone ? String(me.phone).replace(/^(\d{3})(\d{3})(\d+)$/, '$1-$2-$3') : '';
 %>
 <body class="site-bg has-band">
-  <%- include('../partials/public-topbar', { navActive: 'account' }) %>
+  <%- include('../partials/public-topbar', { navActive: 'account', i18n: true }) %>
 
   <main class="acc my-page">
     <!-- PROFILE (navy band) -->
@@ -23,7 +23,7 @@
           <span><%= (me.display_name || '?').trim().charAt(0) %></span>
         </div>
         <div class="my-who-text">
-          <div class="my-eyebrow">บัญชีของฉัน</div>
+          <div class="my-eyebrow"><%= tt('บัญชีของฉัน', 'My account') %></div>
           <h1 class="my-name"><%= me.display_name %></h1>
           <div class="my-meta">
             <% if (me.email) { %><span><i class="ti ti-mail" aria-hidden="true"></i><%= me.email %></span><% } %>
@@ -32,35 +32,35 @@
         </div>
       </div>
       <div class="my-actions">
-        <a class="btn btn-gold" href="/register"><i class="ti ti-pencil-plus" aria-hidden="true"></i> สมัครทีมใหม่</a>
-        <a class="btn btn-on-dark" href="/my/settings"><i class="ti ti-settings" aria-hidden="true"></i> ตั้งค่าบัญชี</a>
+        <a class="btn btn-gold" href="/register"><i class="ti ti-pencil-plus" aria-hidden="true"></i> <%= tt('สมัครทีมใหม่', 'Register a team') %></a>
+        <a class="btn btn-on-dark" href="/my/settings"><i class="ti ti-settings" aria-hidden="true"></i> <%= tt('ตั้งค่าบัญชี', 'Account settings') %></a>
       </div>
     </section>
 
     <!-- SUMMARY -->
-    <nav class="my-stats" aria-label="สรุปบัญชี">
+    <nav class="my-stats" aria-label="<%= tt('สรุปบัญชี', 'Account summary') %>">
       <a class="my-stat" href="#teams">
         <span class="my-stat-icon"><i class="ti ti-users-group" aria-hidden="true"></i></span>
         <span class="my-stat-body">
-          <span class="my-stat-label">ทีมของฉัน</span>
-          <strong><%= teams.length %> <small>ทีม</small></strong>
-          <span class="my-stat-sub"><%= teams.length ? 'อนุมัติแล้ว ' + teamsApproved + ' ทีม' : 'ยังไม่มีทีม' %></span>
+          <span class="my-stat-label"><%= tt('ทีมของฉัน', 'My teams') %></span>
+          <strong><%= teams.length %> <small><%= tt('ทีม', teams.length === 1 ? 'team' : 'teams') %></small></strong>
+          <span class="my-stat-sub"><%= teams.length ? tt('อนุมัติแล้ว ' + teamsApproved + ' ทีม', teamsApproved + ' approved') : tt('ยังไม่มีทีม', 'No teams yet') %></span>
         </span>
       </a>
       <a class="my-stat<%= todo ? ' is-todo' : ' is-clear' %>" href="<%= todo ? '#teams' : '#history' %>">
         <span class="my-stat-icon"><i class="ti <%= todo ? 'ti-wallet' : 'ti-circle-check' %>" aria-hidden="true"></i></span>
         <span class="my-stat-body">
-          <span class="my-stat-label">รอชำระเงิน</span>
-          <strong><%= todo %> <small>รายการ</small></strong>
-          <span class="my-stat-sub"><%= reviewing ? 'รอตรวจสลิป ' + reviewing + ' รายการ' : (todo ? 'กดปุ่มชำระที่รายการเพื่อส่งสลิป' : 'ไม่มียอดค้างชำระ') %></span>
+          <span class="my-stat-label"><%= tt('รอชำระเงิน', 'To pay') %></span>
+          <strong><%= todo %> <small><%= tt('รายการ', todo === 1 ? 'item' : 'items') %></small></strong>
+          <span class="my-stat-sub"><%= reviewing ? tt('รอตรวจสลิป ' + reviewing + ' รายการ', reviewing + ' slip' + (reviewing === 1 ? '' : 's') + ' in review') : (todo ? tt('กดปุ่มชำระที่รายการเพื่อส่งสลิป', 'Use the Pay button on an item to send a slip') : tt('ไม่มียอดค้างชำระ', 'Nothing to pay')) %></span>
         </span>
       </a>
       <a class="my-stat" href="#orders">
         <span class="my-stat-icon"><i class="ti ti-shopping-cart" aria-hidden="true"></i></span>
         <span class="my-stat-body">
           <span class="my-stat-label">Pre-order</span>
-          <strong><%= orders.length %> <small>รายการ</small></strong>
-          <span class="my-stat-sub"><%= orders.length ? 'กำลังดำเนินการ ' + ordersOpen + ' รายการ' : 'ยังไม่มีคำสั่งซื้อ' %></span>
+          <strong><%= orders.length %> <small><%= tt('รายการ', orders.length === 1 ? 'order' : 'orders') %></small></strong>
+          <span class="my-stat-sub"><%= orders.length ? tt('กำลังดำเนินการ ' + ordersOpen + ' รายการ', ordersOpen + ' in progress') : tt('ยังไม่มีคำสั่งซื้อ', 'No orders yet') %></span>
         </span>
       </a>
     </nav>
@@ -68,24 +68,24 @@
     <%- include('../account/_flash') %>
 
     <% if (needPhone) { %>
-      <div class="alert alert-warn"><i class="ti ti-phone"></i><span>ยังไม่มีเบอร์โทรในบัญชี <a href="/my/settings">เพิ่มเบอร์โทร</a> เพื่อให้ทีมงานติดต่อได้</span></div>
+      <div class="alert alert-warn"><i class="ti ti-phone"></i><span><%= tt('ยังไม่มีเบอร์โทรในบัญชี', 'Your account has no phone number.') %> <a href="/my/settings"><%= tt('เพิ่มเบอร์โทร', 'Add one') %></a> <%= tt('เพื่อให้ทีมงานติดต่อได้', 'so our team can reach you.') %></span></div>
     <% } %>
 
     <div class="my-stack">
       <!-- TEAMS -->
       <section class="card" id="teams">
         <div class="card-head">
-          <h2><i class="ti ti-users-group"></i> ทีมของฉัน</h2>
-          <a class="btn btn-ghost btn-sm" href="/my/claim"><i class="ti ti-link"></i> เพิ่มทีมที่สมัครไว้แล้ว</a>
+          <h2><i class="ti ti-users-group"></i> <%= tt('ทีมของฉัน', 'My teams') %></h2>
+          <a class="btn btn-ghost btn-sm" href="/my/claim"><i class="ti ti-link"></i> <%= tt('เพิ่มทีมที่สมัครไว้แล้ว', 'Add an earlier team') %></a>
         </div>
         <% if (!teams.length) { %>
           <div class="empty empty-cta">
             <i class="ti ti-users"></i>
-            <strong>ยังไม่มีทีมในบัญชีนี้</strong>
-            <p>สมัครทีมใหม่ หรือเพิ่มทีมที่เคยสมัครไว้ก่อนมีระบบบัญชี ด้วยรหัสทีม + เบอร์โทรที่ใช้สมัคร</p>
+            <strong><%= tt('ยังไม่มีทีมในบัญชีนี้', 'No teams in this account yet') %></strong>
+            <p><%= tt('สมัครทีมใหม่ หรือเพิ่มทีมที่เคยสมัครไว้ก่อนมีระบบบัญชี ด้วยรหัสทีม + เบอร์โทรที่ใช้สมัคร', 'Register a new team, or add one registered before accounts existed using its team ID and phone number.') %></p>
             <div class="empty-actions">
-              <a class="btn btn-primary btn-sm" href="/register"><i class="ti ti-pencil-plus"></i> สมัครทีมใหม่</a>
-              <a class="btn btn-ghost btn-sm" href="/my/claim"><i class="ti ti-link"></i> เพิ่มทีมที่สมัครไว้แล้ว</a>
+              <a class="btn btn-primary btn-sm" href="/register"><i class="ti ti-pencil-plus"></i> <%= tt('สมัครทีมใหม่', 'Register a team') %></a>
+              <a class="btn btn-ghost btn-sm" href="/my/claim"><i class="ti ti-link"></i> <%= tt('เพิ่มทีมที่สมัครไว้แล้ว', 'Add an earlier team') %></a>
             </div>
           </div>
         <% } else { %>
@@ -100,13 +100,13 @@
                   </div>
                   <div class="row-sub"><span class="mono"><%= t.id %></span> · <%= t.institution %></div>
                   <div class="row-chips">
-                    <span class="chip <%= TL.cls %>"><i class="ti <%= TL.icon %>"></i>ทีม: <%= TL.text %></span>
-                    <% if (t.status !== 'rejected') { %><span class="chip <%= PL.cls %>"><i class="ti <%= PL.icon %>"></i>ค่าสมัคร: <%= PL.text %></span><% } %>
+                    <span class="chip <%= TL.cls %>"><i class="ti <%= TL.icon %>"></i><%= tt('ทีม', 'Team') %>: <%= TL.text %></span>
+                    <% if (t.status !== 'rejected') { %><span class="chip <%= PL.cls %>"><i class="ti <%= PL.icon %>"></i><%= tt('ค่าสมัคร', 'Fee') %>: <%= PL.text %></span><% } %>
                   </div>
                 </div>
                 <div class="row-side">
                   <% if (t.status !== 'rejected' && unpaid(t.payState)) { %>
-                    <a class="btn btn-primary btn-sm" href="<%= url %>#pay"><i class="ti ti-upload"></i> ชำระ ฿<%= fmtMoney(pay.fee) %></a>
+                    <a class="btn btn-primary btn-sm" href="<%= url %>#pay"><i class="ti ti-upload"></i> <%= tt('ชำระ', 'Pay') %> ฿<%= fmtMoney(pay.fee) %></a>
                   <% } %>
                   <i class="ti ti-chevron-right row-chev" aria-hidden="true"></i>
                 </div>
@@ -119,16 +119,16 @@
       <!-- PRE-ORDERS -->
       <section class="card" id="orders">
         <div class="card-head">
-          <h2><i class="ti ti-shopping-cart"></i> คำสั่งซื้อ Pre-order</h2>
-          <a class="btn btn-ghost btn-sm" href="/preorder"><i class="ti ti-plus"></i> สั่งซื้อ</a>
+          <h2><i class="ti ti-shopping-cart"></i> <%= tt('คำสั่งซื้อ Pre-order', 'Pre-orders') %></h2>
+          <a class="btn btn-ghost btn-sm" href="/preorder"><i class="ti ti-plus"></i> <%= tt('สั่งซื้อ', 'Order') %></a>
         </div>
         <% if (!orders.length) { %>
           <div class="empty empty-cta">
             <i class="ti ti-package"></i>
-            <strong>ยังไม่มีคำสั่งซื้อ</strong>
-            <p>สั่งสนามไวนิลหรือไฟล์สนาม พร้อมชุดภารกิจ ไว้ฝึกซ้อมก่อนวันแข่ง</p>
+            <strong><%= tt('ยังไม่มีคำสั่งซื้อ', 'No orders yet') %></strong>
+            <p><%= tt('สั่งสนามไวนิลหรือไฟล์สนาม พร้อมชุดภารกิจ ไว้ฝึกซ้อมก่อนวันแข่ง', 'Order a vinyl field mat or field file with mission parts to practise before competition day.') %></p>
             <div class="empty-actions">
-              <a class="btn btn-ghost btn-sm" href="/preorder"><i class="ti ti-shopping-cart"></i> ดูสนามและชุดภารกิจ</a>
+              <a class="btn btn-ghost btn-sm" href="/preorder"><i class="ti ti-shopping-cart"></i> <%= tt('ดูสนามและชุดภารกิจ', 'See fields and mission kits') %></a>
             </div>
           </div>
         <% } else { %>
@@ -138,7 +138,7 @@
                 <span class="row-icon is-order" aria-hidden="true"><i class="ti ti-package"></i></span>
                 <div class="row-main">
                   <div class="row-title">
-                    <a class="row-link" href="<%= url %>">คำสั่งซื้อ #<%= o.id %></a>
+                    <a class="row-link" href="<%= url %>"><%= tt('คำสั่งซื้อ', 'Order') %> #<%= o.id %></a>
                     <span class="row-price">฿<%= fmtMoney(o.total_price) %></span>
                   </div>
                   <div class="row-sub"><%= fmtDate(o.created_at) %> · <%= o.school_name %></div>
@@ -150,7 +150,7 @@
                 </div>
                 <div class="row-side">
                   <% if (unpaid(o.payState)) { %>
-                    <a class="btn btn-primary btn-sm" href="<%= url %>#pay"><i class="ti ti-upload"></i> ชำระเงิน</a>
+                    <a class="btn btn-primary btn-sm" href="<%= url %>#pay"><i class="ti ti-upload"></i> <%= tt('ชำระเงิน', 'Pay') %></a>
                   <% } %>
                   <i class="ti ti-chevron-right row-chev" aria-hidden="true"></i>
                 </div>
@@ -162,7 +162,7 @@
 
       <!-- PAYMENT HISTORY -->
       <section class="card" id="history">
-        <div class="card-head"><h2><i class="ti ti-receipt"></i> ประวัติการชำระเงิน</h2></div>
+        <div class="card-head"><h2><i class="ti ti-receipt"></i> <%= tt('ประวัติการชำระเงิน', 'Payment history') %></h2></div>
         <%- include('_history', { list: history, showItem: true }) %>
       </section>
     </div>

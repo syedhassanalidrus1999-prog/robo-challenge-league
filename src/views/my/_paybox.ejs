@@ -4,7 +4,7 @@
 %>
 <section class="card card-pad" id="pay">
   <div class="card-head" style="padding:0 0 14px;margin-bottom:16px">
-    <h2><i class="ti ti-wallet"></i> ชำระเงิน</h2>
+    <h2><i class="ti ti-wallet"></i> <%= tt('ชำระเงิน', 'Payment') %></h2>
     <% if (payState) { var PL = PAY_LABEL[payState]; %>
       <span class="chip <%= PL.cls %>"><i class="ti <%= PL.icon %>"></i><%= PL.text %></span>
     <% } %>
@@ -13,20 +13,20 @@
   <% if (typeof closedMsg !== 'undefined' && closedMsg) { %>
     <div class="alert alert-info" style="margin:0"><i class="ti ti-info-circle"></i><span><%= closedMsg %></span></div>
   <% } else if (payState === 'paid') { %>
-    <div class="alert alert-ok" style="margin:0"><i class="ti ti-circle-check"></i><span>ชำระครบแล้ว ขอบคุณครับ</span></div>
+    <div class="alert alert-ok" style="margin:0"><i class="ti ti-circle-check"></i><span><%= tt('ชำระครบแล้ว ขอบคุณครับ', 'Paid in full. Thank you!') %></span></div>
   <% } else if (payState === 'reviewing') { %>
-    <div class="alert alert-warn" style="margin:0"><i class="ti ti-hourglass"></i><span>ได้รับสลิปแล้ว ทีมงานกำลังตรวจสอบ (ประมาณ 1–2 วันทำการ)</span></div>
+    <div class="alert alert-warn" style="margin:0"><i class="ti ti-hourglass"></i><span><%= tt('ได้รับสลิปแล้ว ทีมงานกำลังตรวจสอบ (ประมาณ 1–2 วันทำการ)', 'We got your slip and our team is checking it (about 1–2 working days).') %></span></div>
   <% } else { %>
-    <div class="pay-amount"><span>ยอดที่ต้องชำระ</span><strong>฿<%= fmtMoney(due) %></strong></div>
+    <div class="pay-amount"><span><%= tt('ยอดที่ต้องชำระ', 'Amount due') %></span><strong>฿<%= fmtMoney(due) %></strong></div>
 
     <% if (pay.ready) { %>
       <div class="bank-box">
-        <div class="bank-name"><%= pay.bankName %><%= pay.branch ? ' · สาขา' + pay.branch : '' %></div>
+        <div class="bank-name"><%= pay.bankName %><%= pay.branch ? tt(' · สาขา', ' · Branch ') + pay.branch : '' %></div>
         <div class="bank-no">
           <strong id="bankNo"><%= pay.accountNo %></strong>
-          <button type="button" class="btn btn-ghost btn-sm" data-copy="<%= pay.accountNo.replace(/\D/g, '') %>"><i class="ti ti-copy"></i> คัดลอก</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-copy="<%= pay.accountNo.replace(/\D/g, '') %>"><i class="ti ti-copy"></i> <%= tt('คัดลอก', 'Copy') %></button>
         </div>
-        <div class="bank-holder">ชื่อบัญชี <%= pay.accountName %></div>
+        <div class="bank-holder"><%= tt('ชื่อบัญชี', 'Account name') %> <%= pay.accountName %></div>
       </div>
 
       <form method="POST" action="<%= action %>" enctype="multipart/form-data">
@@ -34,18 +34,18 @@
         <label class="drop" id="slipDrop">
           <input type="file" name="slip" accept="image/jpeg,image/png,image/webp" required id="slipInput">
           <i class="ti ti-photo-up"></i>
-          <span id="slipText"><strong>แตะเพื่อเลือกรูปสลิป</strong><br>JPG / PNG ไม่เกิน 5 MB</span>
+          <span id="slipText"><strong><%= tt('แตะเพื่อเลือกรูปสลิป', 'Tap to choose your slip image') %></strong><br><%= tt('JPG / PNG ไม่เกิน 5 MB', 'JPG / PNG, up to 5 MB') %></span>
           <img id="slipPreview" alt="" hidden>
         </label>
         <div class="field">
-          <label for="transfer_at">วันเวลาที่โอน <small>(ตามสลิป)</small></label>
+          <label for="transfer_at"><%= tt('วันเวลาที่โอน', 'Transfer date and time') %> <small><%= tt('(ตามสลิป)', '(as on the slip)') %></small></label>
           <input type="datetime-local" id="transfer_at" name="transfer_at">
         </div>
-        <button class="btn btn-primary btn-block" type="submit"><i class="ti ti-upload"></i> ส่งสลิป</button>
+        <button class="btn btn-primary btn-block" type="submit"><i class="ti ti-upload"></i> <%= tt('ส่งสลิป', 'Send slip') %></button>
       </form>
     <% } else { %>
       <div class="alert alert-warn" style="margin:0"><i class="ti ti-info-circle"></i>
-        <span>ทีมงานกำลังเตรียมข้อมูลบัญชีรับเงิน กรุณาติดต่อ LINE <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener">@rcl.robo</a></span>
+        <span><%= tt('ทีมงานกำลังเตรียมข้อมูลบัญชีรับเงิน กรุณาติดต่อ LINE', 'Bank details are being prepared. Please message LINE') %> <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener">@rcl.robo</a></span>
       </div>
     <% } %>
   <% } %>
@@ -53,13 +53,14 @@
 
 <script>
   (function () {
+    var PB = <%- JSON.stringify({ big: tt('ไฟล์ใหญ่เกิน 5 MB', 'The file is larger than 5 MB'), copied: tt('คัดลอกแล้ว', 'Copied'), sending: tt('กำลังส่ง...', 'Sending...') }).replace(/</g, '\\u003c') %>;
     var input = document.getElementById('slipInput');
     if (input) input.addEventListener('change', function () {
       var f = input.files && input.files[0];
       var img = document.getElementById('slipPreview');
       var drop = document.getElementById('slipDrop');
       if (!f) return;
-      if (f.size > 5 * 1024 * 1024) { alert('ไฟล์ใหญ่เกิน 5 MB'); input.value = ''; return; }
+      if (f.size > 5 * 1024 * 1024) { alert(PB.big); input.value = ''; return; }
       img.src = URL.createObjectURL(f); img.hidden = false;
       document.getElementById('slipText').textContent = f.name;
       drop.classList.add('has-file');
@@ -67,7 +68,7 @@
     document.querySelectorAll('[data-copy]').forEach(function (b) {
       b.addEventListener('click', function () {
         navigator.clipboard && navigator.clipboard.writeText(b.getAttribute('data-copy')).then(function () {
-          var t = b.innerHTML; b.innerHTML = '<i class="ti ti-check"></i> คัดลอกแล้ว';
+          var t = b.innerHTML; b.innerHTML = '<i class="ti ti-check"></i> ' + PB.copied;
           setTimeout(function () { b.innerHTML = t; }, 1500);
         });
       });
@@ -75,7 +76,7 @@
     document.querySelectorAll('form[enctype="multipart/form-data"]').forEach(function (f) {
       f.addEventListener('submit', function () {
         var btn = f.querySelector('button[type=submit]');
-        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader-2"></i> กำลังส่ง...'; }
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader-2"></i> ' + PB.sending; }
       });
     });
   })();

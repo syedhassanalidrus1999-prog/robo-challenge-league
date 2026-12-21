@@ -59,7 +59,7 @@ async function requireAccount(req, res, next) {
     const row = await getAccount(a.id);
     if (!row || !row.is_active) {
       delete req.session.account;
-      if (typeof req.flash === "function") req.flash("error", "บัญชีนี้ใช้งานไม่ได้แล้ว กรุณาติดต่อทีมงานทาง LINE @rcl.robo");
+      if (typeof req.flash === "function") req.flash("error", (req.tt ? req.tt("บัญชีนี้ใช้งานไม่ได้แล้ว กรุณาติดต่อทีมงานทาง LINE @rcl.robo", "This account can no longer be used. Please contact us on LINE @rcl.robo.") : "บัญชีนี้ใช้งานไม่ได้แล้ว กรุณาติดต่อทีมงานทาง LINE @rcl.robo"));
       return res.redirect("/account/login");
     }
     req.account = row;
@@ -85,7 +85,7 @@ function verifyCsrf(req, res, next) {
     sent.length === req.session.csrf.length &&
     crypto.timingSafeEqual(Buffer.from(sent), Buffer.from(req.session.csrf));
   if (ok) return next();
-  if (typeof req.flash === "function") req.flash("error", "หน้านี้หมดอายุแล้ว กรุณาลองใหม่อีกครั้ง");
+  if (typeof req.flash === "function") req.flash("error", (req.tt ? req.tt("หน้านี้หมดอายุแล้ว กรุณาลองใหม่อีกครั้ง", "This page expired. Please try again.") : "หน้านี้หมดอายุแล้ว กรุณาลองใหม่อีกครั้ง"));
   return res.redirect(req.get("referer") && req.get("referer").startsWith(req.protocol + "://" + req.get("host")) ? req.get("referer") : "/my");
 }
 

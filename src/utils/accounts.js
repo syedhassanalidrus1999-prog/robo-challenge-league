@@ -125,9 +125,11 @@ async function getAccount(id) {
 // put the account in the session (regenerate the session first to prevent session fixation)
 function loginAccount(req, account, cb) {
   const keepStaff = req.session.user; // a staff member logged in on the same browser stays logged in
+  const keepFlash = req.session.flash; // messages set before login (e.g. "Account created") survive the new session
   req.session.regenerate((err) => {
     if (err) return cb(err);
     if (keepStaff) req.session.user = keepStaff;
+    if (keepFlash) req.session.flash = keepFlash;
     req.session.account = {
       id: account.id,
       name: account.display_name,
@@ -175,23 +177,23 @@ function paymentState(payments, amount) {
 }
 
 const PAY_LABEL = {
-  paid: { text: "ชำระแล้ว", cls: "is-ok", icon: "ti-circle-check" },
-  reviewing: { text: "รอตรวจสลิป", cls: "is-wait", icon: "ti-hourglass" },
-  rejected: { text: "สลิปไม่ผ่าน", cls: "is-bad", icon: "ti-alert-circle" },
-  unpaid: { text: "ยังไม่ชำระ", cls: "is-todo", icon: "ti-wallet" },
+  paid: { text: "ชำระแล้ว", en: "Paid", cls: "is-ok", icon: "ti-circle-check" },
+  reviewing: { text: "รอตรวจสลิป", en: "Slip in review", cls: "is-wait", icon: "ti-hourglass" },
+  rejected: { text: "สลิปไม่ผ่าน", en: "Slip rejected", cls: "is-bad", icon: "ti-alert-circle" },
+  unpaid: { text: "ยังไม่ชำระ", en: "Not paid", cls: "is-todo", icon: "ti-wallet" },
 };
 
 const TEAM_LABEL = {
-  pending: { text: "รอตรวจสอบ", cls: "is-wait", icon: "ti-hourglass" },
-  approved: { text: "อนุมัติแล้ว", cls: "is-ok", icon: "ti-circle-check" },
-  rejected: { text: "ไม่อนุมัติ", cls: "is-bad", icon: "ti-circle-x" },
+  pending: { text: "รอตรวจสอบ", en: "In review", cls: "is-wait", icon: "ti-hourglass" },
+  approved: { text: "อนุมัติแล้ว", en: "Approved", cls: "is-ok", icon: "ti-circle-check" },
+  rejected: { text: "ไม่อนุมัติ", en: "Not approved", cls: "is-bad", icon: "ti-circle-x" },
 };
 
 const ORDER_LABEL = {
-  pending: { text: "รอยืนยัน", cls: "is-wait", icon: "ti-hourglass" },
-  confirmed: { text: "ยืนยันแล้ว", cls: "is-info", icon: "ti-checks" },
-  shipped: { text: "จัดส่งแล้ว", cls: "is-ok", icon: "ti-truck-delivery" },
-  cancelled: { text: "ยกเลิก", cls: "is-bad", icon: "ti-circle-x" },
+  pending: { text: "รอยืนยัน", en: "Awaiting confirmation", cls: "is-wait", icon: "ti-hourglass" },
+  confirmed: { text: "ยืนยันแล้ว", en: "Confirmed", cls: "is-info", icon: "ti-checks" },
+  shipped: { text: "จัดส่งแล้ว", en: "Shipped", cls: "is-ok", icon: "ti-truck-delivery" },
+  cancelled: { text: "ยกเลิก", en: "Cancelled", cls: "is-bad", icon: "ti-circle-x" },
 };
 
 module.exports = {

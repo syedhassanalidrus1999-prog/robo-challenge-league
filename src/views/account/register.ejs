@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="<%= lang %>">
 <head>
-  <%- include('_head', { title: 'สร้างบัญชี' }) %>
+  <%- include('_head', { title: tt('สร้างบัญชี', 'Create an account') }) %>
 </head>
 <body class="site-bg">
-  <%- include('../partials/public-topbar', { navActive: 'account' }) %>
+  <%- include('../partials/public-topbar', { navActive: 'account', i18n: true }) %>
 
   <main class="acc auth-wrap">
     <div class="card auth-card">
-      <h1 class="auth-title">สร้างบัญชี</h1>
-      <p class="auth-sub">บัญชีเดียวใช้สมัครได้หลายทีม และสั่ง Pre-order ได้</p>
+      <h1 class="auth-title"><%= tt('สร้างบัญชี', 'Create an account') %></h1>
+      <p class="auth-sub"><%= tt('บัญชีเดียวใช้สมัครได้หลายทีม และสั่ง Pre-order ได้', 'One account can register several teams and place pre-orders.') %></p>
 
       <%- include('_flash') %>
 
@@ -18,54 +18,62 @@
           <% if (googleEnabled) { %>
         <a class="btn btn-google btn-block" href="/account/google?next=<%= encodeURIComponent(next) %>">
           <svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
-          สมัครด้วย Google (Gmail)
+          <%= tt('สมัครด้วย Google (Gmail)', 'Sign up with Google (Gmail)') %>
         </a>
           <% } %>
           <% if (lineEnabled) { %>
         <a class="btn btn-line btn-block" href="/account/line?next=<%= encodeURIComponent(next) %>">
-          <i class="ti ti-brand-line"></i> สมัครด้วย LINE
+          <i class="ti ti-brand-line"></i> <%= tt('สมัครด้วย LINE', 'Sign up with LINE') %>
         </a>
           <% } %>
         </div>
-        <p class="row-sub" style="text-align:center;margin:8px 0 0;font-size:12.5px">กดครั้งเดียว ไม่ต้องตั้งรหัสผ่าน · การสมัครด้วย <%= [googleEnabled && 'Google', lineEnabled && 'LINE'].filter(Boolean).join(' / ') %> ถือว่ายินยอมให้ ROBO Challenge League เก็บและใช้ข้อมูลส่วนบุคคลเพื่อการรับสมัคร การจัดการแข่งขัน และการติดต่อที่เกี่ยวข้องเท่านั้น (<a href="/privacy" target="_blank">นโยบายความเป็นส่วนตัว</a>)</p>
-        <div class="auth-or">หรือสมัครด้วยอีเมล</div>
+        <% var socialList = [googleEnabled && 'Google', lineEnabled && 'LINE'].filter(Boolean).join(' / '); %>
+        <p class="row-sub" style="text-align:center;margin:8px 0 0;font-size:12.5px">
+          <% if (isEn) { %>One tap, no password needed · Signing up with <%= socialList %> means you agree that ROBO Challenge League may collect and use your personal data only for registration, running the competition and related contact (<a href="/privacy" target="_blank">privacy policy</a>)
+          <% } else { %>กดครั้งเดียว ไม่ต้องตั้งรหัสผ่าน · การสมัครด้วย <%= socialList %> ถือว่ายินยอมให้ ROBO Challenge League เก็บและใช้ข้อมูลส่วนบุคคลเพื่อการรับสมัคร การจัดการแข่งขัน และการติดต่อที่เกี่ยวข้องเท่านั้น (<a href="/privacy" target="_blank">นโยบายความเป็นส่วนตัว</a>)<% } %>
+        </p>
+        <div class="auth-or"><%= tt('หรือสมัครด้วยอีเมล', 'or sign up with email') %></div>
       <% } %>
 
       <form method="POST" action="/account/register" novalidate>
         <input type="hidden" name="_csrf" value="<%= csrf %>">
         <input type="hidden" name="next" value="<%= next %>">
         <div class="field">
-          <label for="display_name">ชื่อ-นามสกุล <small>(ครู / ผู้ปกครอง / ผู้ติดต่อ)</small></label>
+          <label for="display_name"><%= tt('ชื่อ-นามสกุล', 'Full name') %> <small><%= tt('(ครู / ผู้ปกครอง / ผู้ติดต่อ)', '(teacher / parent / contact person)') %></small></label>
           <input id="display_name" name="display_name" autocomplete="name" required maxlength="120" value="<%= form.display_name || '' %>">
         </div>
         <div class="field">
-          <label for="email">อีเมล</label>
+          <label for="email"><%= tt('อีเมล', 'Email') %></label>
           <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required value="<%= form.email || '' %>">
         </div>
         <div class="field">
-          <label for="phone">เบอร์โทรศัพท์</label>
+          <label for="phone"><%= tt('เบอร์โทรศัพท์', 'Phone number') %></label>
           <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="numeric" required maxlength="12" placeholder="08xxxxxxxx" value="<%= form.phone || '' %>">
         </div>
         <div class="field-row">
           <div class="field">
-            <label for="password">รหัสผ่าน <small>(8 ตัวขึ้นไป)</small></label>
+            <label for="password"><%= tt('รหัสผ่าน', 'Password') %> <small><%= tt('(8 ตัวขึ้นไป)', '(8+ characters)') %></small></label>
             <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
           </div>
           <div class="field">
-            <label for="password2">ยืนยันรหัสผ่าน</label>
+            <label for="password2"><%= tt('ยืนยันรหัสผ่าน', 'Confirm password') %></label>
             <input id="password2" name="password2" type="password" autocomplete="new-password" minlength="8" required>
           </div>
         </div>
         <label class="check">
           <input type="checkbox" name="consent" value="1" required>
-          <span>ยินยอมให้ ROBO Challenge League เก็บและใช้ข้อมูลส่วนบุคคลของฉันและสมาชิกทีม เพื่อการรับสมัคร การจัดการแข่งขัน และการติดต่อที่เกี่ยวข้องเท่านั้น ตาม<a href="/privacy" target="_blank">นโยบายความเป็นส่วนตัว</a></span>
+          <% if (isEn) { %>
+            <span>I agree that ROBO Challenge League may collect and use my personal data and my team members' data only for registration, running the competition and related contact, as set out in the <a href="/privacy" target="_blank">privacy policy</a></span>
+          <% } else { %>
+            <span>ยินยอมให้ ROBO Challenge League เก็บและใช้ข้อมูลส่วนบุคคลของฉันและสมาชิกทีม เพื่อการรับสมัคร การจัดการแข่งขัน และการติดต่อที่เกี่ยวข้องเท่านั้น ตาม<a href="/privacy" target="_blank">นโยบายความเป็นส่วนตัว</a></span>
+          <% } %>
         </label>
-        <button class="btn btn-primary btn-block" type="submit"><i class="ti ti-user-plus"></i> สร้างบัญชี</button>
+        <button class="btn btn-primary btn-block" type="submit"><i class="ti ti-user-plus"></i> <%= tt('สร้างบัญชี', 'Create account') %></button>
       </form>
 
       <div class="auth-links">
-        <span>มีบัญชีแล้ว?</span>
-        <a href="/account/login?next=<%= encodeURIComponent(next) %>">เข้าสู่ระบบ</a>
+        <span><%= tt('มีบัญชีแล้ว?', 'Already have an account?') %></span>
+        <a href="/account/login?next=<%= encodeURIComponent(next) %>"><%= tt('เข้าสู่ระบบ', 'Log in') %></a>
       </div>
     </div>
   </main>

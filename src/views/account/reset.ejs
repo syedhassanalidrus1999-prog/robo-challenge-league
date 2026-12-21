@@ -1,35 +1,35 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="<%= lang %>">
 <head>
-  <%- include('_head', { title: 'ตั้งรหัสผ่านใหม่' }) %>
+  <%- include('_head', { title: tt('ตั้งรหัสผ่านใหม่', 'Set a new password') }) %>
 </head>
 <body class="site-bg">
-  <%- include('../partials/public-topbar', { navActive: 'account' }) %>
+  <%- include('../partials/public-topbar', { navActive: 'account', i18n: true }) %>
 
   <main class="acc auth-wrap">
     <div class="card auth-card">
-      <h1 class="auth-title">ตั้งรหัสผ่านใหม่</h1>
+      <h1 class="auth-title"><%= tt('ตั้งรหัสผ่านใหม่', 'Set a new password') %></h1>
       <div style="height:16px"></div>
 
       <% if (done) { %>
-        <div class="alert alert-ok"><i class="ti ti-circle-check"></i><span>ตั้งรหัสผ่านใหม่เรียบร้อย</span></div>
-        <a class="btn btn-primary btn-block" href="/account/login">เข้าสู่ระบบ</a>
+        <div class="alert alert-ok"><i class="ti ti-circle-check"></i><span><%= tt('ตั้งรหัสผ่านใหม่เรียบร้อย', 'Your new password is set.') %></span></div>
+        <a class="btn btn-primary btn-block" href="/account/login"><%= tt('เข้าสู่ระบบ', 'Log in') %></a>
       <% } else if (!valid) { %>
-        <div class="alert alert-error"><i class="ti ti-alert-circle"></i><span>ลิงก์นี้หมดอายุหรือถูกใช้ไปแล้ว กรุณาขอลิงก์ใหม่</span></div>
-        <a class="btn btn-ghost btn-block" href="/account/forgot">ขอลิงก์ใหม่</a>
+        <div class="alert alert-error"><i class="ti ti-alert-circle"></i><span><%= tt('ลิงก์นี้หมดอายุหรือถูกใช้ไปแล้ว กรุณาขอลิงก์ใหม่', 'This link has expired or was already used. Please ask for a new one.') %></span></div>
+        <a class="btn btn-ghost btn-block" href="/account/forgot"><%= tt('ขอลิงก์ใหม่', 'Get a new link') %></a>
       <% } else { %>
         <%- include('_flash') %>
         <form method="POST" action="/account/reset/<%= token %>" novalidate>
           <input type="hidden" name="_csrf" value="<%= csrf %>">
           <div class="field">
-            <label for="password">รหัสผ่านใหม่ <small>(8 ตัวขึ้นไป)</small></label>
+            <label for="password"><%= tt('รหัสผ่านใหม่', 'New password') %> <small><%= tt('(8 ตัวขึ้นไป)', '(8+ characters)') %></small></label>
             <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
           </div>
           <div class="field">
-            <label for="password2">ยืนยันรหัสผ่านใหม่</label>
+            <label for="password2"><%= tt('ยืนยันรหัสผ่านใหม่', 'Confirm new password') %></label>
             <input id="password2" name="password2" type="password" autocomplete="new-password" minlength="8" required>
           </div>
-          <button class="btn btn-primary btn-block" type="submit"><i class="ti ti-lock"></i> บันทึกรหัสผ่าน</button>
+          <button class="btn btn-primary btn-block" type="submit"><i class="ti ti-lock"></i> <%= tt('บันทึกรหัสผ่าน', 'Save password') %></button>
         </form>
       <% } %>
     </div>

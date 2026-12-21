@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="<%= lang %>">
 <head>
-  <%- include('../account/_head', { title: 'คำสั่งซื้อ #' + order.id }) %>
+  <%- include('../account/_head', { title: tt('คำสั่งซื้อ #', 'Order #') + order.id }) %>
 </head>
 <body class="site-bg">
-  <%- include('../partials/public-topbar', { navActive: 'account' }) %>
+  <%- include('../partials/public-topbar', { navActive: 'account', i18n: true }) %>
   <%
     var OL = ORDER_LABEL[order.status] || ORDER_LABEL.pending;
-    var ITEM = { full: 'เซตสนาม', mat: 'สนามอย่างเดียว', field: 'ไฟล์สนาม', mission: 'ชิ้นส่วนภารกิจ' };
+    var ITEM = isEn ? { full: 'Field set', mat: 'Field mat only', field: 'Field file', mission: 'Mission parts' } : { full: 'เซตสนาม', mat: 'สนามอย่างเดียว', field: 'ไฟล์สนาม', mission: 'ชิ้นส่วนภารกิจ' };
     var TN = { b: 'Beginner', i: 'Intermediate', a: 'Advance', beginner: 'Beginner', intermediate: 'Intermediate', advance: 'Advance' };
     var itemName = function (k) {
       var m = String(k).match(/^([a-z]+)[_-]([a-z]+)$/i);
@@ -20,12 +20,12 @@
   %>
 
   <main class="acc">
-    <a class="crumb" href="/my"><i class="ti ti-arrow-left"></i> บัญชีของฉัน</a>
+    <a class="crumb" href="/my"><i class="ti ti-arrow-left"></i> <%= tt('บัญชีของฉัน', 'My account') %></a>
 
     <div class="my-head">
       <div>
-        <div class="row-title" style="font-size:26px;color:var(--rcl-navy)">คำสั่งซื้อ #<%= order.id %></div>
-        <div class="row-sub">สั่งเมื่อ <%= fmtDate(order.created_at, true) %> · <%= order.school_name %></div>
+        <div class="row-title" style="font-size:26px;color:var(--rcl-navy)"><%= tt('คำสั่งซื้อ', 'Order') %> #<%= order.id %></div>
+        <div class="row-sub"><%= tt('สั่งเมื่อ', 'Ordered') %> <%= fmtDate(order.created_at, true) %> · <%= order.school_name %></div>
       </div>
       <span class="chip <%= OL.cls %>"><i class="ti <%= OL.icon %>"></i><%= OL.text %></span>
     </div>
@@ -35,17 +35,17 @@
     <div class="detail-grid">
       <div class="my-stack">
         <section class="card card-pad">
-          <div class="card-head" style="padding:0 0 14px;margin-bottom:16px"><h2><i class="ti ti-truck-delivery"></i> สถานะคำสั่งซื้อ</h2></div>
+          <div class="card-head" style="padding:0 0 14px;margin-bottom:16px"><h2><i class="ti ti-truck-delivery"></i> <%= tt('สถานะคำสั่งซื้อ', 'Order status') %></h2></div>
           <% if (order.status === 'cancelled') { %>
-            <div class="alert alert-error" style="margin:0"><i class="ti ti-circle-x"></i><span><%= order.cancelled_by === 'customer' ? 'คุณยกเลิกคำสั่งซื้อนี้แล้ว' : 'คำสั่งซื้อนี้ถูกยกเลิก' %><% if (order.cancelled_at) { %> (<%= fmtDate(order.cancelled_at, true) %>)<% } %> หากมีข้อสงสัยติดต่อ LINE @rcl.robo</span></div>
+            <div class="alert alert-error" style="margin:0"><i class="ti ti-circle-x"></i><span><%= order.cancelled_by === 'customer' ? tt('คุณยกเลิกคำสั่งซื้อนี้แล้ว', 'You cancelled this order') : tt('คำสั่งซื้อนี้ถูกยกเลิก', 'This order was cancelled') %><% if (order.cancelled_at) { %> (<%= fmtDate(order.cancelled_at, true) %>)<% } %> <%= tt('หากมีข้อสงสัยติดต่อ LINE @rcl.robo', 'Questions? Message LINE @rcl.robo') %></span></div>
           <% } else { %>
             <ol class="track">
-              <li class="done"><div>ส่งคำสั่งซื้อแล้ว<small><%= fmtDate(order.created_at, true) %></small></div></li>
-              <li class="<%= payState === 'paid' ? 'done' : 'now' %>"><div>ชำระเงิน<small><%= PAY_LABEL[payState].text %></small></div></li>
-              <li class="<%= at >= 1 ? 'done' : (payState === 'paid' ? 'now' : '') %>"><div>ทีมงานยืนยันคำสั่งซื้อ</div></li>
+              <li class="done"><div><%= tt('ส่งคำสั่งซื้อแล้ว', 'Order sent') %><small><%= fmtDate(order.created_at, true) %></small></div></li>
+              <li class="<%= payState === 'paid' ? 'done' : 'now' %>"><div><%= tt('ชำระเงิน', 'Payment') %><small><%= PAY_LABEL[payState].text %></small></div></li>
+              <li class="<%= at >= 1 ? 'done' : (payState === 'paid' ? 'now' : '') %>"><div><%= tt('ทีมงานยืนยันคำสั่งซื้อ', 'Order confirmed by our team') %></div></li>
               <li class="<%= at >= 2 ? 'done' : (at === 1 ? 'now' : '') %>">
-                <div><%= order.shipping_method === 'delivery' ? 'จัดส่งแล้ว' : 'พร้อมรับสินค้า' %>
-                  <% if (order.tracking_no) { %><small>เลขพัสดุ <strong><%= order.tracking_no %></strong></small><% } %>
+                <div><%= order.shipping_method === 'delivery' ? tt('จัดส่งแล้ว', 'Shipped') : tt('พร้อมรับสินค้า', 'Ready for pickup') %>
+                  <% if (order.tracking_no) { %><small><%= tt('เลขพัสดุ', 'Tracking no.') %> <strong><%= order.tracking_no %></strong></small><% } %>
                 </div>
               </li>
             </ol>
@@ -53,27 +53,27 @@
         </section>
 
         <section class="card">
-          <div class="card-head"><h2><i class="ti ti-list-details"></i> รายการสินค้า</h2></div>
+          <div class="card-head"><h2><i class="ti ti-list-details"></i> <%= tt('รายการสินค้า', 'Items') %></h2></div>
           <div class="tbl-wrap">
             <table class="tbl">
-              <thead><tr><th>สินค้า</th><th class="num">จำนวน</th></tr></thead>
+              <thead><tr><th><%= tt('สินค้า', 'Item') %></th><th class="num"><%= tt('จำนวน', 'Qty') %></th></tr></thead>
               <tbody>
                 <% Object.keys(items).forEach(function (k) { %>
                   <tr><td><%= itemName(k) %></td><td class="num"><%= items[k] %></td></tr>
                 <% }) %>
-                <tr><td><strong>ยอดรวม</strong><% if (order.shipping_method === 'delivery') { %> <span class="row-sub">(รวมค่าส่ง)</span><% } %></td><td class="num"><strong>฿<%= fmtMoney(order.total_price) %></strong></td></tr>
+                <tr><td><strong><%= tt('ยอดรวม', 'Total') %></strong><% if (order.shipping_method === 'delivery') { %> <span class="row-sub"><%= tt('(รวมค่าส่ง)', '(incl. shipping)') %></span><% } %></td><td class="num"><strong>฿<%= fmtMoney(order.total_price) %></strong></td></tr>
               </tbody>
             </table>
           </div>
           <div class="card-pad" style="padding-top:14px">
             <dl class="kv">
-              <dt>ผู้ติดต่อ</dt><dd><%= order.contact_name %> · <%= order.phone %></dd>
-              <dt>การรับสินค้า</dt><dd><%= order.shipping_method === 'delivery' ? 'จัดส่งทางไปรษณีย์' : 'รับเองหน้างาน' %></dd>
+              <dt><%= tt('ผู้ติดต่อ', 'Contact') %></dt><dd><%= order.contact_name %> · <%= order.phone %></dd>
+              <dt><%= tt('การรับสินค้า', 'Delivery') %></dt><dd><%= order.shipping_method === 'delivery' ? tt('จัดส่งทางไปรษณีย์', 'By post') : tt('รับเองหน้างาน', 'Pick up at the event') %></dd>
               <% if (order.shipping_method === 'delivery') { %>
-                <dt>ที่อยู่จัดส่ง</dt><dd><%= [order.address, order.district, order.province, order.zipcode].filter(Boolean).join(' ') %></dd>
+                <dt><%= tt('ที่อยู่จัดส่ง', 'Address') %></dt><dd><%= [order.address, order.district, order.province, order.zipcode].filter(Boolean).join(' ') %></dd>
               <% } %>
               <% if (order.receipt === 'yes') { %>
-                <dt>ใบเสร็จในนาม</dt><dd><%= order.receipt_name %><%= order.receipt_tax_id ? ' · ' + order.receipt_tax_id : '' %></dd>
+                <dt><%= tt('ใบเสร็จในนาม', 'Receipt name') %></dt><dd><%= order.receipt_name %><%= order.receipt_tax_id ? ' · ' + order.receipt_tax_id : '' %></dd>
               <% } %>
             </dl>
           </div>
@@ -81,9 +81,9 @@
       </div>
 
       <div class="my-stack">
-        <%- include('_paybox', { action: '/my/orders/' + order.id + '/pay', closedMsg: order.status === 'cancelled' ? 'คำสั่งซื้อนี้ถูกยกเลิก' : '' }) %>
+        <%- include('_paybox', { action: '/my/orders/' + order.id + '/pay', closedMsg: order.status === 'cancelled' ? tt('คำสั่งซื้อนี้ถูกยกเลิก', 'This order was cancelled') : '' }) %>
         <section class="card">
-          <div class="card-head"><h2><i class="ti ti-receipt"></i> ประวัติการชำระ</h2></div>
+          <div class="card-head"><h2><i class="ti ti-receipt"></i> <%= tt('ประวัติการชำระ', 'Payments') %></h2></div>
           <%- include('_history', { list: payments, showItem: false }) %>
         </section>
 
@@ -91,14 +91,14 @@
           <section class="card card-pad order-cancel">
             <% if (canCancel) { %>
               <form method="POST" action="/my/orders/<%= order.id %>/cancel"
-                    onsubmit="return confirm('ยกเลิกคำสั่งซื้อ #<%= order.id %> ใช่ไหม?\nยกเลิกแล้วกู้คืนไม่ได้ ถ้าต้องการสินค้าต้องสั่งใหม่')">
+                    onsubmit="return confirm(<%= JSON.stringify(tt('ยกเลิกคำสั่งซื้อ #' + order.id + ' ใช่ไหม?\nยกเลิกแล้วกู้คืนไม่ได้ ถ้าต้องการสินค้าต้องสั่งใหม่', 'Cancel order #' + order.id + '?\nThis can\'t be undone. To get the items you would need to order again.')) %>)">
                 <input type="hidden" name="_csrf" value="<%= csrf %>">
-                <button type="submit" class="btn btn-cancel btn-block"><i class="ti ti-circle-x"></i> ยกเลิกคำสั่งซื้อ</button>
+                <button type="submit" class="btn btn-cancel btn-block"><i class="ti ti-circle-x"></i> <%= tt('ยกเลิกคำสั่งซื้อ', 'Cancel order') %></button>
               </form>
-              <p class="order-cancel-note">ยกเลิกเองได้จนกว่าจะส่งสลิปการโอน</p>
+              <p class="order-cancel-note"><%= tt('ยกเลิกเองได้จนกว่าจะส่งสลิปการโอน', 'You can cancel until you send a transfer slip') %></p>
             <% } else if (order.status === 'pending' || order.status === 'confirmed') { %>
-              <p class="order-cancel-note"><i class="ti ti-info-circle"></i> ต้องการยกเลิก? ส่งสลิปหรือทีมงานยืนยันแล้ว กรุณาติดต่อ
-                <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener">LINE @rcl.robo</a> พร้อมรหัสคำสั่งซื้อ #<%= order.id %></p>
+              <p class="order-cancel-note"><i class="ti ti-info-circle"></i> <%= tt('ต้องการยกเลิก? ส่งสลิปหรือทีมงานยืนยันแล้ว กรุณาติดต่อ', 'Want to cancel? A slip was sent or the order is confirmed, so please message') %>
+                <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener">LINE @rcl.robo</a> <%= tt('พร้อมรหัสคำสั่งซื้อ', 'with order number') %> #<%= order.id %></p>
             <% } %>
           </section>
         <% } %>
