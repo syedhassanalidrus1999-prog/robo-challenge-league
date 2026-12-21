@@ -1,6 +1,6 @@
 <% var canEdit=!!locals.isAdmin; %>
   <% var tierColor=activeTier==='beginner' ? '#16A34A' : activeTier==='intermediate' ? '#2563EB' : '#EA580C' ; var
-    tierLabel=activeTier==='beginner' ? 'Beginner' : activeTier==='intermediate' ? 'Intermediate' : 'Advance' ; var
+    tierLabel=activeTier==='all' ? 'ทุกรุ่น' : activeTier==='beginner' ? 'Beginner' : activeTier==='intermediate' ? 'Intermediate' : 'Advance' ; var
     tierIcon=activeTier==='beginner' ? 'ti-leaf' : activeTier==='intermediate' ? 'ti-flame' : 'ti-rocket' ; %>
 
     <% var pc=locals.participantCounts || {}; var pcEmpty={ students: 0, coaches: 0 }; var pcB=pc.beginner || pcEmpty;
@@ -962,258 +962,316 @@
         }
       </style>
 
-      <div class="page-hd">
-        <div class="page-hd-left">
-          <div class="page-title">จัดการทีม <span>RCL 2026</span></div>
-          <div class="page-subtitle">
-            รายชื่อทีม ผู้เข้าแข่งขัน และข้อมูลโค้ช
-          </div>
-        </div>
-        <div class="page-actions">
-          <button onclick="printTeams()" class="btn btn-export">
-            <i class="ti ti-printer"></i> Export PDF
-          </button>
-          <% if (canEdit) { %>
-            <button onclick="openModal('addModal')" class="btn btn-primary btn-add">
-              <i class="ti ti-plus"></i> เพิ่มทีม
-            </button>
-            <% } %>
-        </div>
-      </div>
+
+      <style>
+        /* ===== Teams list v2 (tm-*) ===== */
+        .tm-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+        .tm-tabs { display:flex; gap:6px; flex-wrap:wrap; }
+        .tm-tab { display:inline-flex; align-items:center; gap:7px; padding:8px 14px; border-radius:10px; background:#fff; border:1px solid #E2E8F0; color:#334155; font-weight:600; font-size:14px; text-decoration:none; transition:border-color .15s, box-shadow .15s; }
+        .tm-tab:hover { border-color:#CBD5E1; }
+        .tm-tab.on { border-color:var(--c); box-shadow:inset 0 -3px 0 var(--c); color:#0F172A; }
+        .tm-tab-n { font-weight:700; color:#64748B; font-size:13px; }
+        .tm-tab.on .tm-tab-n { color:var(--c); }
+        .tm-tab-wait { background:#FEF3C7; color:#92400E; font-size:11px; font-weight:700; padding:1px 7px; border-radius:99px; }
+        .tm-actions { display:flex; gap:8px; }
+        .tm-card { padding:0 !important; overflow:hidden; }
+        .tm-toolbar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:14px 16px 10px; }
+        .tm-search { flex:1 1 260px; display:flex; align-items:center; gap:8px; border:1px solid #E2E8F0; border-radius:10px; padding:0 12px; background:#F8FAFC; }
+        .tm-search:focus-within { background:#fff; border-color:#93C5FD; box-shadow:0 0 0 3px rgba(37,99,235,.1); }
+        .tm-search i { color:#94A3B8; }
+        .tm-search input { border:0 !important; background:transparent !important; box-shadow:none !important; padding:9px 0 !important; width:100%; font:inherit; font-size:14px; outline:none; }
+        .tm-filters { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+        .tm-sep { width:1px; height:20px; background:#E2E8F0; margin:0 2px; }
+        .tm-chip { border:1px solid #E2E8F0; background:#fff; color:#475569; border-radius:99px; padding:5px 11px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+        .tm-chip b { font-weight:700; color:#94A3B8; margin-left:2px; }
+        .tm-chip:hover { border-color:#CBD5E1; }
+        .tm-chip.on { background:#0F172A; border-color:#0F172A; color:#fff; }
+        .tm-chip.on b { color:#CBD5E1; }
+        .tm-chip.is-wait.on { background:#B45309; border-color:#B45309; }
+        .tm-chip.is-ok.on { background:#15803D; border-color:#15803D; }
+        .tm-chip.is-bad.on { background:#B91C1C; border-color:#B91C1C; }
+        .tm-summary { padding:0 16px 10px; font-size:12.5px; color:#64748B; }
+        .tm-summary #tmShown { font-weight:700; color:#0F172A; }
+        .tm-table-wrap { overflow-x:auto; border-top:1px solid #EEF2F7; }
+        .tm-table { width:100%; border-collapse:collapse; font-size:14px; }
+        .tm-table th { text-align:left; font-size:12px; font-weight:600; color:#64748B; background:#F8FAFC; padding:9px 14px; border-bottom:1px solid #EEF2F7; white-space:nowrap; }
+        .tm-table td { padding:12px 14px; border-bottom:1px solid #F1F5F9; vertical-align:top; }
+        .tm-table tbody tr:last-child td { border-bottom:0; }
+        .tm-row:hover td { background:#FAFCFF; }
+        .tm-row.is-pending td:first-child { box-shadow:inset 3px 0 0 #F59E0B; }
+        .tm-row.tm-flash td { animation:tmFlash 2.4s ease-out; }
+        @keyframes tmFlash { from { background:#FEF9C3; } to { background:transparent; } }
+        .tm-team { min-width:200px; max-width:300px; }
+        .tm-name { font-weight:700; color:#0F172A; font-size:15px; line-height:1.35; }
+        .tm-meta { display:flex; gap:6px; margin:3px 0 4px; flex-wrap:wrap; }
+        .tm-id { font-size:11.5px; font-weight:700; color:var(--c); font-variant-numeric:tabular-nums; }
+        .tm-tier { font-size:11px; font-weight:600; color:var(--c); border:1px solid currentColor; border-radius:99px; padding:0 7px; opacity:.85; }
+        .tm-inst, .tm-note { font-size:12.5px; color:#475569; display:flex; gap:5px; align-items:flex-start; }
+        .tm-inst i, .tm-note i { color:#94A3B8; margin-top:2px; }
+        .tm-note { color:#92400E; margin-top:3px; }
+        .tm-members { min-width:210px; }
+        .tm-stu { display:flex; align-items:center; gap:6px; font-size:13.5px; color:#334155; line-height:1.75; }
+        .tm-stu i { color:#CBD5E1; font-size:15px; }
+        .tm-stu.is-in i { color:#16A34A; }
+        .tm-stu-dob { font-size:11.5px; color:#94A3B8; white-space:nowrap; }
+        .tm-muted { color:#94A3B8; font-size:13px; }
+        .tm-contact { min-width:170px; }
+        .tm-coach { font-weight:600; color:#334155; font-size:13.5px; }
+        .tm-line { display:flex; align-items:center; gap:5px; font-size:12.5px; color:#475569; text-decoration:none; word-break:break-all; }
+        .tm-line:hover { color:#2563EB; }
+        .tm-line i { color:#94A3B8; }
+        .tm-status { white-space:nowrap; }
+        .tm-st, .tm-pay { display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:600; padding:3px 9px; border-radius:99px; }
+        .tm-st::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
+        .tm-st-ok { background:#DCFCE7; color:#166534; }
+        .tm-st-wait { background:#FEF3C7; color:#92400E; }
+        .tm-st-bad { background:#FEE2E2; color:#991B1B; }
+        .tm-pay { display:flex; width:max-content; margin-top:6px; background:none; padding:0 2px; text-decoration:none; }
+        .tm-pay-ok { color:#15803D; }
+        .tm-pay-wait { color:#B45309; }
+        .tm-pay-bad { color:#B91C1C; }
+        .tm-pay-none { color:#64748B; }
+        .tm-pay:hover { text-decoration:underline; }
+        .tm-act-col { text-align:right !important; }
+        .tm-act { text-align:right; white-space:nowrap; }
+        .tm-decide { display:inline-flex; gap:6px; margin-bottom:8px; }
+        .tm-decide form { margin:0; }
+        .tm-approve { background:#16A34A !important; color:#fff !important; border:1px solid #16A34A !important; }
+        .tm-approve:hover { background:#15803D !important; }
+        .tm-reject { background:#fff !important; color:#B91C1C !important; border:1px solid #FECACA !important; }
+        .tm-reject:hover { background:#FEF2F2 !important; }
+        .tm-tools { display:flex; gap:6px; justify-content:flex-end; align-items:center; }
+        .tm-ci { display:inline-flex; align-items:center; gap:5px; border:1px solid #E2E8F0; background:#fff; color:#475569; border-radius:8px; padding:5px 9px; font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; }
+        .tm-ci.some { border-color:#FCD34D; color:#92400E; background:#FFFBEB; }
+        .tm-ci.all { border-color:#86EFAC; color:#166534; background:#F0FDF4; }
+        .tm-icon { width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center; border:1px solid #E2E8F0; background:#fff; color:#475569; border-radius:8px; cursor:pointer; font-size:16px; }
+        .tm-icon:hover { border-color:#93C5FD; color:#2563EB; }
+        .tm-icon.is-danger:hover { border-color:#FECACA; color:#B91C1C; background:#FEF2F2; }
+        .tm-empty-row td { text-align:center; padding:40px 16px !important; color:#94A3B8; }
+        .tm-empty-row i { display:block; font-size:34px; opacity:.5; margin-bottom:6px; }
+        .tm-empty-row .btn { margin-left:8px; }
+
+        @media (max-width: 900px) {
+          .tm-table thead { display:none; }
+          .tm-table, .tm-table tbody, .tm-table tr, .tm-table td { display:block; width:100%; box-sizing:border-box; }
+          .tm-row { padding:14px 16px; border-bottom:1px solid #EEF2F7; display:grid !important; grid-template-columns:1fr auto; gap:8px 12px; }
+          .tm-row[style*="none"] { display:none !important; }
+          .tm-table td { padding:0; border:0; max-width:none; min-width:0; }
+          .tm-row:hover td { background:none; }
+          .tm-row.is-pending td:first-child { box-shadow:none; }
+          .tm-row.is-pending { box-shadow:inset 3px 0 0 #F59E0B; }
+          .tm-team { grid-column:1; }
+          .tm-status { grid-column:2; grid-row:1; text-align:right; }
+          .tm-pay { margin-left:auto; }
+          .tm-members, .tm-contact { grid-column:1 / -1; }
+          .tm-members { background:#F8FAFC; border-radius:10px; padding:6px 10px !important; }
+          .tm-table td.tm-act { grid-column:1 / -1; display:flex; justify-content:space-between; align-items:center; gap:8px; white-space:normal; }
+          .tm-decide { margin:0; }
+          .tm-tools { margin-left:auto; }
+          .tm-head { align-items:stretch; }
+          .tm-tabs { overflow-x:auto; flex-wrap:nowrap; padding-bottom:2px; }
+          .tm-tab { flex:0 0 auto; }
+          .tm-actions .btn { flex:1; justify-content:center; }
+          .tm-actions { width:100%; }
+          .tm-filters { flex-wrap:nowrap; overflow-x:auto; padding-bottom:2px; width:100%; }
+          .tm-chip { flex:0 0 auto; }
+          .tm-tabs, .tm-filters { scrollbar-width:none; }
+          .tm-tabs::-webkit-scrollbar, .tm-filters::-webkit-scrollbar { display:none; }
+        }
+
+        @media print {
+          .tm-head, .tm-toolbar, .tm-act, .tm-act-col, .tm-pay { display:none !important; }
+          .tm-card { border:0 !important; box-shadow:none !important; }
+          .tm-row { break-inside:avoid; }
+          .tm-row[style*="none"] { display:none !important; }
+          .tm-table td, .tm-table th { padding:6px 8px; }
+        }
+      </style>
+
+      <%
+        // ── Team management list (data: routes/teams.js) ──
+        var TMN = { beginner: 'Beginner', intermediate: 'Intermediate', advance: 'Advance' };
+        var TMC = { beginner: '#16A34A', intermediate: '#2563EB', advance: '#EA580C' };
+        var TME = { beginner: '🌱', intermediate: '🔥', advance: '🚀' };
+        var PS = locals.payState || {};
+        var PEND = locals.pendingByTier || {};
+        var isAll = activeTier === 'all';
+        var allCount = (counts.beginner || 0) + (counts.intermediate || 0) + (counts.advance || 0);
+        var allPending = (PEND.beginner || 0) + (PEND.intermediate || 0) + (PEND.advance || 0);
+        var PAYL = {
+          paid: ['ชำระครบ', 'tm-pay-ok', 'ti-circle-check'],
+          reviewing: ['รอตรวจสลิป', 'tm-pay-wait', 'ti-hourglass'],
+          rejected: ['สลิปไม่ผ่าน', 'tm-pay-bad', 'ti-alert-circle'],
+          unpaid: ['ยังไม่ชำระ', 'tm-pay-none', 'ti-wallet']
+        };
+        var STL = {
+          approved: ['อนุมัติแล้ว', 'tm-st-ok'],
+          rejected: ['ไม่อนุมัติ', 'tm-st-bad'],
+          pending: ['รอพิจารณา', 'tm-st-wait']
+        };
+        var fc = { all: teamList.length, pending: 0, approved: 0, rejected: 0, unpaid: 0, reviewing: 0, paid: 0 };
+        teamList.forEach(function (t) {
+          var st = t.status === 'approved' || t.status === 'rejected' ? t.status : 'pending';
+          fc[st]++;
+          var ps = PS[t.id];
+          if (t.status !== 'rejected' && ps) fc[ps === 'rejected' ? 'unpaid' : ps]++;
+        });
+        var dobTh = function (d) { return d ? new Date(d).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' }) : ''; };
+        var backQs = 'tier=' + activeTier;
+      %>
 
       <% if (!canEdit) { %>
         <div class="readonly-note">
           <i class="ti ti-eye"></i>
-          <%= locals.canCheckin ? "โหมดสตาฟ — กดปุ่ม Check-in ในคอลัมน์จัดการได้ แต่ไม่สามารถเพิ่ม แก้ไข หรือลบทีมได้"
+          <%= locals.canCheckin ? "โหมดสตาฟ — กดปุ่ม Check-in ได้ แต่ไม่สามารถเพิ่ม แก้ไข หรือลบทีมได้"
             : "โหมดดูข้อมูล — ไม่สามารถเปลี่ยนแปลงข้อมูลทีมได้" %>
         </div>
-        <% } %>
+      <% } %>
 
-          <!-- Stats -->
-          <div class="stats-grid">
-            <a href="/teams?tier=beginner" class="stat-card"
-              style="border-color:<%= activeTier==='beginner'?'#16A34A':'#E2E8F0' %>">
-              <div class="stat-icon" style="background:#F0FDF4">🌱</div>
-              <div>
-                <div class="stat-num" style="color:#16A34A">
-                  <%= counts.beginner||0 %>
-                </div>
-                <div class="stat-lbl">Beginner</div>
-                <div class="stat-meta">
-                  <span><i class="ti ti-school"></i>
-                    <%= pcB.students %> นักเรียน
-                  </span>
-                  <span><i class="ti ti-user"></i>
-                    <%= pcB.coaches %> โค้ช
-                  </span>
-                </div>
-              </div>
+      <!-- Category tabs + actions -->
+      <div class="tm-head">
+        <nav class="tm-tabs" aria-label="เลือกรุ่น">
+          <a href="/teams?tier=all" class="tm-tab<%= isAll ? ' on' : '' %>" style="--c:#0F172A">
+            <span class="tm-tab-name">ทุกรุ่น</span><span class="tm-tab-n"><%= allCount %></span>
+            <% if (allPending) { %><span class="tm-tab-wait" title="รอพิจารณา"><%= allPending %> รอ</span><% } %>
+          </a>
+          <% ['beginner', 'intermediate', 'advance'].forEach(function (k) { %>
+            <a href="/teams?tier=<%= k %>" class="tm-tab<%= activeTier === k ? ' on' : '' %>" style="--c:<%= TMC[k] %>">
+              <span aria-hidden="true"><%= TME[k] %></span><span class="tm-tab-name"><%= TMN[k] %></span><span class="tm-tab-n"><%= counts[k] || 0 %></span>
+              <% if (PEND[k]) { %><span class="tm-tab-wait" title="รอพิจารณา"><%= PEND[k] %> รอ</span><% } %>
             </a>
-            <a href="/teams?tier=intermediate" class="stat-card"
-              style="border-color:<%= activeTier==='intermediate'?'#2563EB':'#E2E8F0' %>">
-              <div class="stat-icon" style="background:#EFF6FF">🔥</div>
-              <div>
-                <div class="stat-num" style="color:#2563EB">
-                  <%= counts.intermediate||0 %>
-                </div>
-                <div class="stat-lbl">Intermediate</div>
-                <div class="stat-meta">
-                  <span><i class="ti ti-school"></i>
-                    <%= pcI.students %> นักเรียน
-                  </span>
-                  <span><i class="ti ti-user"></i>
-                    <%= pcI.coaches %> โค้ช
-                  </span>
-                </div>
-              </div>
-            </a>
-            <a href="/teams?tier=advance" class="stat-card"
-              style="border-color:<%= activeTier==='advance'?'#EA580C':'#E2E8F0' %>">
-              <div class="stat-icon" style="background:#FFF7ED">🚀</div>
-              <div>
-                <div class="stat-num" style="color:#EA580C">
-                  <%= counts.advance||0 %>
-                </div>
-                <div class="stat-lbl">Advance</div>
-                <div class="stat-meta">
-                  <span><i class="ti ti-school"></i>
-                    <%= pcA.students %> นักเรียน
-                  </span>
-                  <span><i class="ti ti-user"></i>
-                    <%= pcA.coaches %> โค้ช
-                  </span>
-                </div>
-              </div>
-            </a>
-            <a href="/teams" class="stat-card">
-              <div class="stat-icon" style="background:#F8FAFC"><i class="ti ti-users" style="color:#64748B"></i></div>
-              <div>
-                <div class="stat-num" style="color:#0F172A">
-                  <%= (counts.beginner||0)+(counts.intermediate||0)+(counts.advance||0) %>
-                </div>
-                <div class="stat-lbl">ทั้งหมด</div>
-                <div class="stat-meta">
-                  <span><i class="ti ti-school"></i>
-                    <%= pcAll.students %> นักเรียน
-                  </span>
-                  <span><i class="ti ti-user"></i>
-                    <%= pcAll.coaches %> โค้ช
-                  </span>
-                </div>
-              </div>
-            </a>
+          <% }) %>
+        </nav>
+        <div class="tm-actions">
+          <button type="button" onclick="printTeams()" class="btn btn-secondary"><i class="ti ti-printer"></i> พิมพ์ / PDF</button>
+          <% if (canEdit) { %>
+            <button type="button" onclick="openModal('addModal')" class="btn btn-primary"><i class="ti ti-plus"></i> เพิ่มทีม</button>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Toolbar: search + filters -->
+      <div class="card tm-card">
+        <div class="tm-toolbar">
+          <div class="tm-search">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input type="search" id="teamSearch" placeholder="ค้นหา ชื่อทีม · รหัส · สถาบัน · โค้ช · นักเรียน" oninput="filterTeams()" aria-label="ค้นหาทีม">
           </div>
-
-          <!-- Section header -->
-          <div class="section-hd">
-            <div style="font-size:16px;font-weight:800;color:<%= tierColor %>;display:flex;align-items:center;gap:8px">
-              <i class="ti <%= tierIcon %>"></i> รุ่น <%= tierLabel %>
-                <span style="font-size:12px;color:#94A3B8;font-weight:600">
-                  <%= teams.length %> ทีม · <%= curStudents %> นักเรียน · <%= curCoaches %> โค้ช
-                </span>
-            </div>
-            <div class="search-wrap">
-              <i class="ti ti-search" style="color:#94A3B8"></i>
-              <input type="text" id="teamSearch" placeholder="ค้นหาชื่อทีม / สถาบัน..." oninput="filterTeams()">
-            </div>
+          <div class="tm-filters" role="group" aria-label="กรองตามสถานะ">
+            <button type="button" class="tm-chip" data-f="">ทั้งหมด <b><%= fc.all %></b></button>
+            <button type="button" class="tm-chip is-wait" data-f="pending">รอพิจารณา <b><%= fc.pending %></b></button>
+            <button type="button" class="tm-chip is-ok" data-f="approved">อนุมัติแล้ว <b><%= fc.approved %></b></button>
+            <button type="button" class="tm-chip is-bad" data-f="rejected">ไม่อนุมัติ <b><%= fc.rejected %></b></button>
+            <span class="tm-sep" aria-hidden="true"></span>
+            <button type="button" class="tm-chip" data-f="unpaid">ยังไม่ชำระ <b><%= fc.unpaid %></b></button>
+            <button type="button" class="tm-chip" data-f="reviewing">รอตรวจสลิป <b><%= fc.reviewing %></b></button>
+            <button type="button" class="tm-chip" data-f="paid">ชำระครบ <b><%= fc.paid %></b></button>
           </div>
+        </div>
+        <div class="tm-summary">
+          <span id="tmShown"><%= teamList.length %></span> จาก <%= teamList.length %> ทีม ·
+          <%= isAll ? 'ทุกรุ่น' : 'รุ่น ' + tierLabel %> · <%= curStudents %> นักเรียน · <%= curCoaches %> โค้ช
+        </div>
 
-          <!-- Table -->
-          <div class="tbl-wrap">
-            <table class="tbl m-cards">
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>ชื่อทีม</th>
-                  <th>สถาบัน</th>
-                  <th>นักเรียน 1</th>
-                  <th>นักเรียน 2</th>
-                  <th>นักเรียน 3</th>
-                  <th>โค้ช</th>
-                  <th>อีเมลโค้ช</th>
-                  <th>เบอร์โทร</th>
-                  <th>สถานะ</th>
-                  <th>โน้ต</th>
-                  <th>จัดการ</th>
+        <div class="tm-table-wrap">
+          <table class="tm-table">
+            <thead>
+              <tr>
+                <th>ทีม</th>
+                <th>สมาชิก / Check-in</th>
+                <th>ผู้ควบคุมทีม</th>
+                <th>สถานะ</th>
+                <th class="tm-act-col">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="teamTableBody">
+              <% if (!teamList.length) { %>
+                <tr class="tm-empty-row"><td colspan="5"><i class="ti ti-users-off"></i>ยังไม่มีทีม<%= isAll ? '' : 'ในรุ่นนี้' %></td></tr>
+              <% } %>
+              <% teamList.forEach(function (t) {
+                   var st = t.status === 'approved' || t.status === 'rejected' ? t.status : 'pending';
+                   var ps = t.status === 'rejected' ? '' : (PS[t.id] || '');
+                   var pf = ps === 'rejected' ? 'unpaid' : ps;
+                   var c = TMC[t.tier] || '#64748B';
+                   var ciTotal = 0, ciIn = 0;
+                   for (var k = 1; k <= 3; k++) { if (t['student_' + k]) { ciTotal++; if (t['student_' + k + '_checked_in']) ciIn++; } }
+                   var hay = [t.id, t.name, t.institution, t.coach, t.coach_email, t.phone, t.student_1, t.student_2, t.student_3].filter(Boolean).join(' ').toLowerCase();
+              %>
+                <tr class="team-row tm-row is-<%= st %>" data-q="<%= hay %>" data-st="<%= st %>" data-pay="<%= pf %>" id="team-<%= t.id %>">
+                  <td class="tm-team">
+                    <div class="tm-name"><%= t.name %></div>
+                    <div class="tm-meta">
+                      <span class="tm-id" style="--c:<%= c %>"><%= t.id %></span>
+                      <% if (isAll) { %><span class="tm-tier" style="--c:<%= c %>"><%= TMN[t.tier] || t.tier %></span><% } %>
+                    </div>
+                    <div class="tm-inst"><i class="ti ti-school" aria-hidden="true"></i><%= t.institution || '—' %></div>
+                    <% if (t.note) { %><div class="tm-note" title="โน้ต"><i class="ti ti-note" aria-hidden="true"></i><%= t.note %></div><% } %>
+                  </td>
+
+                  <td class="tm-members">
+                    <% var any = false; for (var si = 1; si <= 3; si++) { var sName = t['student_' + si]; if (!sName) continue; any = true; var sIn = t['student_' + si + '_checked_in']; %>
+                      <div class="tm-stu<%= sIn ? ' is-in' : '' %>">
+                        <i class="ti <%= sIn ? 'ti-circle-check-filled' : 'ti-circle-dashed' %>" title="<%= sIn ? 'Check-in แล้ว' : 'ยังไม่ Check-in' %>"></i>
+                        <span class="tm-stu-name"><%= sName %></span>
+                        <% if (t['student_' + si + '_dob']) { %><span class="tm-stu-dob"><%= dobTh(t['student_' + si + '_dob']) %></span><% } %>
+                      </div>
+                    <% } %>
+                    <% if (!any) { %><span class="tm-muted">ยังไม่มีรายชื่อ</span><% } %>
+                  </td>
+
+                  <td class="tm-contact">
+                    <div class="tm-coach"><%= t.coach || '—' %></div>
+                    <% if (t.phone) { %><a class="tm-line" href="tel:<%= t.phone %>"><i class="ti ti-phone"></i><%= t.phone %></a><% } %>
+                    <% if (t.coach_email) { %><a class="tm-line" href="mailto:<%= t.coach_email %>"><i class="ti ti-mail"></i><%= t.coach_email %></a><% } %>
+                  </td>
+
+                  <td class="tm-status">
+                    <span class="tm-st <%= STL[st][1] %>"><%= STL[st][0] %></span>
+                    <% if (ps) { var PL = PAYL[ps]; %>
+                      <a class="tm-pay <%= PL[1] %>" href="/board/payments?status=<%= ps === 'reviewing' ? 'pending' : 'all' %>" title="ค่าสมัคร ฿<%= Number(locals.fee || 0).toLocaleString() %>"><i class="ti <%= PL[2] %>"></i><%= PL[0] %></a>
+                    <% } %>
+                  </td>
+
+                  <td class="tm-act">
+                    <% if (canEdit && st === 'pending') { %>
+                      <div class="tm-decide">
+                        <form method="POST" action="/teams/<%= encodeURIComponent(t.id) %>/status?<%= backQs %>" onsubmit="return confirmApprove(this)" data-team="<%= t.name %>" data-pay="<%= ps %>">
+                          <input type="hidden" name="status" value="approved">
+                          <button type="submit" class="btn btn-sm tm-approve"><i class="ti ti-check"></i> อนุมัติ</button>
+                        </form>
+                        <form method="POST" action="/teams/<%= encodeURIComponent(t.id) %>/status?<%= backQs %>" onsubmit="return askReject(this)" data-team="<%= t.name %>">
+                          <input type="hidden" name="status" value="rejected">
+                          <input type="hidden" name="note" value="">
+                          <button type="submit" class="btn btn-sm tm-reject" title="ไม่อนุมัติ" aria-label="ไม่อนุมัติ"><i class="ti ti-x"></i></button>
+                        </form>
+                      </div>
+                    <% } %>
+                    <div class="tm-tools">
+                      <% if (ciTotal && locals.canCheckin) { %>
+                        <button type="button" class="tm-ci ci-open <%= ciIn === ciTotal ? 'all' : ciIn ? 'some' : '' %>"
+                          data-id="<%= t.id %>" data-name="<%= t.name %>"
+                          data-s1="<%= t.student_1 || '' %>" data-s2="<%= t.student_2 || '' %>" data-s3="<%= t.student_3 || '' %>"
+                          data-in1="<%= t.student_1_checked_in ? '1' : '0' %>" data-in2="<%= t.student_2_checked_in ? '1' : '0' %>" data-in3="<%= t.student_3_checked_in ? '1' : '0' %>"
+                          onclick="openCheckin(this)" title="Check-in ผู้เข้าแข่งขัน">
+                          <i class="ti ti-<%= ciIn === ciTotal ? 'user-check' : 'checklist' %>"></i> <%= ciIn %>/<%= ciTotal %>
+                        </button>
+                      <% } %>
+                      <% if (canEdit) { %>
+                        <button type="button" class="tm-icon" onclick='openEditModal(<%= JSON.stringify(t) %>)' title="แก้ไข" aria-label="แก้ไขทีม <%= t.name %>"><i class="ti ti-pencil"></i></button>
+                        <form method="POST" action="/teams/<%= encodeURIComponent(t.id) %>?_method=DELETE&<%= backQs %>" style="display:inline"
+                          onsubmit="return confirm(<%= JSON.stringify('ลบทีม ' + t.name + ' (' + t.id + ') ใช่ไหม?\nคะแนนของทีมนี้จะถูกลบด้วย และกู้คืนไม่ได้') %>)">
+                          <button type="submit" class="tm-icon is-danger" title="ลบ" aria-label="ลบทีม <%= t.name %>"><i class="ti ti-trash"></i></button>
+                        </form>
+                      <% } %>
+                    </div>
+                  </td>
                 </tr>
-              </thead>
-              <tbody id="teamTableBody">
-                <% if (!teams || teams.length===0) { %>
-                  <tr class="empty-row">
-                    <td colspan="12">
-                      <i class="ti ti-users-off" style="font-size:36px;opacity:.3;display:block;margin-bottom:8px"></i>
-                      ยังไม่มีทีมในรุ่นนี้
-                    </td>
-                  </tr>
-                  <% } else { %>
-                    <% for (var i=0; i < teams.length; i++) { %>
-                      <% var t=teams[i]; %>
-                        <tr class="team-row" data-name="<%= (t.name||'').toLowerCase() %>"
-                          data-inst="<%= (t.institution||'').toLowerCase() %>">
-
-                          <td data-label="ID" class="m-id"><span
-                              style="font-size:12px;font-weight:700;color:<%= tierColor %>">
-                              <%= t.id %>
-                            </span></td>
-                          <td data-label="ชื่อทีม" class="m-team" style="font-weight:700;font-size:14px;color:#0F172A">
-                            <%= t.name %>
-                          </td>
-                          <td data-label="สถาบัน" style="font-size:13px;color:#334155">
-                            <%= t.institution || '—' %>
-                          </td>
-
-                          <% for (var si=1; si <=3; si++) { %>
-                            <% var sName=t['student_' + si]; var sDob=t['student_' + si + '_dob' ]; var sIn=t['student_'
-                              + si + '_checked_in' ]; %>
-                              <td data-label="นักเรียน <%= si %>" class="m-stu">
-                                <% if (sName) { %>
-                                  <div class="stu-name">
-                                    <%= sName %>
-                                  </div>
-                                  <% if (sDob) { %>
-                                    <div class="stu-dob">
-                                      <%= new Date(sDob).toLocaleDateString('th-TH') %>
-                                    </div>
-                                    <% } %>
-                                      <span class="checkin-btn <%= sIn ? 'on' : 'off' %>">
-                                        <i class="ti ti-<%= sIn ? 'circle-check-filled' : 'circle-dashed' %>"></i>
-                                        <%= sIn ? 'มาแล้ว' : 'ยังไม่มา' %>
-                                      </span>
-                                      <% } else { %>
-                                        <span style="color:#CBD5E1">—</span>
-                                        <% } %>
-                              </td>
-                              <% } %>
-
-                                <td data-label="โค้ช" style="font-size:13px;color:#334155">
-                                  <%= t.coach || '—' %>
-                                </td>
-                                <td data-label="อีเมลโค้ช" class="m-hide" style="font-size:13px;color:#334155">
-                                  <%= t.coach_email || '—' %>
-                                </td>
-                                <td data-label="เบอร์โทร" style="font-size:13px;color:#334155">
-                                  <% if (t.phone) { %><a href="tel:<%= t.phone %>" style="color:inherit">
-                                      <%= t.phone %>
-                                    </a>
-                                    <% } else { %>—<% } %>
-                                </td>
-                                <td data-label="สถานะ">
-                                  <% if (t.status==='approved' ) { %>
-                                    <span class="badge badge-green"><i class="ti ti-point-filled"></i>
-                                      อนุมัติแล้ว</span>
-                                    <% } else if (t.status==='rejected' ) { %>
-                                      <span class="badge badge-red"><i class="ti ti-point-filled"></i> ไม่อนุมัติ</span>
-                                      <% } else { %>
-                                        <span class="badge badge-yellow"><i class="ti ti-point-filled"></i>
-                                          รอพิจารณา</span>
-                                        <% } %>
-                                </td>
-                                <td data-label="โน้ต" class="m-hide"
-                                  style="font-size:12px;color:#64748B;max-width:100px">
-                                  <%= t.note || '—' %>
-                                </td>
-                                <% var ciTotal=0; var ciIn=0; for (var ck=1; ck <=3; ck++) { if (t['student_' + ck]) {
-                                  ciTotal++; if (t['student_' + ck + '_checked_in' ]) ciIn++; } } %>
-                                  <td data-label="จัดการ">
-                                    <div class="act-wrap">
-                                      <% if (ciTotal && locals.canCheckin) { %>
-                                        <button type="button"
-                                          class="ci-open <%= ciIn === ciTotal ? 'all' : ciIn ? 'some' : '' %>"
-                                          data-id="<%= t.id %>" data-name="<%= t.name %>"
-                                          data-s1="<%= t.student_1 || '' %>" data-s2="<%= t.student_2 || '' %>"
-                                          data-s3="<%= t.student_3 || '' %>"
-                                          data-in1="<%= t.student_1_checked_in ? '1' : '0' %>"
-                                          data-in2="<%= t.student_2_checked_in ? '1' : '0' %>"
-                                          data-in3="<%= t.student_3_checked_in ? '1' : '0' %>"
-                                          onclick="openCheckin(this)" title="Check-in ผู้เข้าแข่งขัน">
-                                          <i class="ti ti-<%= ciIn === ciTotal ? 'user-check' : 'checklist' %>"></i>
-                                          Check-in <span>
-                                            <%= ciIn %>/<%= ciTotal %>
-                                          </span>
-                                        </button>
-                                        <% } %>
-                                          <% if (canEdit) { %>
-                                            <button class="btn-icon" onclick='openEditModal(<%= JSON.stringify(t) %>)'
-                                              title="แก้ไข">
-                                              <i class="ti ti-pencil"></i>
-                                            </button>
-                                            <form method="POST"
-                                              action="/teams/<%= t.id %>?_method=DELETE&tier=<%= activeTier %>"
-                                              style="display:inline"
-                                              onsubmit="return confirm(<%= JSON.stringify('ลบทีม ' + t.name + ' ใช่ไหม?') %>)">
-                                              <button type="submit" class="btn-icon danger" title="ลบ">
-                                                <i class="ti ti-trash"></i>
-                                              </button>
-                                            </form>
-                                            <% } %>
-                                    </div>
-                                  </td>
-                        </tr>
-                        <% } %>
-                          <% } %>
-              </tbody>
-            </table>
-          </div>
+              <% }) %>
+              <tr class="tm-empty-row" id="tmNoMatch" style="display:none"><td colspan="5"><i class="ti ti-filter-off"></i>ไม่พบทีมที่ตรงกับคำค้นหรือตัวกรอง <button type="button" class="btn btn-ghost btn-sm" onclick="resetFilters()">ล้างตัวกรอง</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
 
           <!-- Check-in Modal -->
           <div class="modal-backdrop" id="checkinModal" style="display:none">
@@ -1349,9 +1407,9 @@
                       <div class="fg">
                         <div class="fl">รุ่น</div>
                         <select class="fi" name="tier">
-                          <option value="beginner">Beginner</option>
-                          <option value="intermediate">Intermediate</option>
-                          <option value="advance">Advance</option>
+                          <option value="beginner" <%= activeTier==='beginner' ? 'selected' : '' %>>Beginner</option>
+                          <option value="intermediate" <%= activeTier==='intermediate' ? 'selected' : '' %>>Intermediate</option>
+                          <option value="advance" <%= activeTier==='advance' ? 'selected' : '' %>>Advance</option>
                         </select>
                       </div>
                       <div class="fg">
@@ -1418,19 +1476,84 @@
               </script>
 
               <script>
+                var curFilter = <%- JSON.stringify(locals.statusFilter || '') %>;
+                var PAY_F = { unpaid: 1, reviewing: 1, paid: 1 };
+
                 function filterTeams() {
-                  var q = document.getElementById('teamSearch').value.toLowerCase();
+                  var q = document.getElementById('teamSearch').value.trim().toLowerCase();
                   var rows = document.querySelectorAll('.team-row');
+                  var shown = 0;
                   for (var i = 0; i < rows.length; i++) {
-                    var name = rows[i].dataset.name || '';
-                    var inst = rows[i].dataset.inst || '';
-                    rows[i].style.display = (!q || name.indexOf(q) > -1 || inst.indexOf(q) > -1) ? '' : 'none';
+                    var r = rows[i];
+                    var okQ = !q || (r.getAttribute('data-q') || '').indexOf(q) > -1;
+                    var okF = !curFilter || (PAY_F[curFilter] ? r.getAttribute('data-pay') === curFilter : r.getAttribute('data-st') === curFilter);
+                    r.style.display = okQ && okF ? '' : 'none';
+                    if (okQ && okF) shown++;
+                  }
+                  var n = document.getElementById('tmShown');
+                  if (n) n.textContent = shown;
+                  var none = document.getElementById('tmNoMatch');
+                  if (none) none.style.display = rows.length && !shown ? '' : 'none';
+                  var chips = document.querySelectorAll('.tm-chip');
+                  for (var c = 0; c < chips.length; c++) {
+                    var on = chips[c].getAttribute('data-f') === curFilter;
+                    chips[c].classList.toggle('on', on);
+                    chips[c].setAttribute('aria-pressed', on ? 'true' : 'false');
                   }
                 }
 
+                function setFilter(f) {
+                  curFilter = f || '';
+                  var u = new URL(location.href);
+                  if (curFilter) u.searchParams.set('status', curFilter); else u.searchParams.delete('status');
+                  history.replaceState(null, '', u.pathname + u.search + u.hash);
+                  // keep the filter when moving between category tabs
+                  var tabs = document.querySelectorAll('.tm-tab');
+                  for (var t = 0; t < tabs.length; t++) {
+                    var tu = new URL(tabs[t].href);
+                    if (curFilter) tu.searchParams.set('status', curFilter); else tu.searchParams.delete('status');
+                    tabs[t].href = tu.pathname + tu.search;
+                  }
+                  filterTeams();
+                }
+
+                function resetFilters() {
+                  document.getElementById('teamSearch').value = '';
+                  setFilter('');
+                }
+
+                function confirmApprove(form) {
+                  var msg = 'อนุมัติทีม ' + form.getAttribute('data-team') + ' ใช่ไหม?';
+                  var pay = form.getAttribute('data-pay');
+                  if (pay && pay !== 'paid') msg += '\n\nหมายเหตุ: ทีมนี้ยังชำระค่าสมัครไม่ครบ';
+                  return window.confirm(msg);
+                }
+
+                function askReject(form) {
+                  var reason = window.prompt('ไม่อนุมัติทีม ' + form.getAttribute('data-team') + '\nใส่เหตุผล (ผู้สมัครจะเห็นข้อความนี้ — เว้นว่างได้)', '');
+                  if (reason === null) return false;
+                  form.querySelector('input[name="note"]').value = reason;
+                  return true;
+                }
+
+                document.addEventListener('DOMContentLoaded', function () {
+                  var chips = document.querySelectorAll('.tm-chip');
+                  for (var c = 0; c < chips.length; c++) {
+                    chips[c].addEventListener('click', function () {
+                      var f = this.getAttribute('data-f');
+                      setFilter(f === curFilter ? '' : f);
+                    });
+                  }
+                  setFilter(curFilter);
+                  if (location.hash) {
+                    var row = document.querySelector(location.hash);
+                    if (row) row.classList.add('tm-flash');
+                  }
+                });
+
                 function openCheckin(btn) {
                   var id = btn.getAttribute('data-id');
-                  document.getElementById('ciForm').action = '/teams/' + encodeURIComponent(id) + '/checkin?tier=<%= activeTier %>';
+                  document.getElementById('ciForm').action = '/teams/' + encodeURIComponent(id) + '/checkin?tier=<%= activeTier %>' + (curFilter ? '&status=' + curFilter : '');
                   document.getElementById('ciTeam').textContent = id + ' · ' + btn.getAttribute('data-name');
                   var list = document.getElementById('ciList');
                   list.innerHTML = '';
@@ -1476,7 +1599,7 @@
 
                 function openEditModal(team) {
                   if (!document.getElementById('editForm')) return;
-                  document.getElementById('editForm').action = '/teams/' + team.id + '?_method=PUT&tier=' + team.tier;
+                  document.getElementById('editForm').action = '/teams/' + encodeURIComponent(team.id) + '?_method=PUT&back_tier=<%= activeTier %>' + (curFilter ? '&back_status=' + curFilter : '');
                   document.getElementById('editModalSub').textContent = 'ID: ' + team.id;
                   document.getElementById('edit_name').value = team.name || '';
                   document.getElementById('edit_institution').value = team.institution || '';

@@ -9,6 +9,22 @@ function safeTier(value) {
   return TIERS.includes(value) ? value : "beginner";
 }
 
+// list view also has "all" (every category on one page)
+function viewTier(value) {
+  return value === "all" ? "all" : safeTier(value);
+}
+
+// where to go back to after an action: same category + filters the admin was looking at
+function backTo(req) {
+  const q = new URLSearchParams();
+  q.set("tier", viewTier(req.query.tier || req.query.back_tier || req.body.back_tier));
+  const status = req.query.status || req.query.back_status || req.body.back_status;
+  if (status) q.set("status", String(status).slice(0, 20));
+  return "/teams?" + q.toString();
+}
+
+const A = require("../utils/accounts");
+
 // Check-in: แอดมิน + สตาฟสวัสดิการ (สิทธิ์กำหนดใน utils/permissions.js)
 const { can, homeFor } = require("../utils/permissions");
 function requireCheckinAccess(req, res, next) {
@@ -22,12 +38,12 @@ function requireCheckinAccess(req, res, next) {
 
 // ─── GET /teams ───────────────────────────────────────────────────────────────
 router.get("/", requireLogin, async (req, res) => {
-  const tier = safeTier(req.query.tier);
+  const tier = viewTier(req.query.tier);
   try {
     const [teamsResult, countsResult, participantsResult] = await Promise.all([
-      query("SELECT * FROM teams WHERE tier = $1 ORDER BY created_at ASC", [
-        tier,
-      ]),
+      tier === "all"
+        ? query("SELECT * FROM teams ORDER BY created_at ASC", [])
+        : query("SELECT * FROM teams WHERE tier = $1 ORDER BY created_at ASC", [tier]),
       query("SELECT tier, COUNT(*) as cnt FROM teams GROUP BY tier", []),
       query(
         `
@@ -68,14 +84,39 @@ router.get("/", requireLogin, async (req, res) => {
       };
     });
 
+    // payment state of each team (paid / reviewing / rejected / unpaid) — only if the payment tables exist
+    let fee = 2000;
+    const payState = {};
+    const pendingByTier = { beginner: 0, intermediate: 0, advance: 0 };
+    try {
+      const ids = teamsResult.rows.map((t) => t.id);
+      const [payInfo, payRows, pendingRows] = await Promise.all([
+        A.getPaySettings(),
+        ids.length
+          ? query("SELECT team_id, amount, status FROM payments WHERE kind = 'team' AND team_id = ANY($1) ORDER BY created_at DESC, id DESC", [ids])
+          : Promise.resolve({ rows: [] }),
+        query("SELECT tier, COUNT(*)::int AS n FROM teams WHERE status = 'pending' GROUP BY tier", []),
+      ]);
+      fee = payInfo.fee;
+      const byTeam = {};
+      payRows.rows.forEach((p) => (byTeam[p.team_id] = byTeam[p.team_id] || []).push(p));
+      ids.forEach((id) => (payState[id] = A.paymentState(byTeam[id] || [], fee)));
+      pendingRows.rows.forEach((r) => (pendingByTier[r.tier] = r.n));
+    } catch (e) {
+      console.error("[teams] payment state:", e.message);
+    }
+
     return res.render("teams/index", {
       title: "จัดการทีม",
-      pageTitle: "<span>จัดการ</span>ทีมที่สมัคร",
-      tierSelector: true,
+      pageTitle: "<span>จัดการ</span>ทีม",
       activeTier: tier,
       teams: teamsResult.rows,
       counts,
       participantCounts,
+      payState,
+      pendingByTier,
+      fee,
+      statusFilter: ["pending", "approved", "rejected", "unpaid", "reviewing", "paid"].includes(req.query.status) ? req.query.status : "",
     });
   } catch (err) {
     console.error(err);
@@ -182,17 +223,45 @@ router.put("/:id", requireLogin, requireAdmin, async (req, res) => {
       ],
     );
     req.flash("success", "อัปเดตทีมแล้ว");
-    return res.redirect("/teams?tier=" + tier);
+    return res.redirect(req.query.back_tier ? backTo(req) : "/teams?tier=" + tier);
   } catch (err) {
     console.error(err);
     req.flash("error", "อัปเดตไม่ได้");
-    return res.redirect("/teams?tier=" + tier);
+    return res.redirect(req.query.back_tier ? backTo(req) : "/teams?tier=" + tier);
   }
+});
+
+// ─── POST /teams/:id/status ───────────────────────────────────────────────────
+// one-click approve / reject / back to pending from the list (reject keeps a reason in note,
+// which the applicant sees on their team page)
+router.post("/:id/status", requireLogin, requireAdmin, async (req, res) => {
+  const status = req.body.status;
+  if (!["approved", "rejected", "pending"].includes(status)) {
+    req.flash("error", "สถานะไม่ถูกต้อง");
+    return res.redirect(backTo(req));
+  }
+  try {
+    const note = status === "rejected" ? String(req.body.note || "").trim().slice(0, 500) : null;
+    const r = await query(
+      status === "rejected"
+        ? "UPDATE teams SET status = $1, note = COALESCE(NULLIF($3, ''), note) WHERE id = $2 RETURNING name"
+        : "UPDATE teams SET status = $1 WHERE id = $2 RETURNING name",
+      status === "rejected" ? [status, req.params.id, note] : [status, req.params.id],
+    );
+    if (!r.rows.length) req.flash("error", "ไม่พบทีมนี้");
+    else {
+      const label = status === "approved" ? "อนุมัติ" : status === "rejected" ? "ไม่อนุมัติ" : "เปลี่ยนเป็นรอพิจารณา";
+      req.flash("success", label + "ทีม " + r.rows[0].name + " แล้ว");
+    }
+  } catch (err) {
+    console.error(err);
+    req.flash("error", "เปลี่ยนสถานะไม่สำเร็จ");
+  }
+  return res.redirect(backTo(req));
 });
 
 // ─── DELETE /teams/:id ────────────────────────────────────────────────────────
 router.delete("/:id", requireLogin, requireAdmin, async (req, res) => {
-  const tier = req.query.tier || "beginner";
   try {
     await query("DELETE FROM scores WHERE team_id = $1", [req.params.id]);
     await query("DELETE FROM teams WHERE id = $1", [req.params.id]);
@@ -201,7 +270,7 @@ router.delete("/:id", requireLogin, requireAdmin, async (req, res) => {
     console.error(err);
     req.flash("error", "ลบไม่ได้");
   }
-  return res.redirect("/teams?tier=" + tier);
+  return res.redirect(backTo(req));
 });
 
 // ─── POST /teams/:id/checkin ──────────────────────────────────────────────────
@@ -213,8 +282,7 @@ router.post(
   requireCheckinAccess,
   async (req, res) => {
     const { id } = req.params;
-    const tier = safeTier(req.query.tier);
-    const back = "/teams?tier=" + tier;
+    const back = backTo(req);
 
     const raw = req.body.present;
     const picked = new Set(
@@ -264,8 +332,7 @@ router.post(
   requireCheckinAccess,
   async (req, res) => {
     const { id, studentNum } = req.params;
-    const tier = safeTier(req.query.tier);
-    const back = "/teams?tier=" + tier;
+    const back = backTo(req);
 
     if (!["1", "2", "3"].includes(studentNum)) {
       req.flash("error", "ข้อมูลไม่ถูกต้อง");

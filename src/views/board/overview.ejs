@@ -191,7 +191,7 @@
       <span><span class="ov-task-n"><%= num(todo.slips) %></span><div class="ov-task-lbl">สลิปรอตรวจ</div><div class="ov-task-sub"><%= todo.slips ? 'ยอดรวม ' + baht(todo.slipsAmount) : 'ไม่มีสลิปค้าง' %></div></span>
       <span class="ov-task-go">ตรวจ <i class="ti ti-arrow-right"></i></span>
     </a>
-    <a class="ov-task<%= todo.teams ? '' : ' is-zero' %>" href="/teams">
+    <a class="ov-task<%= todo.teams ? '' : ' is-zero' %>" href="/teams?tier=all&status=pending">
       <span class="ov-task-icon" style="background:#FFFBEB;color:#D97706"><i class="ti ti-users"></i></span>
       <span><span class="ov-task-n"><%= num(todo.teams) %></span><div class="ov-task-lbl">ทีมรออนุมัติ</div><div class="ov-task-sub"><%= todo.teams ? 'ตรวจข้อมูลและการชำระเงิน' : 'อนุมัติครบแล้ว' %></div></span>
       <span class="ov-task-go">ดูทีม <i class="ti ti-arrow-right"></i></span>
@@ -282,7 +282,7 @@
   <!-- RECENT -->
   <div class="ov-two">
     <div class="card">
-      <div class="card-hd"><div class="card-title"><i class="ti ti-user-plus"></i> ทีมที่สมัครล่าสุด</div><a class="btn btn-ghost btn-sm" href="/teams">ทั้งหมด <i class="ti ti-arrow-right"></i></a></div>
+      <div class="card-hd"><div class="card-title"><i class="ti ti-user-plus"></i> ทีมที่สมัครล่าสุด</div><a class="btn btn-ghost btn-sm" href="/teams?tier=all">ทั้งหมด <i class="ti ti-arrow-right"></i></a></div>
       <% if (!recentTeams.length) { %>
         <div class="ov-empty">ยังไม่มีทีมสมัคร</div>
       <% } else { %>
