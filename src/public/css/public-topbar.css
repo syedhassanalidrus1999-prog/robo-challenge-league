@@ -6,6 +6,22 @@
    (and may change --topbar-h in its own media queries).
    ========================================================= */
 
+/* defaults for pages that don't set their own (account / my / privacy);
+   :where() keeps them weaker than any page's own :root values */
+:where(:root) {
+    --topbar-h: 82px;
+    --primary: #2563EB;
+    --primary-soft: #EFF6FF;
+}
+
+@media (max-width: 1100px) {
+    :where(:root) { --topbar-h: 70px; }
+}
+
+@media (max-width: 640px) {
+    :where(:root) { --topbar-h: 60px; }
+}
+
 /* ---------- TOPBAR + DROPDOWN ---------- */
 .topbar {
     position: fixed;
@@ -43,6 +59,7 @@
     margin-left: 18px;
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 2px;
 }
 
@@ -90,7 +107,8 @@
 
 .certificate-btn {
     min-width: 150px;
-    padding: 8px 16px;
+    margin-left: 6px;
+    padding: 0 18px;
     border: 1px solid #F6D365;
     border-radius: 999px;
     background: linear-gradient(135deg, #FFF8D8, #FFF0B8);
