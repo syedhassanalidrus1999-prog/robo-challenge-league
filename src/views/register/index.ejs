@@ -1642,7 +1642,7 @@
                         <div class="aside-card">
                             <h3><i class="ti ti-ticket" aria-hidden="true"></i> <%= tt('ค่าสมัคร', 'Entry fee') %></h3>
                             <div class="aside-fee">2,000 <small><%= tt('บาท / ทีม', 'THB / team') %></small></div>
-                            <p class="aside-note"><%= tt('ชำระผ่าน LINE @rcl.robo หลังส่งใบสมัคร · ทีมละ 2–3 คน + ครู 1 คน', 'Pay via LINE @rcl.robo after you apply · 2–3 students + 1 teacher per team') %></p>
+                            <p class="aside-note"><%= tt('ส่งใบสมัครแล้วโอนเงินและอัปโหลดสลิปในหน้าบัญชีของฉัน · ทีมละ 2–3 คน + ครู 1 คน', 'After you apply, transfer the fee and upload the slip in My account · 2–3 students + 1 teacher per team') %></p>
                             <% if (closeLabel) { %>
                                 <p class="aside-deadline"><i class="ti ti-calendar-due" aria-hidden="true"></i> <%= tt('ปิดรับสมัคร', 'Registration closes') %> <%= closeLabel %></p>
                             <% } %>
@@ -1724,7 +1724,7 @@
                 <% if (RS !== 'closed') { %>
                     <div class="info-strip">
                         <i class="ti ti-info-circle" aria-hidden="true"></i>
-                        <% if (isEn) { %><span>After you apply you get a <strong>team ID</strong>. Send the team ID to LINE <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener"><strong>@rcl.robo</strong></a> to confirm and pay the entry fee.</span><% } else { %><span>หลังสมัครสำเร็จ จะได้ <strong>รหัสทีม</strong> ให้ส่งรหัสทีมใน LINE <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener"><strong>@rcl.robo</strong></a> เพื่อยืนยันและชำระค่าสมัคร</span><% } %>
+                        <% if (isEn) { %><span>After you apply, the team appears in <strong>My account</strong>. Transfer the entry fee and upload the slip there, then we check it and approve the team. Questions? Message LINE <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener"><strong>@rcl.robo</strong></a>.</span><% } else { %><span>หลังสมัครสำเร็จ ทีมจะอยู่ใน <strong>บัญชีของฉัน</strong> โอนค่าสมัครแล้วอัปโหลดสลิปที่หน้านั้น ทีมงานจะตรวจสอบและอนุมัติทีมให้ สงสัยติดต่อ LINE <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener"><strong>@rcl.robo</strong></a></span><% } %>
                     </div>
                 <% } %>
             </main>
