@@ -15,13 +15,13 @@ document.addEventListener("click", (e) => {
   }
 });
 
-// ── Auto-hide alerts ─────────────────────────
-document.querySelectorAll(".alert").forEach((el) => {
+// ── Auto-hide success messages (errors stay until closed) ──
+document.querySelectorAll(".alert.alert-success.flash").forEach((el) => {
   setTimeout(() => {
     el.style.transition = "opacity .5s";
     el.style.opacity = "0";
     setTimeout(() => el.remove(), 500);
-  }, 4000);
+  }, 5000);
 });
 
 // ── Teams: Edit Modal ────────────────────────

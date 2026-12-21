@@ -1,8 +1,14 @@
-<div class="page-hd">
-    <div class="page-title"><span>ตั้งค่า</span>ระบบ</div>
-</div>
+<nav class="set-jump" aria-label="ไปยังหัวข้อ">
+    <a href="#set-event"><i class="ti ti-calendar-event"></i> วันแข่งขัน</a>
+    <a href="#set-reg"><i class="ti ti-clipboard-text"></i> วันรับสมัคร</a>
+    <a href="#tier-info"><i class="ti ti-robot"></i> ข้อมูลรุ่น</a>
+    <a href="#set-promo"><i class="ti ti-discount-2"></i> โปรโมชั่น</a>
+    <a href="#set-price"><i class="ti ti-tag"></i> ราคาสินค้า</a>
+    <a href="#about-videos"><i class="ti ti-video"></i> วิดีโอ</a>
+</nav>
 
-<div class="card" style="max-width:500px">
+<div class="set-grid">
+<div class="card" id="set-event" style="max-width:500px">
     <div class="card-hd">
         <div class="card-title">วันแข่งขัน</div>
     </div>
@@ -38,7 +44,7 @@
     </form>
 </div>
 
-<div class="card" style="max-width:500px;margin-top:16px">
+<div class="card" id="set-promo" style="max-width:500px;margin-top:16px">
     <div class="card-hd">
         <div class="card-title">โปรโมชั่น Pre-order</div>
     </div>
@@ -110,7 +116,7 @@
     }
 </style>
 
-<div class="card" style="max-width:500px;margin-top:16px">
+<div class="card" id="set-price" style="max-width:500px;margin-top:16px">
     <div class="card-hd">
         <div class="card-title">ราคาสินค้า Pre-order</div>
     </div>
@@ -235,7 +241,7 @@
     </form>
 </div>
 
-<div class="card" style="max-width:500px;margin-top:16px">
+<div class="card" id="set-reg" style="max-width:500px;margin-top:16px">
     <div class="card-hd">
         <div class="card-title">วันรับสมัคร</div>
     </div>
@@ -481,6 +487,8 @@
         </div>
     </form>
 </div>
+
+</div><!-- /set-grid -->
 
 <script>
     (function () {

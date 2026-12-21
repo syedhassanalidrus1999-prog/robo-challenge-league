@@ -1,186 +1,104 @@
-<% var sbRole=locals.userRole || (user ? (user.role==='viewer' ? 'staff_welfare' : user.role) : '' ); %>
-  <% var SB_ROLE={ admin: 'ผู้ดูแลระบบ' , judge: 'กรรมการ' , staff_welfare: 'สตาฟสวัสดิการ' , staff_it: 'สตาฟไอที' }; %>
-    <% var sbTierLabel=user && user.tier==='beginner' ? 'Beginner' : user && user.tier==='intermediate' ? 'Intermediate'
-      : 'Advance' ; %>
-      <nav class="sidebar">
-        <div class="sb-logo">
-          <div class="sb-logo-icon" style="background:transparent;padding:0">
-            <img src="/RCL Logo.png" style="width:34px;height:34px;object-fit:contain">
-          </div>
-          <div class="sb-logo-text">
-            <div class="sb-logo-name">ROBO CHALLENGE LEAGUE</div>
-            <div class="sb-logo-role">
-              <% if (sbRole==='admin' ) { %>Admin Panel
-                <% } else if (sbRole==='judge' ) { %>กรรมการ — <%= sbTierLabel %>
-                    <% } else if (user) { %>
-                      <%= SB_ROLE[sbRole] || '' %>
-                        <% } %>
-            </div>
-          </div>
-        </div>
+<%
+  // Back-office menu — grouped by task; badges show work waiting for an admin (middleware/admin-counts.js)
+  var sbRole = locals.userRole || (user ? (user.role === 'viewer' ? 'staff_welfare' : user.role) : '');
+  var SB_ROLE = { admin: 'ผู้ดูแลระบบ', judge: 'กรรมการ', staff_welfare: 'สตาฟสวัสดิการ', staff_it: 'สตาฟไอที' };
+  var sbTierLabel = user && user.tier === 'beginner' ? 'Beginner' : user && user.tier === 'intermediate' ? 'Intermediate' : 'Advance';
+  var sbPath = typeof currentPath !== 'undefined' ? currentPath : '';
+  var sbCounts = typeof adminCounts !== 'undefined' && adminCounts ? adminCounts : {};
 
-        <div class="sb-nav">
-          <% if (sbRole==='admin' ) { %>
-            <div class="sb-section">จัดการ</div>
+  // one menu entry; exact = only this path is "active" (e.g. /board vs /board/…)
+  function sbItem(href, icon, label, opts) {
+    opts = opts || {};
+    var on = opts.exact ? sbPath === href : sbPath === href || sbPath.indexOf(href + '/') === 0 || (opts.also && sbPath.indexOf(opts.also) === 0);
+    var n = opts.badge || 0;
+    return '<a href="' + href + '" class="sb-item' + (on ? ' active' : '') + '"' + (on ? ' aria-current="page"' : '') + (opts.blank ? ' target="_blank" rel="noopener"' : '') + '>' +
+      '<i class="ti ' + icon + '" aria-hidden="true"></i><span class="sb-label">' + label + '</span>' +
+      (n ? '<span class="sb-badge' + (opts.badgeCls ? ' ' + opts.badgeCls : '') + '" title="' + (opts.badgeTitle || '') + '">' + (n > 99 ? '99+' : n) + '</span>' : '') +
+      (opts.blank ? '<i class="ti ti-external-link sb-ext" aria-hidden="true"></i>' : '') +
+      '</a>';
+  }
+  function sbSection(label) { return '<div class="sb-section">' + label + '</div>'; }
+%>
+<nav class="sidebar" aria-label="เมนูหลังบ้าน">
+  <a class="sb-logo" href="<%= sbRole === 'admin' ? '/board' : sbRole === 'judge' ? '/scores' : '/teams' %>">
+    <img class="sb-logo-img" src="/RCL Logo.png" alt="">
+    <span class="sb-logo-text">
+      <span class="sb-logo-name">ROBO CHALLENGE LEAGUE</span>
+      <span class="sb-logo-role">
+        <% if (sbRole === 'admin') { %>หลังบ้าน · ผู้ดูแลระบบ<% } else if (sbRole === 'judge') { %>กรรมการ · <%= sbTierLabel %><% } else if (user) { %><%= SB_ROLE[sbRole] || '' %><% } %>
+      </span>
+    </span>
+  </a>
 
-            <a href="/teams" class="sb-item <%= currentPath.startsWith('/teams') ? 'active' : '' %>">
-              <i class="ti ti-users"></i> จัดการทีม
-            </a>
+  <div class="sb-nav">
+    <% if (sbRole === 'admin') { %>
+      <%- sbSection('ภาพรวม') %>
+      <%- sbItem('/board', 'ti-chart-bar', 'สรุปผลคะแนน', { exact: true }) %>
+      <%- sbItem('/board/reports', 'ti-report-analytics', 'รายงานสรุป') %>
 
-            <a href="/board" class="sb-item <%= currentPath === '/board' ? 'active' : '' %>">
-              <i class="ti ti-chart-bar"></i> สรุปผลคะแนน
-            </a>
+      <%- sbSection('ผู้สมัครและการเงิน') %>
+      <%- sbItem('/teams', 'ti-users', 'จัดการทีม', { badge: sbCounts.teams, badgeTitle: 'ทีมรออนุมัติ' }) %>
+      <%- sbItem('/board/payments', 'ti-receipt', 'ตรวจสลิปชำระเงิน', { badge: sbCounts.payments, badgeCls: 'is-urgent', badgeTitle: 'สลิปรอตรวจ' }) %>
+      <%- sbItem('/board/preorders', 'ti-shopping-cart', 'Pre-order สนาม', { badge: sbCounts.preorders, badgeTitle: 'คำสั่งซื้อรอยืนยัน' }) %>
 
-            <a href="/board/reports" class="sb-item <%= currentPath.startsWith('/board/reports') ? 'active' : '' %>">
-              <i class="ti ti-report-analytics"></i> รายงานสรุป
-            </a>
+      <%- sbSection('การแข่งขัน') %>
+      <%- sbItem('/scores', 'ti-clipboard-check', 'ลงคะแนน') %>
+      <%- sbItem('/board/criteria', 'ti-list-check', 'เกณฑ์คะแนน') %>
+      <%- sbItem('/board/judges', 'ti-user-check', 'มอบหมายกรรมการ') %>
+      <%- sbItem('/screen/control', 'ti-device-tv', 'จอแสดงผล', { also: '/screen' }) %>
 
-            <a href="/board/criteria" class="sb-item <%= currentPath.startsWith('/board/criteria') ? 'active' : '' %>">
-              <i class="ti ti-list-check"></i> เกณฑ์คะแนน
-            </a>
+      <%- sbSection('วันงาน') %>
+      <%- sbItem('/board/certificates', 'ti-certificate', 'เกียรติบัตร') %>
+      <%- sbItem('/board/badges', 'ti-id-badge-2', 'ป้ายชื่อ') %>
+      <%- sbItem('/board/coupons', 'ti-ticket', 'คูปองอาหาร') %>
+      <%- sbItem('/board/survey', 'ti-message-star', 'แบบประเมิน') %>
 
-            <a href="/board/settings" class="sb-item <%= currentPath.startsWith('/board/settings') ? 'active' : '' %>">
-              <i class="ti ti-adjustments-horizontal"></i> ตั้งค่าหน้าสาธารณะ
-            </a>
+      <%- sbSection('หน้าเว็บไซต์') %>
+      <%- sbItem('/board/settings', 'ti-adjustments-horizontal', 'ตั้งค่าหน้าสาธารณะ') %>
+      <%- sbItem('/board/documents', 'ti-file-text', 'เอกสาร') %>
+      <%- sbItem('/board/gallery', 'ti-photo', 'รูป Highlight') %>
+      <%- sbItem('/board/faq', 'ti-help-circle', 'คำถามที่พบบ่อย') %>
+      <%- sbItem('/board/brands', 'ti-building-community', 'โลโก้ผู้สนับสนุน') %>
 
-            <a href="/board/brands" class="sb-item <%= currentPath.startsWith('/board/brands') ? 'active' : '' %>">
-              <i class="ti ti-building-community"></i> โลโก้ผู้สนับสนุน
-            </a>
+      <%- sbSection('ระบบ') %>
+      <%- sbItem('/board/users', 'ti-users-group', 'จัดการผู้ใช้') %>
+    <% } %>
 
-            <a href="/board/gallery" class="sb-item <%= currentPath.startsWith('/board/gallery') ? 'active' : '' %>">
-              <i class="ti ti-photo"></i> รูป Highlight
-            </a>
+    <% if (sbRole === 'staff_welfare') { %>
+      <%- sbSection('สวัสดิการ') %>
+      <%- sbItem('/teams', 'ti-user-check', 'Check-in ทีม') %>
+      <%- sbItem('/coupons/scan', 'ti-scan', 'สแกนคูปอง', { also: '/coupons' }) %>
+      <%- sbItem('/board/coupons', 'ti-table', 'ตารางคูปอง') %>
+    <% } %>
 
-            <a href="/board/faq" class="sb-item <%= currentPath.startsWith('/board/faq') ? 'active' : '' %>">
-              <i class="ti ti-help-circle"></i> คำถามที่พบบ่อย
-            </a>
+    <% if (sbRole === 'staff_it') { %>
+      <%- sbSection('ไอที') %>
+      <%- sbItem('/board', 'ti-chart-bar', 'สรุปผลคะแนน', { exact: true }) %>
+      <%- sbItem('/screen/control', 'ti-device-tv', 'จอแสดงผล', { also: '/screen' }) %>
+      <%- sbItem('/teams', 'ti-users', 'รายชื่อทีม') %>
+      <%- sbSection('งานพิมพ์') %>
+      <%- sbItem('/board/badges', 'ti-id-badge-2', 'ป้ายชื่อ') %>
+      <%- sbItem('/board/coupons', 'ti-ticket', 'คูปองอาหาร') %>
+      <%- sbItem('/board/cert-export', 'ti-certificate', 'เกียรติบัตร') %>
+    <% } %>
 
-            <a href="/board/payments"
-              class="sb-item <%= currentPath.startsWith('/board/payments') ? 'active' : '' %>">
-              <i class="ti ti-receipt"></i> ตรวจสลิปชำระเงิน
-            </a>
+    <% if (sbRole === 'judge') { %>
+      <%- sbSection('การแข่งขัน') %>
+      <%- sbItem('/scores', 'ti-clipboard-check', 'ลงคะแนน') %>
+    <% } %>
+  </div>
 
-            <a href="/board/preorders"
-              class="sb-item <%= currentPath.startsWith('/board/preorders') ? 'active' : '' %>">
-              <i class="ti ti-shopping-cart"></i> Pre-order สนาม
-            </a>
-
-            <a href="/board/certificates"
-              class="sb-item <%= currentPath.startsWith('/board/certificates') ? 'active' : '' %>">
-              <i class="ti ti-certificate"></i> เกียรติบัตร
-            </a>
-
-            <a href="/board/documents"
-              class="sb-item <%= currentPath.startsWith('/board/documents') ? 'active' : '' %>">
-              <i class="ti ti-file-text"></i> เอกสาร
-            </a>
-
-            <a href="/board/survey" class="sb-item <%= currentPath.startsWith('/board/survey') ? 'active' : '' %>">
-              <i class="ti ti-message-star"></i> แบบประเมิน
-            </a>
-
-            <a href="/board/coupons" class="sb-item <%= currentPath.startsWith('/board/coupons') ? 'active' : '' %>">
-              <i class="ti ti-ticket"></i> คูปองอาหาร
-            </a>
-
-            <a href="/board/badges" class="sb-item <%= currentPath.startsWith('/board/badges') ? 'active' : '' %>">
-              <i class="ti ti-id-badge-2"></i> ป้ายชื่อ
-            </a>
-
-            <a href="/board/judges" class="sb-item <%= currentPath.startsWith('/board/judges') ? 'active' : '' %>">
-              <i class="ti ti-user-check"></i> มอบหมายกรรมการ
-            </a>
-
-            <a href="/screen/control" class="sb-item <%= currentPath.startsWith('/screen') ? 'active' : '' %>">
-              <i class="ti ti-device-tv"></i> จอแสดงผล
-            </a>
-
-            <a href="/board/users" class="sb-item <%= currentPath.startsWith('/board/users') ? 'active' : '' %>">
-              <i class="ti ti-users-group"></i> จัดการผู้ใช้
-            </a>
-            <% } %>
-
-              <% if (sbRole==='staff_welfare' ) { %>
-                <div class="sb-section">สวัสดิการ</div>
-
-                <a href="/teams" class="sb-item <%= currentPath.startsWith('/teams') ? 'active' : '' %>">
-                  <i class="ti ti-user-check"></i> Check-in ทีม
-                </a>
-
-                <a href="/coupons/scan" class="sb-item <%= currentPath.startsWith('/coupons') ? 'active' : '' %>">
-                  <i class="ti ti-scan"></i> สแกนคูปอง
-                </a>
-
-                <a href="/board/coupons"
-                  class="sb-item <%= currentPath.startsWith('/board/coupons') ? 'active' : '' %>">
-                  <i class="ti ti-table"></i> ตารางคูปอง
-                </a>
-                <% } %>
-
-                  <% if (sbRole==='staff_it' ) { %>
-                    <div class="sb-section">ไอที</div>
-
-                    <a href="/board" class="sb-item <%= currentPath === '/board' ? 'active' : '' %>">
-                      <i class="ti ti-chart-bar"></i> สรุปผลคะแนน
-                    </a>
-
-                    <a href="/screen/control" class="sb-item <%= currentPath.startsWith('/screen') ? 'active' : '' %>">
-                      <i class="ti ti-device-tv"></i> จอแสดงผล
-                    </a>
-
-                    <a href="/teams" class="sb-item <%= currentPath.startsWith('/teams') ? 'active' : '' %>">
-                      <i class="ti ti-users"></i> รายชื่อทีม
-                    </a>
-
-                    <div class="sb-section">งานพิมพ์</div>
-
-                    <a href="/board/badges"
-                      class="sb-item <%= currentPath.startsWith('/board/badges') ? 'active' : '' %>">
-                      <i class="ti ti-id-badge-2"></i> ป้ายชื่อ
-                    </a>
-
-                    <a href="/board/coupons"
-                      class="sb-item <%= currentPath.startsWith('/board/coupons') ? 'active' : '' %>">
-                      <i class="ti ti-ticket"></i> คูปองอาหาร
-                    </a>
-
-                    <a href="/board/cert-export"
-                      class="sb-item <%= currentPath.startsWith('/board/cert-export') ? 'active' : '' %>">
-                      <i class="ti ti-certificate"></i> เกียรติบัตร
-                    </a>
-                    <% } %>
-
-                      <% if (sbRole==='admin' || sbRole==='judge' ) { %>
-                        <div class="sb-section">การแข่งขัน</div>
-                        <a href="/scores" class="sb-item <%= currentPath.startsWith('/scores') ? 'active' : '' %>">
-                          <i class="ti ti-clipboard-check"></i> ลงคะแนน
-                        </a>
-                        <% } %>
-
-                          <% if (!user || sbRole !=='judge' ) { %>
-                            <div class="sb-section">ทั่วไป</div>
-                            <a href="/" class="sb-item" target="_blank">
-                              <i class="ti ti-world"></i> หน้าสาธารณะ
-                            </a>
-                            <% } %>
-        </div>
-
-        <div class="sb-foot">
-          <div class="sb-user">
-            <div class="sb-avatar">
-              <%= user && user.name ? user.name.charAt(0).toUpperCase() : '?' %>
-            </div>
-            <div class="sb-user-info">
-              <div class="sb-uname">
-                <%= user ? user.name : '' %>
-              </div>
-              <div class="sb-urole">
-                <%= SB_ROLE[sbRole] || '' %>
-              </div>
-            </div>
-            <a href="/auth/logout" class="sb-logout" title="ออกจากระบบ">
-              <i class="ti ti-logout"></i>
-            </a>
-          </div>
-        </div>
-      </nav>
+  <div class="sb-foot">
+    <% if (!user || sbRole !== 'judge') { %>
+      <a href="/" class="sb-site" target="_blank" rel="noopener"><i class="ti ti-world" aria-hidden="true"></i> ดูหน้าเว็บไซต์ <i class="ti ti-external-link" aria-hidden="true"></i></a>
+    <% } %>
+    <div class="sb-user">
+      <div class="sb-avatar" aria-hidden="true"><%= user && user.name ? user.name.charAt(0).toUpperCase() : '?' %></div>
+      <div class="sb-user-info">
+        <div class="sb-uname"><%= user ? user.name : '' %></div>
+        <div class="sb-urole"><%= SB_ROLE[sbRole] || '' %></div>
+      </div>
+      <a href="/auth/logout" class="sb-logout" title="ออกจากระบบ" aria-label="ออกจากระบบ"><i class="ti ti-logout"></i></a>
+    </div>
+  </div>
+</nav>

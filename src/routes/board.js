@@ -422,7 +422,7 @@ router.get("/settings", requireLogin, requireAdmin, async (req, res) => {
 
     res.render("board/settings", {
       title: "ตั้งค่า",
-      pageTitle: "<span>ตั้งค่า</span>ระบบ",
+      pageTitle: "<span>ตั้งค่า</span>หน้าสาธารณะ",
       tierSelector: false,
       activeTier: "",
       settings,

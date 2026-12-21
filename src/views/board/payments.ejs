@@ -24,7 +24,6 @@
 </style>
 
 <div class="page-hd">
-  <div class="page-title"><span>ตรวจสลิป</span>การชำระเงิน</div>
   <div class="pm-tabs">
     <a href="/board/payments?status=pending" class="btn btn-secondary btn-sm <%= status === 'pending' ? 'on' : '' %>">รอตรวจ (<%= counts.pending || 0 %>)</a>
     <a href="/board/payments?status=approved" class="btn btn-secondary btn-sm <%= status === 'approved' ? 'on' : '' %>">ผ่านแล้ว (<%= counts.approved || 0 %>)</a>

@@ -67,6 +67,9 @@ app.use((req, res, next) => {
   next()
 })
 
+// งานที่รอแอดมิน (ทีมรออนุมัติ / สลิปรอตรวจ / Pre-order รอยืนยัน) → ตัวเลขบนเมนูหลังบ้าน
+app.use(require("./middleware/admin-counts").adminCountsLocals);
+
 // ข้อมูลงาน (วัน / สถานที่) สำหรับ footer กลางของหน้าสาธารณะ — แคช 60 วินาที
 app.use(require("./utils/event-info").footerEventLocals);
 app.use(require("./middleware/lang").langLocals); // Thai / English (?lang=en, remembered in a cookie)
