@@ -4481,7 +4481,7 @@
                 open: T('เปิดรับสมัครแล้ว', 'Registration is open'),
                 openMsg: T('🔥 สมัครได้เลยทันที!', '🔥 Sign up now!'),
                 d: T('วัน', 'days'), h: T('ชั่วโมง', 'hours'), m: T('นาที', 'min'), s: T('วินาที', 'sec')
-              }).replace(/</g, '\u003c') %>;
+              }).replace(/</g, '\\u003c') %>;
               var cardEl = document.getElementById('registration-countdown-card');
               var labelEl = document.getElementById('reg-status-label');
               var countEl = document.getElementById('reg-countdown');

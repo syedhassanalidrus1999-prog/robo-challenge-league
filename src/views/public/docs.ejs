@@ -1,10 +1,15 @@
 <!DOCTYPE html>
-<html lang="th">
+<%
+  // language: middleware/lang.js (fallbacks keep the page working without it)
+  var T = typeof tt === 'function' ? tt : function (th) { return th; };
+  var EN = typeof isEn !== 'undefined' && isEn;
+%>
+<html lang="<%= EN ? 'en' : 'th' %>">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>เอกสารการแข่งขัน — Robo Challenge League</title>
+    <title><%= T('เอกสารการแข่งขัน', 'Competition Documents') %> — Robo Challenge League</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
@@ -810,7 +815,7 @@
 
 <body class="site-bg has-band">
 
-    <%- include('../partials/public-topbar', { navActive: 'docs' }) %>
+    <%- include('../partials/public-topbar', { navActive: 'docs', i18n: true }) %>
 
     <main class="page-shell">
 
@@ -820,12 +825,12 @@
             <div class="eyebrow"><i class="ti ti-trophy"></i> ROBO CHALLENGE LEAGUE 2026</div>
             <h1>
                 <span class="title-icon"><i class="ti ti-files"></i></span>
-                เอกสารการแข่งขัน
+                <%= T('เอกสารการแข่งขัน', 'Competition Documents') %>
             </h1>
-            <p>เอกสารโครงการ หนังสือเชิญ และกติกาของแต่ละรุ่น เปิดดูในเบราว์เซอร์หรือดาวน์โหลดเก็บไว้ได้</p>
+            <p><%= T('เอกสารโครงการ หนังสือเชิญ และกติกาของแต่ละรุ่น เปิดดูในเบราว์เซอร์หรือดาวน์โหลดเก็บไว้ได้', 'The project document, invitation letter and the rules for each category. Open them in your browser or download a copy.') %></p>
             <div class="notice">
                 <i class="ti ti-info-circle" aria-hidden="true"></i>
-                <span>กรุณาอ่านเอกสารให้ครบก่อนสมัครแข่งขัน สงสัยติดต่อ LINE <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener"><strong>@rcl.robo</strong></a></span>
+                <span><%= T('กรุณาอ่านเอกสารให้ครบก่อนสมัครแข่งขัน สงสัยติดต่อ LINE', 'Please read all the documents before you register. The documents are in Thai; for questions, message us on LINE') %> <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener"><strong>@rcl.robo</strong></a></span>
             </div>
         </section>
 
@@ -836,11 +841,11 @@
                 <section class="doc-section">
                     <div class="section-head">
                         <div>
-                            <h2 class="section-title">เอกสารทั่วไป</h2>
-                            <div class="section-subtitle">ข้อมูลหลักสำหรับสถานศึกษา โค้ช และผู้สมัคร</div>
+                            <h2 class="section-title"><%= T('เอกสารทั่วไป', 'General documents') %></h2>
+                            <div class="section-subtitle"><%= T('ข้อมูลหลักสำหรับสถานศึกษา โค้ช และผู้สมัคร', 'Key information for schools, coaches and applicants') %></div>
                         </div>
                         <span class="section-count">
-                            <%= generalDocs.length %> รายการ
+                            <%= generalDocs.length %> <%= T('รายการ', 'files') %>
                         </span>
                     </div>
 
@@ -855,13 +860,13 @@
                 <section class="doc-section">
                     <div class="section-head">
                         <div>
-                            <h2 class="section-title">เอกสารแยกรุ่น</h2>
-                            <div class="section-subtitle">กติกาและวิธีต่อตัวภารกิจของแต่ละรุ่น</div>
+                            <h2 class="section-title"><%= T('เอกสารแยกรุ่น', 'Documents by category') %></h2>
+                            <div class="section-subtitle"><%= T('กติกาและวิธีต่อตัวภารกิจของแต่ละรุ่น', 'Rules and mission build guides for each category') %></div>
                         </div>
-                        <span class="section-count">3 รุ่น</span>
+                        <span class="section-count"><%= T('3 รุ่น', '3 categories') %></span>
                     </div>
 
-                    <div class="tier-tabs" role="tablist" aria-label="เลือกรุ่นการแข่งขัน">
+                    <div class="tier-tabs" role="tablist" aria-label="<%= T('เลือกรุ่นการแข่งขัน', 'Choose a category') %>">
                         <button class="tier-tab t-b active" type="button" role="tab" aria-selected="true"
                             aria-controls="tier-beginner" data-tier="beginner">
                             <span class="tier-dot"></span>Beginner
@@ -893,20 +898,20 @@
             <!-- Sidebar -->
             <aside class="side-col">
                 <div class="side-card">
-                    <h3><i class="ti ti-list-check" aria-hidden="true"></i> อ่านตามลำดับนี้</h3>
+                    <h3><i class="ti ti-list-check" aria-hidden="true"></i> <%= T('อ่านตามลำดับนี้', 'Read in this order') %></h3>
                     <ol class="side-steps">
-                        <li><span>1</span><div><strong>กติกาทั่วไป</strong><small>ข้อกำหนดทีม หุ่นยนต์ และการตัดสินที่ใช้ทุกรุ่น</small></div></li>
-                        <li><span>2</span><div><strong>กติกาของรุ่นที่สมัคร</strong><small>ภารกิจและเกณฑ์คะแนนของรุ่นนั้น</small></div></li>
-                        <li><span>3</span><div><strong>วิธีต่อตัวภารกิจ</strong><small>สำหรับประกอบชิ้นส่วนไว้ฝึกซ้อม</small></div></li>
+                        <li><span>1</span><div><strong><%= T('กติกาทั่วไป', 'General rules') %></strong><small><%= T('ข้อกำหนดทีม หุ่นยนต์ และการตัดสินที่ใช้ทุกรุ่น', 'Team, robot and judging rules for every category') %></small></div></li>
+                        <li><span>2</span><div><strong><%= T('กติกาของรุ่นที่สมัคร', 'Rules for your category') %></strong><small><%= T('ภารกิจและเกณฑ์คะแนนของรุ่นนั้น', 'Missions and scoring for that category') %></small></div></li>
+                        <li><span>3</span><div><strong><%= T('วิธีต่อตัวภารกิจ', 'Mission build guide') %></strong><small><%= T('สำหรับประกอบชิ้นส่วนไว้ฝึกซ้อม', 'How to assemble the mission pieces for practice') %></small></div></li>
                     </ol>
                 </div>
 
                 <div class="side-card">
-                    <h3><i class="ti ti-link" aria-hidden="true"></i> ลิงก์ที่เกี่ยวข้อง</h3>
-                    <nav class="side-links" aria-label="ลิงก์ที่เกี่ยวข้อง">
-                        <a href="/#tiers"><i class="ti ti-category" aria-hidden="true"></i> รุ่นการแข่งขัน<i class="ti ti-chevron-right" aria-hidden="true"></i></a>
-                        <a href="/preorder"><i class="ti ti-shopping-bag" aria-hidden="true"></i> Pre-order สนามฝึกซ้อม<i class="ti ti-chevron-right" aria-hidden="true"></i></a>
-                        <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener" class="is-line"><i class="ti ti-brand-line" aria-hidden="true"></i> สอบถาม LINE @rcl.robo<i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+                    <h3><i class="ti ti-link" aria-hidden="true"></i> <%= T('ลิงก์ที่เกี่ยวข้อง', 'Related links') %></h3>
+                    <nav class="side-links" aria-label="<%= T('ลิงก์ที่เกี่ยวข้อง', 'Related links') %>">
+                        <a href="/#tiers"><i class="ti ti-category" aria-hidden="true"></i> <%= T('รุ่นการแข่งขัน', 'Categories') %><i class="ti ti-chevron-right" aria-hidden="true"></i></a>
+                        <a href="/preorder"><i class="ti ti-shopping-bag" aria-hidden="true"></i> <%= T('Pre-order สนามฝึกซ้อม', 'Pre-order practice fields') %><i class="ti ti-chevron-right" aria-hidden="true"></i></a>
+                        <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener" class="is-line"><i class="ti ti-brand-line" aria-hidden="true"></i> <%= T('สอบถาม LINE @rcl.robo', 'Ask on LINE @rcl.robo') %><i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
                     </nav>
                 </div>
             </aside>

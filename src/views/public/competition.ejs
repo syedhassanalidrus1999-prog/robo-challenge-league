@@ -2,13 +2,19 @@
 <% var tierKey=activeTier==='beginner' ? 'beginner' : activeTier==='intermediate' ? 'intermediate' : 'advance' ; var
     isTeams=view==='teams' ; %>
     <!DOCTYPE html>
-    <html lang="th">
+<%
+  // language: middleware/lang.js (fallbacks keep the page working without it)
+  var T = typeof tt === 'function' ? tt : function (th) { return th; };
+  var EN = typeof isEn !== 'undefined' && isEn;
+  function teamWord(n) { return EN ? (Number(n) === 1 ? 'team' : 'teams') : 'ทีม'; }
+%>
+    <html lang="<%= EN ? 'en' : 'th' %>">
 
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>
-            <%= isTeams ? 'ทีมที่สมัคร' : 'ผลสรุปคะแนน' %> — Robo Challenge League
+            <%= isTeams ? T('ทีมที่สมัคร', 'Registered Teams') : T('ผลสรุปคะแนน', 'Scoreboard') %> — Robo Challenge League
         </title>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1337,28 +1343,28 @@
 
     <body class="site-bg has-band">
 
-        <%- include('../partials/public-topbar', { navActive: isTeams ? 'teams' : 'board' }) %>
+        <%- include('../partials/public-topbar', { navActive: isTeams ? 'teams' : 'board', i18n: true }) %>
 
         <main class="page">
             <div class="page-hd rcl-band">
                 <h1 class="page-title">
-                    <% if (isTeams) { %><span>ทีม</span>ที่สมัคร<% } else { %><span>ผลสรุป</span>คะแนน<% } %>
+                    <% if (EN) { %><% if (isTeams) { %>Registered <span>Teams</span><% } else { %><span>Score</span>board<% } %><% } else { %><% if (isTeams) { %><span>ทีม</span>ที่สมัคร<% } else { %><span>ผลสรุป</span>คะแนน<% } %><% } %>
                 </h1>
 
                 <div class="view-toggle">
                     <a href="/competition?view=teams&tier=<%= activeTier %>"
                         class="view-btn <%= isTeams ? 'active' : '' %>">
-                        <i class="ti ti-users"></i> ทีมที่สมัคร
+                        <i class="ti ti-users"></i> <%= T('ทีมที่สมัคร', 'Registered teams') %>
                     </a>
                     <a href="/competition?view=board&tier=<%= activeTier %>"
                         class="view-btn <%= !isTeams ? 'active' : '' %>">
-                        <i class="ti ti-trophy"></i> ผลสรุปคะแนน
+                        <i class="ti ti-trophy"></i> <%= T('ผลสรุปคะแนน', 'Scoreboard') %>
                     </a>
                 </div>
             </div>
 
             <!-- Tier tabs -->
-            <nav class="tier-tabs" aria-label="เลือกรุ่น">
+            <nav class="tier-tabs" aria-label="<%= T('เลือกรุ่น', 'Choose a category') %>">
                 <a href="/competition?view=<%= view %>&tier=beginner"
                     class="tier-tab tier-beginner <%= tierKey === 'beginner' ? 'active' : '' %>">
                     <span class="tier-dot"></span>Beginner<%- tabCount('beginner') %>
@@ -1384,23 +1390,23 @@
                            memberTotal += Number(t.members) || 0;
                        }); %>
                     <div class="team-stats">
-                        <div class="team-stat"><i class="ti ti-users-group" aria-hidden="true"></i><div><strong><%= list.length %></strong><span>ทีม</span></div></div>
-                        <div class="team-stat"><i class="ti ti-school" aria-hidden="true"></i><div><strong><%= Object.keys(instSet).length %></strong><span>สถาบัน</span></div></div>
-                        <div class="team-stat"><i class="ti ti-user" aria-hidden="true"></i><div><strong><%= memberTotal %></strong><span>ผู้แข่งขัน</span></div></div>
+                        <div class="team-stat"><i class="ti ti-users-group" aria-hidden="true"></i><div><strong><%= list.length %></strong><span><%= teamWord(list.length) %></span></div></div>
+                        <div class="team-stat"><i class="ti ti-school" aria-hidden="true"></i><div><strong><%= Object.keys(instSet).length %></strong><span><%= T('สถาบัน', Object.keys(instSet).length === 1 ? 'school' : 'schools') %></span></div></div>
+                        <div class="team-stat"><i class="ti ti-user" aria-hidden="true"></i><div><strong><%= memberTotal %></strong><span><%= T('ผู้แข่งขัน', memberTotal === 1 ? 'student' : 'students') %></span></div></div>
                     </div>
 
                     <% if (list.length) { %>
                         <div class="search-row">
                             <label class="search-box">
                                 <i class="ti ti-search" aria-hidden="true"></i>
-                                <input id="teamSearch" type="search" placeholder="ค้นหาชื่อทีม สถาบัน หรือรหัสทีม"
-                                    autocomplete="off" aria-label="ค้นหาทีม">
+                                <input id="teamSearch" type="search" placeholder="<%= T('ค้นหาชื่อทีม สถาบัน หรือรหัสทีม', 'Search by team, school or team ID') %>"
+                                    autocomplete="off" aria-label="<%= T('ค้นหาทีม', 'Search teams') %>">
                             </label>
-                            <div class="seg" role="group" aria-label="การจัดเรียง">
-                                <button type="button" class="seg-btn active" data-mode="list" aria-pressed="true"><i class="ti ti-list-numbers" aria-hidden="true"></i> ลำดับสมัคร</button>
-                                <button type="button" class="seg-btn" data-mode="inst" aria-pressed="false"><i class="ti ti-school" aria-hidden="true"></i> ตามสถาบัน</button>
+                            <div class="seg" role="group" aria-label="<%= T('การจัดเรียง', 'Sort') %>">
+                                <button type="button" class="seg-btn active" data-mode="list" aria-pressed="true"><i class="ti ti-list-numbers" aria-hidden="true"></i> <%= T('ลำดับสมัคร', 'By sign-up') %></button>
+                                <button type="button" class="seg-btn" data-mode="inst" aria-pressed="false"><i class="ti ti-school" aria-hidden="true"></i> <%= T('ตามสถาบัน', 'By school') %></button>
                             </div>
-                            <span class="count-badge" id="visibleCount" aria-live="polite"><%= list.length %> ทีม</span>
+                            <span class="count-badge" id="visibleCount" aria-live="polite"><%= list.length %> <%= teamWord(list.length) %></span>
                         </div>
 
                         <div class="team-wrap" id="teamWrap">
@@ -1417,21 +1423,21 @@
                                         <div class="team-meta">
                                             <span class="team-id"><%= t.id %></span>
                                             <% if (Number(t.members)) { %>
-                                                <span class="team-members" title="ผู้แข่งขัน <%= t.members %> คน"><i class="ti ti-user" aria-hidden="true"></i><%= t.members %> คน</span>
+                                                <span class="team-members" title="<%= T('ผู้แข่งขัน ' + t.members + ' คน', t.members + ' students') %>"><i class="ti ti-user" aria-hidden="true"></i><%= t.members %><%= T(' คน', '') %></span>
                                             <% } %>
                                         </div>
                                     </article>
                                 <% }); %>
                             </div>
                         </div>
-                        <div class="empty" id="noResult" hidden><i class="ti ti-search-off" aria-hidden="true"></i>ไม่พบทีมที่ค้นหา<small>ลองพิมพ์ให้สั้นลง หรือค้นด้วยชื่อสถาบัน / รหัสทีม</small></div>
+                        <div class="empty" id="noResult" hidden><i class="ti ti-search-off" aria-hidden="true"></i><%= T('ไม่พบทีมที่ค้นหา', 'No teams found') %><small><%= T('ลองพิมพ์ให้สั้นลง หรือค้นด้วยชื่อสถาบัน / รหัสทีม', 'Try a shorter search, or search by school or team ID') %></small></div>
                     <% } else { %>
-                        <div class="empty"><i class="ti ti-robot-off" aria-hidden="true"></i>ยังไม่มีทีมที่ได้รับอนุมัติในรุ่นนี้</div>
+                        <div class="empty"><i class="ti ti-robot-off" aria-hidden="true"></i><%= T('ยังไม่มีทีมที่ได้รับอนุมัติในรุ่นนี้', 'No approved teams in this category yet') %></div>
                     <% } %>
 
                     <div class="teams-note">
                         <i class="ti ti-info-circle" aria-hidden="true"></i>
-                        <span>แสดงเฉพาะทีมที่ชำระค่าสมัครและได้รับการอนุมัติแล้ว · สมัครแล้วแต่ไม่พบชื่อ ติดต่อ LINE <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener"><strong>@rcl.robo</strong></a></span>
+                        <span><%= T('แสดงเฉพาะทีมที่ชำระค่าสมัครและได้รับการอนุมัติแล้ว · สมัครแล้วแต่ไม่พบชื่อ ติดต่อ LINE', 'Only teams that have paid and been approved are shown · Registered but can\'t find your team? Message us on LINE') %> <a href="https://line.me/R/ti/p/@rcl.robo" target="_blank" rel="noopener"><strong>@rcl.robo</strong></a></span>
                     </div>
 
                     <% } else { %>
@@ -1440,7 +1446,7 @@
                         <%
                           // เตรียมข้อมูลครั้งเดียว: ลำดับตามที่ route ส่งมา (คะแนนดีสุด → เวลา)
                           function num(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
-                          function sec(v) { var n = parseFloat(v); return !n || n >= 999999 ? '' : n.toFixed(2) + ' วิ'; }
+                          function sec(v) { var n = parseFloat(v); return !n || n >= 999999 ? '' : n.toFixed(2) + T(' วิ', ' s'); }
                           var rows = (ranked || []).map(function (t) {
                               var r1 = num(t.r1_score), r2 = num(t.r2_score), best = num(t.best_score);
                               // รอบที่ใช้จัดอันดับ (ไฮไลต์) — คะแนนมากกว่า หรือถ้าเท่ากัน ใช้เวลาน้อยกว่า
@@ -1459,15 +1465,15 @@
                               var s = n === 1 ? r.r1 : r.r2, tm = n === 1 ? r.t.r1_time : r.t.r2_time;
                               if (!(s > 0)) return '<span class="score-empty">—</span>';
                               return '<span class="round-score' + (r.bestRound === n ? ' is-best' : '') + '">' + s +
-                                  (r.bestRound === n ? '<i class="ti ti-check" aria-label="ใช้จัดอันดับ"></i>' : '') +
+                                  (r.bestRound === n ? '<i class="ti ti-check" aria-label="' + T('ใช้จัดอันดับ', 'Used for ranking') + '"></i>' : '') +
                                   '</span><span class="score-time">' + sec(tm) + '</span>';
                           }
                         %>
 
                         <% if (!rows.length) { %>
-                            <div class="empty"><i class="ti ti-trophy-off" aria-hidden="true"></i>ยังไม่มีทีมในรุ่นนี้</div>
+                            <div class="empty"><i class="ti ti-trophy-off" aria-hidden="true"></i><%= T('ยังไม่มีทีมในรุ่นนี้', 'No teams in this category yet') %></div>
                         <% } else if (!scored.length) { %>
-                            <div class="empty"><i class="ti ti-hourglass" aria-hidden="true"></i>ยังไม่ประกาศผลคะแนน<small>คะแนนจะแสดงที่นี่หลังกรรมการประกาศผลแต่ละรอบ</small></div>
+                            <div class="empty"><i class="ti ti-hourglass" aria-hidden="true"></i><%= T('ยังไม่ประกาศผลคะแนน', 'No scores published yet') %><small><%= T('คะแนนจะแสดงที่นี่หลังกรรมการประกาศผลแต่ละรอบ', 'Scores appear here after the judges publish each round') %></small></div>
                         <% } else { %>
 
                             <!-- Podium: อันดับ 1–3 -->
@@ -1475,7 +1481,7 @@
                                 <% [1, 0, 2].forEach(function (idx) { var r = scored[idx]; if (!r) return; %>
                                     <div class="podium-card p-<%= idx + 1 %>">
                                         <div class="podium-medal" aria-hidden="true"><%= MEDAL[idx] %></div>
-                                        <div class="podium-rank"><%= idx === 0 ? 'ชนะเลิศ' : 'รองชนะเลิศ อันดับ ' + idx %></div>
+                                        <div class="podium-rank"><%= idx === 0 ? T('ชนะเลิศ', 'Champion') : T('รองชนะเลิศ อันดับ ' + idx, idx === 1 ? '1st runner-up' : '2nd runner-up') %></div>
                                         <div class="podium-name"><%= r.t.name %></div>
                                         <div class="podium-inst"><%= r.t.institution || '' %></div>
                                         <div class="podium-score"><%= r.best %><small><%= maxScore > 0 ? ' / ' + maxScore : '' %></small></div>
@@ -1487,12 +1493,12 @@
                             <div class="search-row board-tools">
                                 <label class="search-box">
                                     <i class="ti ti-search" aria-hidden="true"></i>
-                                    <input id="boardSearch" type="search" placeholder="ค้นหาทีมหรือสถาบันของคุณ" autocomplete="off" aria-label="ค้นหาทีม">
+                                    <input id="boardSearch" type="search" placeholder="<%= T('ค้นหาทีมหรือสถาบันของคุณ', 'Find your team or school') %>" autocomplete="off" aria-label="<%= T('ค้นหาทีม', 'Search teams') %>">
                                 </label>
                                 <div class="board-meta">
-                                    <% if (maxScore > 0) { %><span class="meta-chip"><i class="ti ti-target-arrow" aria-hidden="true"></i> คะแนนเต็ม <%= maxScore %></span><% } %>
-                                    <span class="meta-chip"><i class="ti ti-clock" aria-hidden="true"></i> อัปเดต <%= timeStr %></span>
-                                    <button type="button" class="refresh-btn" onclick="location.reload()" aria-label="โหลดผลล่าสุด"><i class="ti ti-refresh" aria-hidden="true"></i> รีเฟรช</button>
+                                    <% if (maxScore > 0) { %><span class="meta-chip"><i class="ti ti-target-arrow" aria-hidden="true"></i> <%= T('คะแนนเต็ม', 'Max score') %> <%= maxScore %></span><% } %>
+                                    <span class="meta-chip"><i class="ti ti-clock" aria-hidden="true"></i> <%= T('อัปเดต', 'Updated') %> <%= timeStr %></span>
+                                    <button type="button" class="refresh-btn" onclick="location.reload()" aria-label="<%= T('โหลดผลล่าสุด', 'Load the latest scores') %>"><i class="ti ti-refresh" aria-hidden="true"></i> <%= T('รีเฟรช', 'Refresh') %></button>
                                 </div>
                             </div>
 
@@ -1501,11 +1507,11 @@
                                 <table>
                                     <thead>
                                         <tr>
-                                            <th class="col-rank">อันดับ</th>
-                                            <th>ทีม</th>
-                                            <th class="col-round">รอบที่ 1</th>
-                                            <th class="col-round">รอบที่ 2</th>
-                                            <th class="col-best">คะแนนจัดอันดับ</th>
+                                            <th class="col-rank"><%= T('อันดับ', 'Rank') %></th>
+                                            <th><%= T('ทีม', 'Team') %></th>
+                                            <th class="col-round"><%= T('รอบที่ 1', 'Round 1') %></th>
+                                            <th class="col-round"><%= T('รอบที่ 2', 'Round 2') %></th>
+                                            <th class="col-best"><%= T('คะแนนจัดอันดับ', 'Ranking score') %></th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -1531,7 +1537,7 @@
                                             </tr>
                                         <% }); %>
                                         <% if (unscored.length) { %>
-                                            <tr class="group-row"><td colspan="5">ยังไม่มีคะแนนที่ประกาศ · <%= unscored.length %> ทีม</td></tr>
+                                            <tr class="group-row"><td colspan="5"><%= T('ยังไม่มีคะแนนที่ประกาศ', 'No published score yet') %> · <%= unscored.length %> <%= teamWord(unscored.length) %></td></tr>
                                             <% unscored.forEach(function (r) { %>
                                                 <tr class="board-row is-unscored" data-search="<%= ((r.t.name || '') + ' ' + (r.t.institution || '')).toLowerCase() %>">
                                                     <td class="col-rank"><span class="rank-badge">–</span></td>
@@ -1565,13 +1571,13 @@
                                             </div>
                                         </div>
                                         <div class="board-rounds">
-                                            <div class="board-round<%= r.bestRound === 1 ? ' is-best' : '' %>"><div class="board-round-label">รอบที่ 1</div><%- roundCell(r, 1) %></div>
-                                            <div class="board-round<%= r.bestRound === 2 ? ' is-best' : '' %>"><div class="board-round-label">รอบที่ 2</div><%- roundCell(r, 2) %></div>
+                                            <div class="board-round<%= r.bestRound === 1 ? ' is-best' : '' %>"><div class="board-round-label"><%= T('รอบที่ 1', 'Round 1') %></div><%- roundCell(r, 1) %></div>
+                                            <div class="board-round<%= r.bestRound === 2 ? ' is-best' : '' %>"><div class="board-round-label"><%= T('รอบที่ 2', 'Round 2') %></div><%- roundCell(r, 2) %></div>
                                         </div>
                                     </div>
                                 <% }); %>
                                 <% if (unscored.length) { %>
-                                    <div class="mobile-group">ยังไม่มีคะแนนที่ประกาศ · <%= unscored.length %> ทีม</div>
+                                    <div class="mobile-group"><%= T('ยังไม่มีคะแนนที่ประกาศ', 'No published score yet') %> · <%= unscored.length %> <%= teamWord(unscored.length) %></div>
                                     <% unscored.forEach(function (r) { %>
                                         <div class="board-mobile-item board-row is-unscored" data-search="<%= ((r.t.name || '') + ' ' + (r.t.institution || '')).toLowerCase() %>">
                                             <div class="board-team"><%= r.t.name %></div>
@@ -1581,12 +1587,12 @@
                                 <% } %>
                             </div>
 
-                            <div class="empty" id="boardNoResult" hidden><i class="ti ti-search-off" aria-hidden="true"></i>ไม่พบทีมที่ค้นหา</div>
+                            <div class="empty" id="boardNoResult" hidden><i class="ti ti-search-off" aria-hidden="true"></i><%= T('ไม่พบทีมที่ค้นหา', 'No teams found') %></div>
                         <% } %>
 
                         <div class="teams-note">
                             <i class="ti ti-info-circle" aria-hidden="true"></i>
-                            <span>จัดอันดับจากคะแนนรอบที่ดีที่สุด (<i class="ti ti-check" aria-hidden="true"></i> คือรอบที่ใช้) ถ้าคะแนนเท่ากัน ทีมที่ใช้เวลาน้อยกว่าได้อันดับดีกว่า · แสดงเฉพาะคะแนนที่กรรมการประกาศแล้ว</span>
+                            <% if (EN) { %><span>Teams are ranked by their best round (<i class="ti ti-check" aria-hidden="true"></i> marks the round used). On equal scores, the faster team ranks higher · Only scores published by the judges are shown</span><% } else { %><span>จัดอันดับจากคะแนนรอบที่ดีที่สุด (<i class="ti ti-check" aria-hidden="true"></i> คือรอบที่ใช้) ถ้าคะแนนเท่ากัน ทีมที่ใช้เวลาน้อยกว่าได้อันดับดีกว่า · แสดงเฉพาะคะแนนที่กรรมการประกาศแล้ว</span><% } %>
                         </div>
 
                         <% } %>
@@ -1595,6 +1601,7 @@
 
 
         <script>
+            var L = <%- JSON.stringify({ team: T(' ทีม', ' team'), teams: T(' ทีม', ' teams'), noSchool: T('ไม่ระบุสถาบัน', 'No school given'), sort: EN ? 'en' : 'th' }).replace(/</g, '\\u003c') %>;
             /* Team list: ค้นหา + จัดกลุ่มตามสถาบัน */
             (function () {
                 var input = document.getElementById('teamSearch');
@@ -1624,16 +1631,16 @@
 
                     var groups = {};
                     cards.forEach(function (c) {
-                        var k = c.dataset.inst || 'ไม่ระบุสถาบัน';
+                        var k = c.dataset.inst || L.noSchool;
                         (groups[k] = groups[k] || []).push(c);
                     });
                     Object.keys(groups).sort(function (a, b) {
-                        return groups[b].length - groups[a].length || a.localeCompare(b, 'th');
+                        return groups[b].length - groups[a].length || a.localeCompare(b, L.sort);
                     }).forEach(function (k) {
                         var sec = document.createElement('section');
                         sec.className = 'inst-group';
                         sec.innerHTML = '<h3 class="inst-head"><i class="ti ti-school" aria-hidden="true"></i>' + esc(k) +
-                            ' <span>' + groups[k].length + ' ทีม</span></h3><div class="team-grid"></div>';
+                            ' <span>' + groups[k].length + (groups[k].length === 1 ? L.team : L.teams) + '</span></h3><div class="team-grid"></div>';
                         var g = sec.querySelector('.team-grid');
                         groups[k].forEach(function (c) { g.appendChild(c); });
                         wrap.appendChild(sec);
@@ -1651,7 +1658,7 @@
                     Array.prototype.slice.call(wrap.querySelectorAll('.inst-group')).forEach(function (g) {
                         g.hidden = !g.querySelector('.team-card:not([hidden])');
                     });
-                    if (count) count.textContent = visible + ' ทีม';
+                    if (count) count.textContent = visible + (visible === 1 ? L.team : L.teams);
                     if (noResult) noResult.hidden = visible !== 0;
                     wrap.hidden = visible === 0;
                 }

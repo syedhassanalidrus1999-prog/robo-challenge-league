@@ -452,7 +452,7 @@ router.post("/register", requireAccount, async (req, res) => {
 router.get("/competition", async (req, res) => {
   const view = req.query.view || "board";
   const activeTier = req.query.tier || "beginner";
-  const timeStr = new Date().toLocaleTimeString("th-TH");
+  const timeStr = new Date().toLocaleTimeString(req.lang === "en" ? "en-GB" : "th-TH", { timeZone: "Asia/Bangkok" });
 
   // จำนวนทีมที่อนุมัติแล้วของแต่ละรุ่น (แสดงบนแท็บ) — ถ้าโหลดไม่ได้ก็แค่ไม่แสดงตัวเลข
   let tierCounts = {};
@@ -534,6 +534,7 @@ router.get("/privacy", (req, res) => {
 });
 
 router.get("/docs", async (req, res) => {
+  var EN = req.lang === "en"; // middleware/lang.js
   // ไฟล์เดิมใน public/docs — ลบ object นี้ได้เมื่ออัปโหลดครบผ่านหลังบ้านแล้ว
   var FALLBACK = {
     project: "/docs/โครงการROBO CHALLENGE LEAGUE 2026.pdf",
@@ -563,15 +564,17 @@ router.get("/docs", async (req, res) => {
     if (!d) return null;
     var dt = new Date(d);
     if (isNaN(dt)) return null;
-    return dt.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "2-digit", timeZone: "Asia/Bangkok" });
+    return dt.toLocaleDateString(EN ? "en-GB" : "th-TH", { day: "numeric", month: "short", year: EN ? "numeric" : "2-digit", timeZone: "Asia/Bangkok" });
   }
 
-  function makeDoc(key, fbTitle, fbDesc, icon, color, accent) {
+  // titles / descriptions typed in /board/documents are Thai → in English use a fixed name for each document key
+  function makeDoc(key, fbTitle, fbDesc, icon, color, accent, enTitle, enDesc) {
     var row = rows[key];
-    var title = (row && row.title) || fbTitle;
+    var fileTitle = (row && row.title) || fbTitle; // the PDF keeps its Thai name when downloaded
+    var title = EN ? enTitle : fileTitle;
     var url = null;
     if (row && row.file_url) {
-      var fname = title.replace(/[\\/:*?"<>|]/g, "").trim() + ".pdf";
+      var fname = fileTitle.replace(/[\\/:*?"<>|]/g, "").trim() + ".pdf";
       url = "/docs/file/" + key + "/" + encodeURIComponent(fname);
     } else if (FALLBACK[key]) {
       url = FALLBACK[key];
@@ -579,7 +582,7 @@ router.get("/docs", async (req, res) => {
     return {
       key: key,
       title: title,
-      desc: (row && row.description) || fbDesc,
+      desc: EN ? enDesc : (row && row.description) || fbDesc,
       url: url,
       icon: icon,
       color: color,
@@ -591,9 +594,12 @@ router.get("/docs", async (req, res) => {
   }
 
   var generalDocs = [
-    makeDoc("project", "เอกสารโครงการ", "รายละเอียดโครงการ Robo Challenge League 2026", "ti-file-description", "red", "#ef4444"),
-    makeDoc("invitation", "จดหมายเชิญเข้าร่วมการแข่งขัน", "จดหมายเชิญอย่างเป็นทางการสำหรับสถาบันการศึกษา", "ti-mail", "blue", "#2563eb"),
-    makeDoc("general_rules", "กติกาทั่วไป", "กฎ กติกา และเกณฑ์การให้คะแนนสำหรับการแข่งขันทุกรุ่น", "ti-book", "yellow", "#f59e0b"),
+    makeDoc("project", "เอกสารโครงการ", "รายละเอียดโครงการ Robo Challenge League 2026", "ti-file-description", "red", "#ef4444",
+      "Project document", "Details of the Robo Challenge League 2026 project"),
+    makeDoc("invitation", "จดหมายเชิญเข้าร่วมการแข่งขัน", "จดหมายเชิญอย่างเป็นทางการสำหรับสถาบันการศึกษา", "ti-mail", "blue", "#2563eb",
+      "Invitation letter", "The official invitation for schools and institutions"),
+    makeDoc("general_rules", "กติกาทั่วไป", "กฎ กติกา และเกณฑ์การให้คะแนนสำหรับการแข่งขันทุกรุ่น", "ti-book", "yellow", "#f59e0b",
+      "General rules", "Rules and scoring that apply to every category"),
   ];
 
   var tierMeta = [
@@ -606,14 +612,16 @@ router.get("/docs", async (req, res) => {
     return {
       tier: t.tier,
       docs: [
-        makeDoc("rules_" + t.tier, "กติกาการแข่งขัน — " + t.label, "กฎ กติกา และเกณฑ์การให้คะแนน รุ่น " + t.label, "ti-clipboard-list", t.color, t.accent),
-        makeDoc("build_" + t.tier, "วิธีต่อตัวภารกิจ — " + t.label, "คู่มือการประกอบชิ้นส่วนภารกิจ รุ่น " + t.label, "ti-puzzle", t.color, t.accent),
+        makeDoc("rules_" + t.tier, "กติกาการแข่งขัน — " + t.label, "กฎ กติกา และเกณฑ์การให้คะแนน รุ่น " + t.label, "ti-clipboard-list", t.color, t.accent,
+          "Competition rules — " + t.label, "Rules and scoring for the " + t.label + " category"),
+        makeDoc("build_" + t.tier, "วิธีต่อตัวภารกิจ — " + t.label, "คู่มือการประกอบชิ้นส่วนภารกิจ รุ่น " + t.label, "ti-puzzle", t.color, t.accent,
+          "Mission build guide — " + t.label, "How to assemble the " + t.label + " mission pieces"),
       ],
     };
   });
 
   return res.render("public/docs", {
-    layout: "layouts/public",
+    layout: false, // the page is a full HTML document (its own <html lang>, <title>, styles)
     title: "เอกสาร",
     generalDocs: generalDocs,
     tierDocs: tierDocs,

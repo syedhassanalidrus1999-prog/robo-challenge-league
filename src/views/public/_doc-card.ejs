@@ -1,4 +1,5 @@
 <%# การ์ดเอกสาร 1 รายการ — item มาจาก makeDoc() ใน routes/public.js (GET /docs) %>
+<% var T = typeof tt === 'function' ? tt : function (th) { return th; }; var EN = typeof isEn !== 'undefined' && isEn; %>
 <div class="doc-card<%= item.url ? '' : ' is-pending' %>" style="--accent:<%= item.accent %>">
     <div class="doc-icon <%= item.color %>"><i class="ti <%= item.icon %>" aria-hidden="true"></i></div>
     <div class="doc-info">
@@ -8,23 +9,23 @@
             <% } else { %>
                 <%= item.title %>
             <% } %>
-            <% if (item.mustRead) { %><span class="doc-badge"><i class="ti ti-star-filled" aria-hidden="true"></i> ต้องอ่าน</span><% } %>
+            <% if (item.mustRead) { %><span class="doc-badge"><i class="ti ti-star-filled" aria-hidden="true"></i> <%= T('ต้องอ่าน', 'Must read') %></span><% } %>
         </div>
         <div class="doc-desc"><%= item.desc %></div>
         <% if (item.url) { %>
             <div class="doc-meta">
-                <span><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</span>
+                <span><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF<%= EN ? ' · Thai' : '' %></span>
                 <% if (item.size) { %><span><%= item.size %></span><% } %>
-                <% if (item.updated) { %><span>อัปเดต <%= item.updated %></span><% } %>
+                <% if (item.updated) { %><span><%= T('อัปเดต', 'Updated') %> <%= item.updated %></span><% } %>
             </div>
         <% } %>
     </div>
     <% if (item.url) { %>
         <div class="doc-actions">
-            <a class="doc-btn" href="<%= item.url %>" target="_blank" rel="noopener"><i class="ti ti-eye" aria-hidden="true"></i> เปิดดู</a>
-            <a class="doc-dl" href="<%= item.url %>" download aria-label="ดาวน์โหลด <%= item.title %>" title="ดาวน์โหลด"><i class="ti ti-download" aria-hidden="true"></i></a>
+            <a class="doc-btn" href="<%= item.url %>" target="_blank" rel="noopener"><i class="ti ti-eye" aria-hidden="true"></i> <%= T('เปิดดู', 'Open') %></a>
+            <a class="doc-dl" href="<%= item.url %>" download aria-label="<%= T('ดาวน์โหลด', 'Download') %> <%= item.title %>" title="<%= T('ดาวน์โหลด', 'Download') %>"><i class="ti ti-download" aria-hidden="true"></i></a>
         </div>
     <% } else { %>
-        <span class="coming-soon"><i class="ti ti-clock" aria-hidden="true"></i> เร็ว ๆ นี้</span>
+        <span class="coming-soon"><i class="ti ti-clock" aria-hidden="true"></i> <%= T('เร็ว ๆ นี้', 'Coming soon') %></span>
     <% } %>
 </div>
