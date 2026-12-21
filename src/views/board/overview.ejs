@@ -1,0 +1,335 @@
+<%
+  // ภาพรวมหลังบ้าน — data from routes/overview.js
+  var TN = { beginner: 'Beginner', intermediate: 'Intermediate', advance: 'Advance' };
+  var TC = { beginner: '#16A34A', intermediate: '#2563EB', advance: '#EA580C' };
+  var baht = function (n) { return '฿' + Number(n || 0).toLocaleString('th-TH', { maximumFractionDigits: 0 }); };
+  var num = function (n) { return Number(n || 0).toLocaleString('th-TH'); };
+  var dLong = function (d) { return d ? new Date(d).toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Bangkok' }) : ''; };
+  var dShort = function (d) { return d ? new Date(d).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }) : '-'; };
+  var pct = function (a, b) { return b ? Math.round(a / b * 100) : 0; };
+  var PHASE = {
+    upcoming: { label: 'ยังไม่เปิดรับสมัคร', cls: 'is-gray', icon: 'ti-clock' },
+    open: { label: 'เปิดรับสมัคร', cls: 'is-green', icon: 'ti-door-enter' },
+    closed: { label: 'ปิดรับสมัครแล้ว · รอวันแข่ง', cls: 'is-amber', icon: 'ti-lock' },
+    live: { label: 'กำลังแข่งขัน', cls: 'is-red', icon: 'ti-broadcast' },
+    done: { label: 'จบการแข่งขันแล้ว', cls: 'is-blue', icon: 'ti-trophy' }
+  };
+  var PH = PHASE[phase] || PHASE.open;
+  var hour = Number(new Date().toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Asia/Bangkok' }));
+  var hello = hour < 12 ? 'สวัสดีตอนเช้า' : hour < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น';
+  var todoTotal = todo.slips + todo.teams + todo.preorders;
+  var showEventCols = phase === 'live' || phase === 'done' || total.checkedIn > 0 || total.round1 > 0;
+  var TEAM_ST = { approved: ['อนุมัติแล้ว', 'badge-green'], rejected: ['ไม่อนุมัติ', 'badge-red'], pending: ['รออนุมัติ', 'badge-amber'] };
+  var PAY_ST = { approved: ['ผ่าน', 'badge-green'], rejected: ['ไม่ผ่าน', 'badge-red'], pending: ['รอตรวจ', 'badge-amber'] };
+%>
+<style>
+  .ov { display: grid; gap: 18px; max-width: 1280px; }
+
+  /* hero */
+  .ov-hero {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 20px;
+    align-items: center;
+    padding: 24px 26px;
+    border-radius: 16px;
+    color: #fff;
+    background: radial-gradient(120% 140% at 100% 0%, #1E4FB8 0%, #12306F 45%, #0B1F4D 100%);
+    box-shadow: 0 10px 30px rgba(11, 31, 77, .18);
+  }
+  .ov-hero::after {
+    content: '';
+    position: absolute;
+    right: -60px;
+    bottom: -80px;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(250, 204, 21, .16), transparent 70%);
+    pointer-events: none;
+  }
+  .ov-hello { font-size: 14px; color: rgba(255, 255, 255, .7); }
+  .ov-name { font-size: 26px; font-weight: 700; margin: 2px 0 10px; letter-spacing: -.2px; }
+  .ov-phase {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 999px;
+    font-size: 13px; font-weight: 600;
+    background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .18);
+  }
+  .ov-phase::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .ov-phase.is-green { color: #86EFAC; } .ov-phase.is-amber { color: #FCD34D; } .ov-phase.is-red { color: #FCA5A5; }
+  .ov-phase.is-blue { color: #93C5FD; } .ov-phase.is-gray { color: #CBD5E1; }
+  .ov-dates { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font-size: 13.5px; color: rgba(255, 255, 255, .78); }
+  .ov-dates span { display: inline-flex; align-items: center; gap: 6px; }
+  .ov-dates i { font-size: 16px; color: #FACC15; }
+  .ov-count {
+    position: relative; z-index: 1;
+    min-width: 170px; text-align: center;
+    padding: 14px 20px; border-radius: 14px;
+    background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14);
+  }
+  .ov-count-num { font-size: 44px; font-weight: 700; line-height: 1; color: #FACC15; letter-spacing: -1px; }
+  .ov-count-lbl { font-size: 13px; color: rgba(255, 255, 255, .75); margin-top: 6px; }
+
+  /* section heading */
+  .ov-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 -6px; }
+  .ov-h h2 { font-size: 16px; font-weight: 700; color: #0F172A; display: flex; align-items: center; gap: 8px; }
+  .ov-h h2 i { color: #2563EB; font-size: 18px; }
+  .ov-h small { font-size: 12.5px; color: #64748B; }
+
+  /* to-do */
+  .ov-todo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .ov-task {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center;
+    padding: 16px; border-radius: 14px; background: #fff;
+    border: 1px solid #E3E8EF; color: inherit;
+    transition: border-color .15s, box-shadow .15s, transform .15s;
+  }
+  .ov-task:hover { border-color: #93C5FD; box-shadow: 0 6px 18px rgba(37, 99, 235, .1); transform: translateY(-1px); }
+  .ov-task-icon { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; }
+  .ov-task-n { font-size: 28px; font-weight: 700; line-height: 1; color: #0F172A; }
+  .ov-task-lbl { font-size: 13.5px; font-weight: 600; color: #334155; margin-top: 4px; }
+  .ov-task-sub { font-size: 12px; color: #64748B; margin-top: 2px; }
+  .ov-task-go { font-size: 13px; font-weight: 600; color: #2563EB; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .ov-task.is-zero { background: #F8FAFC; }
+  .ov-task.is-zero .ov-task-n { color: #94A3B8; }
+  .ov-task.is-zero .ov-task-icon { background: #EEF2F7 !important; color: #94A3B8 !important; }
+  .ov-task.is-zero .ov-task-go { color: #94A3B8; }
+  .ov-allclear {
+    display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px;
+    background: #F0FDF4; border: 1px solid #BBF7D0; color: #166534; font-weight: 600;
+  }
+  .ov-allclear i { font-size: 22px; }
+
+  /* KPI */
+  .ov-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .ov-kpi { padding: 16px 18px; border-radius: 14px; background: #fff; border: 1px solid #E3E8EF; }
+  .ov-kpi-top { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #64748B; }
+  .ov-kpi-top i { font-size: 17px; color: #2563EB; }
+  .ov-kpi-n { font-size: 30px; font-weight: 700; color: #0F172A; margin-top: 8px; letter-spacing: -.5px; line-height: 1.1; }
+  .ov-kpi-sub { font-size: 12.5px; color: #64748B; margin-top: 4px; }
+  .ov-kpi-sub b { color: #334155; }
+
+  /* per tier */
+  .ov-tbl td, .ov-tbl th { text-align: right; }
+  .ov-tbl td:first-child, .ov-tbl th:first-child { text-align: left; }
+  .ov-tier { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: #0F172A; }
+  .ov-tier::before { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+  .ov-tbl tr.is-total td { background: #F7F9FC; font-weight: 700; color: #0F172A; }
+  .ov-frac { color: #94A3B8; font-size: 12px; margin-left: 4px; }
+  .ov-meter { display: block; height: 4px; border-radius: 2px; background: #EDF1F6; margin-top: 5px; overflow: hidden; }
+  .ov-meter > span { display: block; height: 100%; border-radius: 2px; background: var(--c, #2563EB); }
+
+  /* recent */
+  .ov-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .ov-list { list-style: none; }
+  .ov-list li { display: flex; align-items: center; gap: 12px; padding: 11px 18px; border-bottom: 1px solid #EDF1F6; }
+  .ov-list li:last-child { border-bottom: 0; }
+  .ov-dot { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; font-size: 17px; }
+  .ov-li-main { flex: 1; min-width: 0; }
+  .ov-li-title { font-weight: 600; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ov-li-sub { font-size: 12.5px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ov-li-side { text-align: right; flex-shrink: 0; }
+  .ov-li-time { font-size: 11.5px; color: #94A3B8; margin-top: 3px; }
+  .ov-empty { padding: 26px 18px; text-align: center; color: #94A3B8; font-size: 13.5px; }
+
+  /* shortcuts */
+  .ov-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+  .ov-link {
+    display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px;
+    background: #fff; border: 1px solid #E3E8EF; font-weight: 600; font-size: 13.5px; color: #334155;
+  }
+  .ov-link i { font-size: 19px; color: #2563EB; }
+  .ov-link:hover { border-color: #93C5FD; color: #1D4ED8; }
+
+  @media (max-width: 1100px) {
+    .ov-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ov-todo { grid-template-columns: 1fr; }
+    .ov-two { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .ov-hero { grid-template-columns: 1fr; padding: 20px; }
+    .ov-count { min-width: 0; display: flex; align-items: baseline; gap: 10px; text-align: left; }
+    .ov-count-num { font-size: 34px; }
+    .ov-kpi-n { font-size: 24px; }
+    .ov-tbl .ov-hide-sm { display: none; }
+  }
+</style>
+
+<div class="ov">
+
+  <!-- HERO -->
+  <section class="ov-hero">
+    <div style="position:relative;z-index:1">
+      <div class="ov-hello"><%= hello %></div>
+      <div class="ov-name"><%= user && user.name ? user.name : 'แอดมิน' %></div>
+      <span class="ov-phase <%= PH.cls %>"><%= PH.label %></span>
+      <div class="ov-dates">
+        <% if (eventStart) { %><span><i class="ti ti-calendar-event"></i> แข่งขัน <%= dLong(eventStart) %></span><% } else { %><span><i class="ti ti-calendar-event"></i> ยังไม่ได้ตั้งวันแข่ง · <a href="/board/settings#set-event" style="color:#FDE68A;text-decoration:underline">ตั้งค่า</a></span><% } %>
+        <% if (phase === 'upcoming' && regOpen) { %><span><i class="ti ti-door-enter"></i> เปิดรับสมัคร <%= dLong(regOpen) %></span><% } %>
+        <% if (phase === 'open' && regClose) { %><span><i class="ti ti-hourglass"></i> ปิดรับสมัคร <%= dLong(regClose) %><%= daysToRegClose != null && daysToRegClose >= 0 ? ' (อีก ' + daysToRegClose + ' วัน)' : '' %></span><% } %>
+        <% if (venue) { %><span><i class="ti ti-map-pin"></i> <%= venue %></span><% } %>
+      </div>
+    </div>
+    <% if (eventStart && daysToEvent != null && daysToEvent > 0) { %>
+      <div class="ov-count"><div class="ov-count-num"><%= daysToEvent %></div><div class="ov-count-lbl">วัน ก่อนวันแข่งขัน</div></div>
+    <% } else if (phase === 'live') { %>
+      <div class="ov-count"><div class="ov-count-num" style="font-size:30px">วันนี้</div><div class="ov-count-lbl">วันแข่งขัน · <a href="/scores" style="color:#FDE68A">ลงคะแนน</a></div></div>
+    <% } %>
+  </section>
+
+  <!-- TO-DO -->
+  <div class="ov-h"><h2><i class="ti ti-checklist"></i> งานที่รอคุณ</h2><small>อัปเดตทุกครั้งที่เปิดหน้า</small></div>
+  <% if (!todoTotal) { %>
+    <div class="ov-allclear"><i class="ti ti-circle-check"></i> ไม่มีงานค้าง — สลิป ทีม และ Pre-order ตรวจครบหมดแล้ว</div>
+  <% } %>
+  <div class="ov-todo">
+    <a class="ov-task<%= todo.slips ? '' : ' is-zero' %>" href="/board/payments?status=pending">
+      <span class="ov-task-icon" style="background:#FEF2F2;color:#DC2626"><i class="ti ti-receipt"></i></span>
+      <span><span class="ov-task-n"><%= num(todo.slips) %></span><div class="ov-task-lbl">สลิปรอตรวจ</div><div class="ov-task-sub"><%= todo.slips ? 'ยอดรวม ' + baht(todo.slipsAmount) : 'ไม่มีสลิปค้าง' %></div></span>
+      <span class="ov-task-go">ตรวจ <i class="ti ti-arrow-right"></i></span>
+    </a>
+    <a class="ov-task<%= todo.teams ? '' : ' is-zero' %>" href="/teams">
+      <span class="ov-task-icon" style="background:#FFFBEB;color:#D97706"><i class="ti ti-users"></i></span>
+      <span><span class="ov-task-n"><%= num(todo.teams) %></span><div class="ov-task-lbl">ทีมรออนุมัติ</div><div class="ov-task-sub"><%= todo.teams ? 'ตรวจข้อมูลและการชำระเงิน' : 'อนุมัติครบแล้ว' %></div></span>
+      <span class="ov-task-go">ดูทีม <i class="ti ti-arrow-right"></i></span>
+    </a>
+    <a class="ov-task<%= todo.preorders ? '' : ' is-zero' %>" href="/board/preorders?status=pending">
+      <span class="ov-task-icon" style="background:#EFF6FF;color:#2563EB"><i class="ti ti-shopping-cart"></i></span>
+      <span><span class="ov-task-n"><%= num(todo.preorders) %></span><div class="ov-task-lbl">Pre-order รอยืนยัน</div><div class="ov-task-sub"><%= todo.preorders ? 'ยืนยันและเตรียมจัดส่ง' : 'ยืนยันครบแล้ว' %></div></span>
+      <span class="ov-task-go">ดู <i class="ti ti-arrow-right"></i></span>
+    </a>
+  </div>
+
+  <!-- KPIs -->
+  <div class="ov-h"><h2><i class="ti ti-chart-dots"></i> ตัวเลขสำคัญ</h2></div>
+  <div class="ov-kpis">
+    <div class="ov-kpi">
+      <div class="ov-kpi-top"><i class="ti ti-users-group"></i> ทีมที่สมัคร</div>
+      <div class="ov-kpi-n"><%= num(total.teams) %></div>
+      <div class="ov-kpi-sub">อนุมัติแล้ว <b><%= num(total.approved) %></b> · รอ <b><%= num(total.pending) %></b><%= total.rejected ? ' · ไม่อนุมัติ ' + total.rejected : '' %></div>
+    </div>
+    <div class="ov-kpi">
+      <div class="ov-kpi-top"><i class="ti ti-school"></i> ผู้แข่งขัน</div>
+      <div class="ov-kpi-n"><%= num(total.students) %> <small style="font-size:15px;color:#64748B;font-weight:600">คน</small></div>
+      <div class="ov-kpi-sub">ไม่นับทีมที่ไม่อนุมัติ</div>
+    </div>
+    <div class="ov-kpi">
+      <div class="ov-kpi-top"><i class="ti ti-cash"></i> ค่าสมัครที่ตรวจแล้ว</div>
+      <div class="ov-kpi-n"><%= baht(money.teamApproved) %></div>
+      <div class="ov-kpi-sub">ชำระครบ <b><%= num(total.paid) %></b> / <%= num(total.teams - total.rejected) %> ทีม · ทีมละ <%= baht(fee) %></div>
+    </div>
+    <div class="ov-kpi">
+      <div class="ov-kpi-top"><i class="ti ti-package"></i> Pre-order</div>
+      <div class="ov-kpi-n"><%= num(preorders.active) %> <small style="font-size:15px;color:#64748B;font-weight:600">รายการ</small></div>
+      <div class="ov-kpi-sub">รับเงินแล้ว <b><%= baht(money.preorderApproved) %></b> · จัดส่ง <%= num(preorders.shipped) %></div>
+    </div>
+  </div>
+
+  <!-- PER TIER -->
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title"><i class="ti ti-category"></i> แยกตามรุ่น</div>
+      <a class="btn btn-secondary btn-sm" href="/board/reports"><i class="ti ti-report-analytics"></i> รายงานสรุป</a>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="ov-tbl">
+        <thead>
+          <tr>
+            <th>รุ่น</th>
+            <th>ทีม</th>
+            <th>อนุมัติแล้ว</th>
+            <th class="ov-hide-sm">รออนุมัติ</th>
+            <th>ชำระครบ</th>
+            <th class="ov-hide-sm">ผู้แข่งขัน</th>
+            <% if (showEventCols) { %><th>เช็คอิน</th><th>ลงคะแนน ร.1</th><th>ลงคะแนน ร.2</th><% } %>
+          </tr>
+        </thead>
+        <tbody>
+          <% tiers.forEach(function (k) { var r = byTier[k]; var live = r.teams - r.rejected; %>
+            <tr>
+              <td><a class="ov-tier" style="--c:<%= TC[k] %>" href="/teams?tier=<%= k %>"><%= TN[k] %></a></td>
+              <td><%= num(r.teams) %></td>
+              <td><%= num(r.approved) %><span class="ov-meter" style="--c:<%= TC[k] %>"><span style="width:<%= pct(r.approved, live) %>%"></span></span></td>
+              <td class="ov-hide-sm"><%= r.pending ? num(r.pending) : '—' %></td>
+              <td><%= num(r.paid) %><span class="ov-frac">/ <%= num(live) %></span><span class="ov-meter" style="--c:<%= TC[k] %>"><span style="width:<%= pct(r.paid, live) %>%"></span></span></td>
+              <td class="ov-hide-sm"><%= num(r.students) %></td>
+              <% if (showEventCols) { %>
+                <td><%= num(r.checkedIn) %><span class="ov-frac">/ <%= num(r.approved) %></span></td>
+                <td><%= num(r.round1) %><span class="ov-frac">/ <%= num(r.approved) %></span></td>
+                <td><%= num(r.round2) %><span class="ov-frac">/ <%= num(r.approved) %></span></td>
+              <% } %>
+            </tr>
+          <% }) %>
+          <tr class="is-total">
+            <td>รวม</td>
+            <td><%= num(total.teams) %></td>
+            <td><%= num(total.approved) %></td>
+            <td class="ov-hide-sm"><%= total.pending ? num(total.pending) : '—' %></td>
+            <td><%= num(total.paid) %><span class="ov-frac">/ <%= num(total.teams - total.rejected) %></span></td>
+            <td class="ov-hide-sm"><%= num(total.students) %></td>
+            <% if (showEventCols) { %>
+              <td><%= num(total.checkedIn) %></td><td><%= num(total.round1) %></td><td><%= num(total.round2) %></td>
+            <% } %>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- RECENT -->
+  <div class="ov-two">
+    <div class="card">
+      <div class="card-hd"><div class="card-title"><i class="ti ti-user-plus"></i> ทีมที่สมัครล่าสุด</div><a class="btn btn-ghost btn-sm" href="/teams">ทั้งหมด <i class="ti ti-arrow-right"></i></a></div>
+      <% if (!recentTeams.length) { %>
+        <div class="ov-empty">ยังไม่มีทีมสมัคร</div>
+      <% } else { %>
+        <ul class="ov-list">
+          <% recentTeams.forEach(function (t) { var st = TEAM_ST[t.status] || TEAM_ST.pending; %>
+            <li>
+              <span class="ov-dot" style="background:<%= TC[t.tier] || '#64748B' %>1A;color:<%= TC[t.tier] || '#64748B' %>"><i class="ti ti-robot"></i></span>
+              <div class="ov-li-main">
+                <div class="ov-li-title"><%= t.name %></div>
+                <div class="ov-li-sub"><%= t.id %> · <%= TN[t.tier] || t.tier %> · <%= t.institution %></div>
+              </div>
+              <div class="ov-li-side"><span class="badge <%= st[1] %>"><%= st[0] %></span><div class="ov-li-time"><%= dShort(t.created_at) %></div></div>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div class="card-title"><i class="ti ti-receipt-2"></i> สลิปล่าสุด</div><a class="btn btn-ghost btn-sm" href="/board/payments?status=all">ทั้งหมด <i class="ti ti-arrow-right"></i></a></div>
+      <% if (!recentPays.length) { %>
+        <div class="ov-empty">ยังไม่มีสลิปส่งเข้ามา</div>
+      <% } else { %>
+        <ul class="ov-list">
+          <% recentPays.forEach(function (p) { var st = PAY_ST[p.status] || PAY_ST.pending; var isTeam = p.kind === 'team'; %>
+            <li>
+              <span class="ov-dot" style="background:<%= isTeam ? '#EFF6FF' : '#FFF7ED' %>;color:<%= isTeam ? '#2563EB' : '#EA580C' %>"><i class="ti <%= isTeam ? 'ti-users' : 'ti-package' %>"></i></span>
+              <div class="ov-li-main">
+                <div class="ov-li-title"><%= isTeam ? (p.team_name || p.team_id || 'ทีม') : 'Pre-order #' + p.preorder_id %></div>
+                <div class="ov-li-sub"><%= isTeam ? 'ค่าสมัคร · ' + (p.team_id || '') : (p.school_name || 'คำสั่งซื้อ') %> · <%= baht(p.amount) %></div>
+              </div>
+              <div class="ov-li-side"><span class="badge <%= st[1] %>"><%= st[0] %></span><div class="ov-li-time"><%= dShort(p.created_at) %></div></div>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- SHORTCUTS -->
+  <div class="ov-h"><h2><i class="ti ti-bolt"></i> ทางลัด</h2></div>
+  <div class="ov-links">
+    <a class="ov-link" href="/board/settings"><i class="ti ti-adjustments-horizontal"></i> ตั้งค่าหน้าสาธารณะ</a>
+    <a class="ov-link" href="/scores"><i class="ti ti-clipboard-check"></i> ลงคะแนน</a>
+    <a class="ov-link" href="/board"><i class="ti ti-chart-bar"></i> สรุปผลคะแนน</a>
+    <a class="ov-link" href="/screen/control"><i class="ti ti-device-tv"></i> จอแสดงผล</a>
+    <a class="ov-link" href="/board/certificates"><i class="ti ti-certificate"></i> เกียรติบัตร</a>
+    <a class="ov-link" href="/" target="_blank" rel="noopener"><i class="ti ti-world"></i> ดูหน้าเว็บไซต์</a>
+  </div>
+</div>

@@ -49,7 +49,7 @@ router.post('/login', async (req, res) => {
     }
 
     req.flash('success', `ยินดีต้อนรับ ${user.name}`)
-    res.redirect('/board')
+    res.redirect(user.role === 'admin' ? '/board/overview' : '/board')
   } catch (err) {
     console.error('Login error:', err)
     req.flash('error', 'เกิดข้อผิดพลาด กรุณาลองใหม่')

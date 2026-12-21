@@ -20,7 +20,7 @@
   function sbSection(label) { return '<div class="sb-section">' + label + '</div>'; }
 %>
 <nav class="sidebar" aria-label="เมนูหลังบ้าน">
-  <a class="sb-logo" href="<%= sbRole === 'admin' ? '/board' : sbRole === 'judge' ? '/scores' : '/teams' %>">
+  <a class="sb-logo" href="<%= sbRole === 'admin' ? '/board/overview' : sbRole === 'judge' ? '/scores' : '/teams' %>">
     <img class="sb-logo-img" src="/RCL Logo.png" alt="">
     <span class="sb-logo-text">
       <span class="sb-logo-name">ROBO CHALLENGE LEAGUE</span>
@@ -33,6 +33,7 @@
   <div class="sb-nav">
     <% if (sbRole === 'admin') { %>
       <%- sbSection('ภาพรวม') %>
+      <%- sbItem('/board/overview', 'ti-layout-dashboard', 'ภาพรวม') %>
       <%- sbItem('/board', 'ti-chart-bar', 'สรุปผลคะแนน', { exact: true }) %>
       <%- sbItem('/board/reports', 'ti-report-analytics', 'รายงานสรุป') %>
 

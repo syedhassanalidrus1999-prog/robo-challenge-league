@@ -92,6 +92,7 @@ app.use("/board/brands", require("./routes/brands").router);
 app.use("/board/gallery", require("./routes/gallery").router);
 app.use("/board/faq", require("./routes/faq").router);
 app.use("/board/reports", require("./routes/reports"));
+app.use("/board/overview", require("./routes/overview")); // admin landing page
 app.use("/account", require("./routes/account"));
 app.use("/my", require("./routes/my"));
 app.use("/board/payments", require("./routes/payments-admin"));
