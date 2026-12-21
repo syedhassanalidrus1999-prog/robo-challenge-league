@@ -588,8 +588,19 @@ adminRouter.get("/", async (req, res) => {
       ? overallValues.reduce((a, b) => a + b, 0) / overallValues.length
       : null;
 
+    // the survey link + a QR code to print or put on screen at the event
+    const surveyUrl = (process.env.PUBLIC_BASE_URL || req.protocol + "://" + req.get("host")).replace(/\/+$/, "") + "/survey";
+    let surveyQr = "";
+    try {
+      surveyQr = await require("qrcode").toDataURL(surveyUrl, { margin: 1, width: 480, errorCorrectionLevel: "M" });
+    } catch (e) {
+      console.error("[survey] QR:", e.message);
+    }
+
     return res.render("survey/admin", {
       title: "แบบประเมิน",
+      surveyUrl,
+      surveyQr,
       pageTitle: "<span>แบบประเมิน</span>ความพึงพอใจ",
       tierSelector: false,
       activeTier: "",

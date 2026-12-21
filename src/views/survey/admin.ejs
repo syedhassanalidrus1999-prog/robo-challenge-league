@@ -369,13 +369,26 @@
                 grid-template-columns: 1fr;
             }
         }
+        .sv-link-box { display: flex; gap: 14px; align-items: center; }
+        .sv-qr { display: block; flex: 0 0 auto; border: 1px solid #E2E8F0; border-radius: 12px; padding: 6px; background: #fff; }
+        .sv-qr img { display: block; width: 96px; height: 96px; image-rendering: pixelated; }
+        .sv-qr:hover { border-color: #93C5FD; }
+        .sv-link-k { font-size: 12.5px; color: #64748B; font-weight: 600; margin-bottom: 2px; }
+        .sv-qr-dl { display: inline-flex; gap: 5px; align-items: center; margin-top: 6px; font-size: 12.5px; font-weight: 600; color: #1D4ED8; }
     </style>
 
+    <%- include('../partials/day-nav', { dayLink: { href: '/survey', icon: 'ti-external-link', label: 'เปิดแบบประเมิน', blank: true } }) %>
     <div class="sv-hd">
-        <div>
-            <div class="sv-title">แบบประเมินความพึงพอใจ</div>
+        <div class="sv-link-box">
+            <% if (locals.surveyQr) { %>
+                <a class="sv-qr" href="<%= surveyQr %>" download="rcl-survey-qr.png" title="ดาวน์โหลด QR Code">
+                    <img src="<%= surveyQr %>" alt="QR Code ของแบบประเมิน" width="96" height="96">
+                </a>
+            <% } %>
+            <div>
+            <div class="sv-link-k">ลิงก์แบบประเมินสำหรับผู้เข้าร่วม</div>
             <div class="sv-sub">
-                ลิงก์สำหรับทำ QR Code: <a href="/survey" target="_blank" id="surveyLink">/survey</a>
+                <a href="/survey" target="_blank" id="surveyLink"><%= locals.surveyUrl || '/survey' %></a>
                 <button type="button" class="sv-btn" style="min-height:28px;padding:0 10px;margin-left:6px"
                     onclick="copySurveyLink()">
                     <i class="ti ti-copy"></i> คัดลอก
@@ -384,6 +397,10 @@
                     <i class="ti ti-point-filled"></i>
                     <%= isOpen ? 'เปิดรับอยู่' : 'ปิดรับแล้ว' %>
                 </span>
+            </div>
+            <% if (locals.surveyQr) { %>
+                <a class="sv-qr-dl" href="<%= surveyQr %>" download="rcl-survey-qr.png"><i class="ti ti-download"></i> ดาวน์โหลด QR Code (PNG) สำหรับพิมพ์หรือขึ้นจอ</a>
+            <% } %>
             </div>
         </div>
         <div class="sv-actions">

@@ -1,0 +1,26 @@
+<%
+  // Tabs shared by the back-office "วันงาน" pages (admin only: staff roles see just some of these pages).
+  // include('../partials/day-nav', { dayLink: { href: '/coupons/scan', icon: 'ti-scan', label: 'สแกนคูปอง' } })
+  var DN = [
+    { href: '/board/certificates', icon: 'ti-certificate', label: 'เกียรติบัตร' },
+    { href: '/board/badges', icon: 'ti-id-badge-2', label: 'ป้ายชื่อ' },
+    { href: '/board/coupons', icon: 'ti-ticket', label: 'คูปองอาหาร' },
+    { href: '/board/survey', icon: 'ti-message-star', label: 'แบบประเมิน' }
+  ];
+  var dnPath = locals.currentPath || '';
+  var dnIsAdmin = locals.user && locals.user.role === 'admin';
+  var dnLink = locals.dayLink || null;
+%>
+<% if (dnIsAdmin) { %>
+<div class="wn-bar">
+  <nav class="wn-tabs" aria-label="วันงาน">
+    <% DN.forEach(function (d) { var on = dnPath === d.href || dnPath.indexOf(d.href + '/') === 0; %>
+      <a class="wn-tab<%= on ? ' on' : '' %>" href="<%= d.href %>"<%- on ? ' aria-current="page"' : '' %>><i class="ti <%= d.icon %>" aria-hidden="true"></i><span><%= d.label %></span></a>
+    <% }) %>
+    <a class="wn-tab" href="/teams?tier=all"><i class="ti ti-user-check" aria-hidden="true"></i><span>Check-in ทีม</span></a>
+  </nav>
+  <% if (dnLink) { %>
+    <a class="btn btn-secondary btn-sm wn-view" href="<%= dnLink.href %>"<%- dnLink.blank ? ' target="_blank" rel="noopener"' : '' %>><i class="ti <%= dnLink.icon || 'ti-external-link' %>"></i> <%= dnLink.label %></a>
+  <% } %>
+</div>
+<% } %>

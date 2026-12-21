@@ -296,9 +296,12 @@
     }
 
     .cp-pill.none {
-        background: #FEF2F2;
-        color: #DC2626;
+        background: #fff;
+        color: #94A3B8;
+        border: 1px dashed #CBD5E1;
     }
+
+    .cp-sub-lead { font-size: 13px !important; color: #475569 !important; line-height: 1.7; max-width: 780px; margin-top: 0 !important; }
 
     .cp-grid2 {
         display: grid;
@@ -339,11 +342,10 @@
     }
 </style>
 
+<%- include('../partials/day-nav') %>
 <div class="cp-hd">
     <div>
-        <div class="cp-title">คูปอง<%= couponLabel %>
-        </div>
-        <div class="cp-sub">1 ทีม = 1 QR ต่อวัน · โค้ชถือคูปองมารับแทนทั้งทีม · จำนวนชุด = นักเรียนที่ Check-in + โค้ช 1
+        <div class="cp-sub cp-sub-lead">1 ทีม = 1 QR ต่อวัน · โค้ชถือคูปองมารับแทนทั้งทีม · จำนวนชุด = นักเรียนที่ Check-in + โค้ช 1
             ชุด (โค้ชคนเดียวหลายทีม นับทุกทีม) · ทีมที่ไม่อนุมัติจะไม่ได้คูปอง</div>
     </div>
     <div class="cp-actions">

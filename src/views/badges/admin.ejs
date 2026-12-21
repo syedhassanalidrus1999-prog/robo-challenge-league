@@ -123,24 +123,24 @@
     }
 </style>
 
-<div class="bg-title">ป้ายชื่อ 10 × 14 ซม.</div>
-<div class="bg-sub">สร้างป้ายชื่อจากข้อมูลทีมอัตโนมัติ · นักเรียนใช้แบบ NAME + TEAM NAME · โค้ชใช้แบบ COACH + TEAM NAME
-    · ไม่รวมทีมที่ไม่อนุมัติ</div>
+<%- include('../partials/day-nav', { dayLink: { href: '/board/coupons', icon: 'ti-ticket', label: 'คูปองโค้ช (หลังป้าย)' } }) %>
+<div class="wb-hint">ป้ายชื่อขนาด 10 × 14 ซม. สร้างจากข้อมูลทีมอัตโนมัติ · นักเรียนใช้แบบ NAME + TEAM NAME · โค้ชใช้แบบ COACH + TEAM NAME
+    · ไม่รวมทีมที่ไม่อนุมัติ · กดการ์ดรุ่นด้านล่างเพื่อเลือกรุ่นในฟอร์ม</div>
 
 <div class="bg-stats" style="margin-bottom:18px">
     <% tiers.forEach(function (t) { %>
         <% var c=counts[t] || { teams: 0, students: 0, coaches: 0 }; %>
-            <div class="bg-stat">
-                <div class="bg-stat-tier"
-                    style="color:<%= t === 'beginner' ? '#5B3A8C' : t === 'intermediate' ? '#0284C7' : '#EF3B3B' %>">
-                    <%= tierLabel[t] %>
+            <% var bc = t === 'beginner' ? '#5B3A8C' : t === 'intermediate' ? '#0284C7' : '#EF3B3B'; %>
+            <button type="button" class="bg-stat bg-pick" data-tier="<%= t %>" style="--bc:<%= bc %>" aria-label="เลือกรุ่น <%= tierLabel[t] %>">
+                <div class="bg-stat-tier" style="color:<%= bc %>">
+                    <%= tierLabel[t] %> <span class="bg-swatch" title="สีป้ายของรุ่นนี้"></span>
                 </div>
                 <div class="bg-stat-num"><b>
                         <%= c.students %>
                     </b> นักเรียน · <b>
                         <%= c.coaches %>
                     </b> โค้ช · <%= c.teams %> ทีม</div>
-            </div>
+            </button>
             <% }) %>
 </div>
 
@@ -182,3 +182,20 @@
         ป้ายโค้ชพร้อมคูปองอาหารด้านหลัง พิมพ์ได้จากเมนู "คูปองอาหาร" → พิมพ์ → "หน้า + หลัง"
     </div>
 </div>
+
+<style>
+    .bg-pick { text-align: left; font: inherit; cursor: pointer; width: 100%; }
+    .bg-pick:hover { border-color: var(--bc) !important; }
+    .bg-pick.on { border-color: var(--bc) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--bc) 18%, transparent); }
+    .bg-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--bc); margin-left: 4px; vertical-align: middle; }
+</style>
+<script>
+    (function () {
+        var sel = document.getElementById('bgTier');
+        var cards = document.querySelectorAll('.bg-pick');
+        function sync() { for (var i = 0; i < cards.length; i++) cards[i].classList.toggle('on', cards[i].getAttribute('data-tier') === sel.value); }
+        for (var i = 0; i < cards.length; i++) cards[i].addEventListener('click', function () { sel.value = this.getAttribute('data-tier'); sync(); });
+        sel.addEventListener('change', sync);
+        sync();
+    })();
+</script>

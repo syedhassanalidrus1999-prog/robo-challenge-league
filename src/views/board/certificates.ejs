@@ -476,6 +476,30 @@
                 width: auto;
             }
         }
+        /* summary bar (tiers + which templates are ready) */
+        .ct-sum { display: grid; grid-template-columns: minmax(200px, 260px) 1fr auto; gap: 16px; align-items: center; background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px 16px; margin-bottom: 18px; }
+        .ct-sum-k { font-size: 12.5px; color: #64748B; }
+        .ct-sum-n { font-size: 14px; color: #475569; margin: 2px 0 6px; }
+        .ct-sum-n b { font-size: 22px; color: #0F172A; }
+        .ct-meter { height: 6px; background: #F1F5F9; border-radius: 99px; overflow: hidden; }
+        .ct-meter span { display: block; height: 100%; background: var(--tier-color); border-radius: 99px; }
+        .ct-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .ct-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; color: #475569; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 99px; padding: 4px 10px; text-decoration: none; }
+        .ct-chip i { color: #CBD5E1; font-size: 14px; }
+        .ct-chip.ok { background: #F0FDF4; border-color: #BBF7D0; color: #166534; }
+        .ct-chip.ok i { color: #16A34A; }
+        .ct-chip:hover { border-color: #93C5FD; }
+        .ct-sum-side { display: grid; gap: 8px; justify-items: end; }
+        .ct-sum-side .sample-name-box { margin: 0; }
+        .cert-card { scroll-margin-top: 80px; }
+        .cert-card:target { box-shadow: 0 0 0 3px rgba(37, 99, 235, .25); }
+        label.cert-no-bg { cursor: pointer; border: 2px dashed transparent; box-sizing: border-box; line-height: 1.6; }
+        label.cert-no-bg:hover { border-color: #93C5FD; background: #F5F9FF; color: #1D4ED8; }
+        label.cert-no-bg i { font-size: 30px; }
+        @media (max-width: 1100px) {
+            .ct-sum { grid-template-columns: 1fr; }
+            .ct-sum-side { justify-items: stretch; }
+        }
     </style>
 
 
@@ -484,28 +508,26 @@
      จึงไม่แสดงซ้ำในหน้านี้
 ============================================================== -->
 
-    <div class="cert-toolbar">
-
-        <div class="current-tier-header" style="--tier-color:<%= currentTierColor %>;">
-            <div class="current-tier-icon"><i class="ti ti-trophy"></i></div>
-            <div class="current-tier-info">
-                <div class="current-tier-label">กำลังจัดการเกียรติบัตร</div>
-                <div class="current-tier-name">ระดับ <strong>
-                        <%= currentTierLabel %>
-                    </strong></div>
-            </div>
+    <%- include('../partials/day-nav', { dayLink: { href: '/certificate', icon: 'ti-external-link', label: 'หน้าดาวน์โหลดเกียรติบัตร', blank: true } }) %>
+    <% var ctDone = certTypes.filter(function (ct) { return allTemplates.some(function (t) { return t.cert_type === ct.type && t.tier === selectedTier && t.background_url; }); }); %>
+    <div class="ct-sum" style="--tier-color:<%= currentTierColor %>">
+        <div class="ct-sum-main">
+            <div class="ct-sum-k">รุ่น <b style="color:<%= currentTierColor %>"><%= currentTierLabel %></b> · ตั้ง Background แล้ว</div>
+            <div class="ct-sum-n"><b><%= ctDone.length %></b> / <%= certTypes.length %> แบบ</div>
+            <div class="ct-meter" role="img" aria-label="ตั้งแล้ว <%= ctDone.length %> จาก <%= certTypes.length %>"><span style="width:<%= Math.round(ctDone.length / certTypes.length * 100) %>%"></span></div>
         </div>
-
-        <a href="/board/cert-export?tier=<%= tier %>"
-            style="display:inline-flex;align-items:center;gap:6px;padding:10px 16px;background:#2563EB;color:#fff;border-radius:10px;text-decoration:none;font-weight:700">
-            <i class="ti ti-download"></i> ดาวน์โหลดเกียรติบัตร
-        </a>
-
-        <label class="sample-name-box">
-            <i class="ti ti-eye"></i> ชื่อตัวอย่างพรีวิว
-            <input type="text" id="sampleName" value="ด.ญ. ตัวอย่าง นามสมมติ" maxlength="80">
-        </label>
-
+        <div class="ct-chips">
+            <% certTypes.forEach(function (ct) { var ok = ctDone.indexOf(ct) > -1; %>
+                <a href="#cert-<%= ct.type %>" class="ct-chip<%= ok ? ' ok' : '' %>"><i class="ti <%= ok ? 'ti-circle-check-filled' : 'ti-circle-dashed' %>"></i><%= ct.label.replace(/^\S+\s/, '').replace('เกียรติบัตร', '') %></a>
+            <% }) %>
+        </div>
+        <div class="ct-sum-side">
+            <label class="sample-name-box">
+                <i class="ti ti-eye"></i> ชื่อตัวอย่าง
+                <input type="text" id="sampleName" value="ด.ญ. ตัวอย่าง นามสมมติ" maxlength="80">
+            </label>
+            <a href="/board/cert-export?tier=<%= tier %>" class="btn btn-primary"><i class="ti ti-download"></i> ดาวน์โหลดเกียรติบัตรรุ่นนี้</a>
+        </div>
     </div>
 
 
@@ -521,7 +543,7 @@
                 cardStyle=ct.borderColor ? 'border-color:' + ct.borderColor : '' ; var headStyle=ct.headBg
                 ? 'background:' + ct.headBg : '' ; var markerStyle='left:' + initialX + '%;top:' + initialY + '%;' ; %>
 
-                <div class="cert-card" style="<%= cardStyle %>">
+                <div class="cert-card" id="cert-<%= ct.type %>" style="<%= cardStyle %>">
 
                     <!-- HEADER -->
                     <div class="cert-card-head" style="<%= headStyle %>">
@@ -559,10 +581,10 @@
                                 </div>
                             </div>
                             <% } else { %>
-                                <div class="cert-no-bg">
-                                    <i class="ti ti-photo-off"></i>
-                                    <div>ยังไม่มี Background</div>
-                                </div>
+                                <label class="cert-no-bg" for="bg-<%= ct.type %>">
+                                    <i class="ti ti-photo-up"></i>
+                                    <div><b>ยังไม่มี Background</b><br>คลิกเพื่อเลือกไฟล์ภาพ A4 แนวนอน</div>
+                                </label>
                                 <% } %>
                     </div>
 
@@ -574,7 +596,7 @@
                             <input type="hidden" name="cert_type" value="<%= ct.type %>">
 
                             <label>BACKGROUND (.JPG / .PNG, A4)</label>
-                            <input type="file" name="background" class="background-input"
+                            <input type="file" name="background" class="background-input" id="bg-<%= ct.type %>"
                                 accept=".jpg,.jpeg,.png,image/jpeg,image/png">
                             <div class="selected-file"></div>
 
