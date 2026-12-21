@@ -1,0 +1,21 @@
+<%
+  // Tabs shared by the back-office "หน้าเว็บไซต์" pages + a link to where the content shows on the public site.
+  // include('../partials/web-nav', { webView: '/#faq' })
+  var WN = [
+    { href: '/board/settings', icon: 'ti-adjustments-horizontal', label: 'ตั้งค่าหน้าสาธารณะ' },
+    { href: '/board/documents', icon: 'ti-file-text', label: 'เอกสาร' },
+    { href: '/board/gallery', icon: 'ti-photo', label: 'รูป Highlight' },
+    { href: '/board/faq', icon: 'ti-help-circle', label: 'คำถามที่พบบ่อย' },
+    { href: '/board/brands', icon: 'ti-building-community', label: 'โลโก้ผู้สนับสนุน' }
+  ];
+  var wnPath = locals.currentPath || '';
+  var wnView = locals.webView || '/';
+%>
+<div class="wn-bar">
+  <nav class="wn-tabs" aria-label="หน้าเว็บไซต์">
+    <% WN.forEach(function (w) { var on = wnPath === w.href || wnPath.indexOf(w.href + '/') === 0; %>
+      <a class="wn-tab<%= on ? ' on' : '' %>" href="<%= w.href %>"<%- on ? ' aria-current="page"' : '' %>><i class="ti <%= w.icon %>" aria-hidden="true"></i><span><%= w.label %></span></a>
+    <% }) %>
+  </nav>
+  <a class="btn btn-secondary btn-sm wn-view" href="<%= wnView %>" target="_blank" rel="noopener"><i class="ti ti-external-link"></i> ดูบนหน้าเว็บ</a>
+</div>

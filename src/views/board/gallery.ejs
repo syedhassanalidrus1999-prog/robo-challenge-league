@@ -72,6 +72,7 @@
 </style>
 
 <div class="gl-wrap">
+    <%- include('../partials/web-nav', { webView: '/#highlights' }) %>
     <div class="gl-hint">
         รูปในส่วน "HIGHLIGHTS · บรรยากาศการแข่งขัน" บนหน้าแรก (ต่อจาก ABOUT US) ·
         <a href="/#highlights" target="_blank">เปิดหน้าแรก</a><br>
@@ -87,7 +88,8 @@
             <form method="POST" action="/board/gallery" enctype="multipart/form-data" onsubmit="var b=this.querySelector('button[type=submit]');b.disabled=true;b.textContent='กำลังอัปโหลด... (รูปเยอะอาจใช้เวลาสักครู่)'">
                 <div class="fg">
                     <div class="fl">เลือกรูป (เลือกได้หลายรูปพร้อมกัน)</div>
-                    <input class="gl-file" type="file" name="photos" multiple required accept="image/png,image/jpeg,image/webp">
+                    <input class="gl-file" type="file" name="photos" id="glPick" multiple required accept="image/png,image/jpeg,image/webp">
+                    <div class="gl-pv" id="glPv" aria-live="polite"></div>
                 </div>
                 <div class="fg">
                     <div class="fl">คำบรรยาย (ไม่บังคับ · ใช้กับทุกรูปที่อัปโหลดรอบนี้ แก้ทีละรูปได้ภายหลัง)</div>
@@ -155,3 +157,44 @@
         </div>
     </div>
 </div>
+
+<style>
+    .gl-pv { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .gl-pv:empty { display: none; }
+    .gl-pv figure { margin: 0; width: 96px; }
+    .gl-pv img { width: 96px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #E2E8F0; display: block; }
+    .gl-pv figcaption { font-size: 11px; color: #64748B; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gl-pv figure.is-big figcaption { color: #B91C1C; font-weight: 600; }
+    .gl-pv-note { width: 100%; font-size: 12.5px; color: #475569; }
+    .gl-pv-note.is-bad { color: #B91C1C; font-weight: 600; }
+</style>
+<script>
+    // preview the chosen photos before uploading (and flag ones that are too big / too many)
+    (function () {
+        var pick = document.getElementById('glPick'), pv = document.getElementById('glPv');
+        if (!pick || !pv || !window.URL) return;
+        var MAX = <%= Number(maxMb) || 10 %> * 1024 * 1024, MAXN = <%= Number(maxFiles) || 20 %>;
+        pick.addEventListener('change', function () {
+            pv.innerHTML = '';
+            var files = Array.prototype.slice.call(pick.files || []);
+            var big = 0;
+            files.forEach(function (f, i) {
+                if (i >= 40) return;
+                var fig = document.createElement('figure');
+                var img = document.createElement('img');
+                img.src = URL.createObjectURL(f); img.alt = '';
+                img.onload = function () { URL.revokeObjectURL(img.src); };
+                var cap = document.createElement('figcaption');
+                cap.textContent = f.size > MAX ? 'ใหญ่เกิน <%= maxMb %>MB' : (i === 0 ? 'รูปแรก' : f.name);
+                if (f.size > MAX) { fig.className = 'is-big'; big++; }
+                fig.appendChild(img); fig.appendChild(cap); pv.appendChild(fig);
+            });
+            var note = document.createElement('div');
+            note.className = 'gl-pv-note';
+            if (files.length > MAXN) { note.className += ' is-bad'; note.textContent = 'เลือก ' + files.length + ' รูป — อัปโหลดได้ครั้งละไม่เกิน ' + MAXN + ' รูป'; }
+            else if (big) { note.className += ' is-bad'; note.textContent = big + ' รูปใหญ่เกิน <%= maxMb %>MB จะอัปโหลดไม่ได้ — ย่อรูปก่อน'; }
+            else if (files.length) note.textContent = 'เลือกแล้ว ' + files.length + ' รูป · กด "อัปโหลดรูป" เพื่อเพิ่ม';
+            if (files.length) pv.appendChild(note);
+        });
+    })();
+</script>

@@ -11,7 +11,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Robo Challenge League 2026<%= EN ? ' — Robotics & Coding Competition' : '' %></title>
+  <title>Robo Challenge League <%= (locals.rclYear || '2026') %><%= EN ? ' — Robotics & Coding Competition' : '' %></title>
   <meta name="description" content="<%= T('ROBO Challenge League (RCL) การแข่งขันหุ่นยนต์อัตโนมัติและการเขียนโปรแกรมสำหรับนักเรียน 3 รุ่น: Beginner, Intermediate, Advance', 'ROBO Challenge League (RCL) is an autonomous robotics and coding competition for students in three categories: Beginner, Intermediate and Advance.') %>">
   <link rel="alternate" hreflang="th" href="https://www.robochallengeleague.com/?lang=th">
   <link rel="alternate" hreflang="en" href="https://www.robochallengeleague.com/?lang=en">
@@ -3903,10 +3903,10 @@
         <span><%- heroStatus.html %></span>
       </div>
 
-      <h1 class="sr-only">Robo Challenge League 2026 — <%= T('การแข่งขันหุ่นยนต์และการเขียนโปรแกรม', 'Robotics and Coding Competition') %></h1>
+      <h1 class="sr-only">Robo Challenge League <%= (locals.rclYear || '2026') %> — <%= T('การแข่งขันหุ่นยนต์และการเขียนโปรแกรม', 'Robotics and Coding Competition') %></h1>
       <picture class="hero-logo-pic">
         <source srcset="/images/rcl-home.webp" type="image/webp">
-        <img src="/RCL home.png" alt="<%= T('Robo Challenge League 2026 เวทีแข่งขันหุ่นยนต์ระดับภูมิภาค', 'Robo Challenge League 2026, a regional robotics competition') %>" class="hero-logo" width="3448" height="1417" fetchpriority="high">
+        <img src="/RCL home.png" alt="<%= T('Robo Challenge League ' + (locals.rclYear || '2026') + ' เวทีแข่งขันหุ่นยนต์ระดับภูมิภาค', 'Robo Challenge League ' + (locals.rclYear || '2026') + ', a regional robotics competition') %>" class="hero-logo" width="3448" height="1417" fetchpriority="high">
       </picture>
 
       <p class="hero-desc">
@@ -4121,9 +4121,10 @@
         <div class="about-intro">
           <!-- ธีมประจำปี (จากคู่มือกติกา RCL 2026) — เปลี่ยนทุกปี -->
           <div class="about-theme">
-            <span class="about-theme-label"><%= T('ธีมปี 2026', '2026 theme') %></span>
-            <span class="about-theme-name">SMART <em>CITY</em></span>
-            <span class="about-theme-tag">Building the Cities of Tomorrow</span>
+            <span class="about-theme-label"><%= T('ธีมปี ' + (locals.rclYear || '2026'), (locals.rclYear || '2026') + ' theme') %></span>
+            <% var thName = (locals.footerEvent && footerEvent.themeName) || 'SMART CITY'; var thWords = thName.split(' '); var thLast = thWords.length > 1 ? thWords.pop() : ''; %>
+            <span class="about-theme-name"><%= thWords.join(' ') %><% if (thLast) { %> <em><%= thLast %></em><% } %></span>
+            <span class="about-theme-tag"><%= (locals.footerEvent && footerEvent.themeTag) || 'Building the Cities of Tomorrow' %></span>
             <i class="ti ti-building-skyscraper about-theme-art" aria-hidden="true"></i>
           </div>
 
@@ -4739,7 +4740,7 @@
         <div class="brand-heading">
           <div class="brand-eyebrow">ORGANIZERS · PARTNERS · SPONSORS</div>
           <h2 id="partnersTitle"><%= T('ผู้จัดและผู้สนับสนุน', 'Organizers & Sponsors') %></h2>
-          <p><%= T('ขอบคุณทุกองค์กรที่ร่วมขับเคลื่อน Robo Challenge League 2026', 'Thank you to every organization behind Robo Challenge League 2026') %></p>
+          <p><%= T('ขอบคุณทุกองค์กรที่ร่วมขับเคลื่อน Robo Challenge League ' + (locals.rclYear || '2026'), 'Thank you to every organization behind Robo Challenge League ' + (locals.rclYear || '2026')) %></p>
         </div>
 
         <% if (orgList.length || partnerList.length) { %>

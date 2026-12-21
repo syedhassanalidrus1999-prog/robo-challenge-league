@@ -545,6 +545,10 @@ router.post(
 );
 
 const SETTING_KEYS = [
+  // ปีของรอบ + ธีมประจำปี (แสดงทั่วเว็บ)
+  "event_year",
+  "theme_name",
+  "theme_tagline",
   "event_date",
   "event_date_end",
   "event_date_label",
@@ -579,7 +583,7 @@ router.post("/settings", requireLogin, requireAdmin, async (req, res) => {
     });
 
     const val = (key, formVal) =>
-      formVal !== undefined ? formVal || null : existing[key] || null;
+      formVal !== undefined ? String(formVal).trim().slice(0, 500) || null : existing[key] || null;
 
     for (const k of SETTING_KEYS) {
       await query(
@@ -595,7 +599,9 @@ router.post("/settings", requireLogin, requireAdmin, async (req, res) => {
     req.flash("error", "บันทึกการตั้งค่าไม่ได้");
   }
 
-  res.redirect("/board/settings");
+  // back to the card that was saved (each form sends its card id)
+  const card = /^[a-z][a-z0-9-]{0,30}$/.test(req.body._card || "") ? "#" + req.body._card : "";
+  res.redirect("/board/settings" + card);
 });
 
 // ============================================================================

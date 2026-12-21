@@ -5,8 +5,11 @@ const { query } = require("../config/database"); // ปรับตามจร�
 const { requireAdmin } = require("../middleware/auth"); // ปรับตามจริง
 const https = require("https");
 
+const { DOCS, FALLBACK, ensureDocRows } = require("../utils/doc-defaults");
+
 const router = express.Router();
 const MAX_MB = 10;
+const DOC_KEYS = DOCS.map(function (d) { return d.key; });
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -66,6 +69,7 @@ async function getDoc(key) {
 // ---------- หน้าจัดการ ----------
 router.get('/board/documents', requireAdmin, async function (req, res) {
   try {
+    await ensureDocRows(query);
     const r = await query('SELECT * FROM competition_documents ORDER BY sort_order', []);
 
     var docs = r.rows.map(function (d) {
@@ -93,8 +97,16 @@ router.get('/board/documents', requireAdmin, async function (req, res) {
             .filter(Boolean);
         }
 
+        var all = docs.filter(function (d) { return DOC_KEYS.indexOf(d.doc_key) > -1; });
         return res.render("board/documents", {
           title: "จัดการเอกสาร",
+          pageTitle: "<span>เอกสาร</span>การแข่งขัน",
+          fallback: FALLBACK,
+          docCount: {
+            total: all.length,
+            uploaded: all.filter(function (d) { return d.file_url; }).length,
+            old: all.filter(function (d) { return !d.file_url && FALLBACK[d.doc_key]; }).length,
+          },
           sections: [
             {
               label: "เอกสารทั่วไป",

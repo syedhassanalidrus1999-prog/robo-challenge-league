@@ -1,298 +1,145 @@
+<%
+  // เอกสารการแข่งขัน — data from routes/documents.js
+  var SEC_ICON = { 'เอกสารทั่วไป': 'ti-folder', 'รุ่น Beginner': 'ti-leaf', 'รุ่น Intermediate': 'ti-flame', 'รุ่น Advance': 'ti-rocket' };
+  var SEC_COLOR = { 'เอกสารทั่วไป': '#2563EB', 'รุ่น Beginner': '#16A34A', 'รุ่น Intermediate': '#2563EB', 'รุ่น Advance': '#EA580C' };
+  var fb = locals.fallback || {};
+  var dc = locals.docCount || { total: 0, uploaded: 0, old: 0 };
+  var missing = dc.total - dc.uploaded - dc.old;
+%>
 <style>
-    .dm-wrap {
-        max-width: 760px;
-        padding: 20px 24px;
-    }
-
-    .dm-title {
-        margin: 0 0 6px;
-        color: #2563eb;
-        font-size: 20px;
-        font-weight: 700;
-    }
-
-    .dm-hint {
-        margin: 0 0 18px;
-        color: #64748b;
-        font-size: 13px;
-    }
-
-    .dm-alert {
-        padding: 10px 14px;
-        border-radius: 8px;
-        font-size: 14px;
-        margin-bottom: 14px;
-    }
-
-    .dm-ok {
-        background: #f0fdf4;
-        color: #15803d;
-        border: 1px solid #bbf7d0;
-    }
-
-    .dm-err {
-        background: #fef2f2;
-        color: #b91c1c;
-        border: 1px solid #fecaca;
-    }
-
-    .dm-section {
-        margin: 22px 0 10px;
-        font-size: 15px;
-        font-weight: 700;
-        color: #0f172a;
-    }
-
-    .dm-card {
-        background: #fff;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        margin-bottom: 14px;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, .04);
-    }
-
-    .dm-card-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
-        padding: 12px 16px;
-        border-bottom: 1px solid #eef2f6;
-        font-weight: 700;
-        font-size: 15px;
-    }
-
-    .dm-card-body {
-        padding: 14px 16px;
-    }
-
-    .dm-badge {
-        padding: 3px 10px;
-        border-radius: 999px;
-        font-size: 12px;
-        font-weight: 600;
-        background: #f1f5f9;
-        color: #64748b;
-        white-space: nowrap;
-    }
-
-    .dm-badge-ok {
-        background: #dcfce7;
-        color: #15803d;
-    }
-
-    .dm-file {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
-        padding: 10px 12px;
-        margin-bottom: 12px;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        background: #f8fafc;
-        font-size: 13px;
-    }
-
-    .dm-file a {
-        color: #2563eb;
-        font-weight: 600;
-        text-decoration: none;
-        word-break: break-all;
-    }
-
-    .dm-file a:hover {
-        text-decoration: underline;
-    }
-
-    .dm-file-meta {
-        color: #94a3b8;
-        margin-left: 6px;
-    }
-
-    .dm-file i {
-        color: #dc2626;
-        margin-right: 4px;
-    }
-
-    .dm-row {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        margin-bottom: 12px;
-    }
-
-    .dm-input {
-        flex: 1;
-        width: 100%;
-        padding: 8px 10px;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        font: inherit;
-        font-size: 13px;
-        background: #fff;
-        box-sizing: border-box;
-    }
-
-    .dm-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 8px 14px;
-        border: 0;
-        border-radius: 8px;
-        font: inherit;
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
-        white-space: nowrap;
-    }
-
-    .dm-btn-primary {
-        background: #2563eb;
-        color: #fff;
-    }
-
-    .dm-btn-primary:hover {
-        background: #1d4ed8;
-    }
-
-    .dm-btn-primary:disabled {
-        opacity: .6;
-        cursor: wait;
-    }
-
-    .dm-btn-outline {
-        background: #fff;
-        color: #2563eb;
-        border: 1px solid #bfdbfe;
-    }
-
-    .dm-btn-danger {
-        background: #fff;
-        color: #dc2626;
-        border: 1px solid #fecaca;
-    }
-
-    .dm-btn-danger:hover {
-        background: #fef2f2;
-    }
-
-    .dm-details summary {
-        cursor: pointer;
-        color: #64748b;
-        font-size: 13px;
-    }
-
-    .dm-details form {
-        margin-top: 10px;
-        display: grid;
-        gap: 8px;
-    }
-
-    .dm-details .dm-btn {
-        justify-self: start;
-    }
+  .dm-wrap { max-width: 1100px; }
+  .dm-sum { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .dm-pill { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #E2E8F0; border-radius: 99px; padding: 6px 12px; font-size: 13px; color: #334155; }
+  .dm-pill b { font-variant-numeric: tabular-nums; }
+  .dm-pill i { font-size: 15px; }
+  .dm-pill.ok i { color: #16A34A; }
+  .dm-pill.old i { color: #D97706; }
+  .dm-pill.none i { color: #94A3B8; }
+  .dm-sec { margin-bottom: 16px; }
+  .dm-sec .card-title i { color: var(--c) !important; }
+  .dm-list { display: grid; }
+  .dm-doc { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(260px, 340px); gap: 14px; padding: 16px 18px; border-top: 1px solid #F1F5F9; align-items: start; }
+  .dm-doc:first-child { border-top: 0; }
+  .dm-ic { width: 44px; height: 44px; border-radius: 11px; background: #FEF2F2; color: #DC2626; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .dm-doc.is-none .dm-ic { background: #F1F5F9; color: #94A3B8; }
+  .dm-name { font-weight: 700; color: #0F172A; font-size: 15px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .dm-desc { font-size: 13px; color: #64748B; margin-top: 2px; }
+  .dm-st { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+  .dm-st.ok { background: #DCFCE7; color: #166534; }
+  .dm-st.old { background: #FEF3C7; color: #92400E; }
+  .dm-st.none { background: #F1F5F9; color: #475569; }
+  .dm-file { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; }
+  .dm-file a { font-weight: 600; color: #1D4ED8; word-break: break-all; }
+  .dm-meta { color: #94A3B8; font-size: 12px; }
+  .dm-note { margin-top: 8px; font-size: 12.5px; color: #92400E; }
+  .dm-note.none { color: #64748B; }
+  .dm-edit { margin-top: 10px; }
+  .dm-edit summary { cursor: pointer; font-size: 12.5px; color: #475569; font-weight: 600; list-style: none; display: inline-flex; gap: 5px; align-items: center; }
+  .dm-edit summary::-webkit-details-marker { display: none; }
+  .dm-edit summary:hover { color: #1D4ED8; }
+  .dm-edit form { display: grid; gap: 8px; margin-top: 8px; max-width: 520px; }
+  .dm-side { display: grid; gap: 8px; }
+  .dm-up { display: grid; gap: 8px; margin: 0; }
+  .dm-up .btn { justify-content: center; }
+  .dm-del { margin: 0; text-align: right; }
+  .dm-del button { background: none; border: 0; color: #B91C1C; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; padding: 2px 0; }
+  .dm-del button:hover { text-decoration: underline; }
+  @media (max-width: 860px) {
+    .dm-doc { grid-template-columns: 40px minmax(0, 1fr); }
+    .dm-side { grid-column: 1 / -1; }
+    .dm-ic { width: 40px; height: 40px; }
+  }
 </style>
 
 <div class="dm-wrap">
-    <h2 class="dm-title">จัดการเอกสาร</h2>
-    <p class="dm-hint">
-        ไฟล์ที่อัปโหลดจะแสดงที่หน้า /docs — รองรับเฉพาะ PDF ไม่เกิน <%= maxMb %>MB
-            อัปโหลดไฟล์ใหม่จะแทนที่ไฟล์เดิมทันที
-    </p>
+  <%- include('../partials/web-nav', { webView: '/docs' }) %>
 
-    <% if (ok) { %>
-        <div class="dm-alert dm-ok">
-            <%= ok %>
-        </div>
-        <% } %>
-            <% if (err) { %>
-                <div class="dm-alert dm-err">
-                    <%= err %>
+  <div class="wb-hint">
+    เอกสาร PDF ที่แสดงในหน้า <a href="/docs" target="_blank" rel="noopener">เอกสาร (DOCUMENT)</a> · ไฟล์ PDF ไม่เกิน <%= maxMb %>MB ·
+    อัปโหลดไฟล์ใหม่จะแทนที่ไฟล์เดิมทันที<br>
+    เมื่อเริ่มรอบใหม่ อย่าลืมอัปโหลดกติกาและเอกสารของปีใหม่ — เอกสารที่ยังไม่อัปโหลดจะใช้ไฟล์เดิมของปี 2026 ที่ติดมากับเว็บ (ถ้ามี)
+  </div>
+
+  <% if (ok) { %><div class="alert alert-success"><i class="ti ti-circle-check"></i><span class="alert-text"><%= ok %></span></div><% } %>
+  <% if (err) { %><div class="alert alert-error"><i class="ti ti-alert-circle"></i><span class="alert-text"><%= err %></span></div><% } %>
+
+  <div class="dm-sum">
+    <span class="dm-pill ok"><i class="ti ti-circle-check-filled"></i> อัปโหลดแล้ว <b><%= dc.uploaded %></b> / <%= dc.total %></span>
+    <% if (dc.old) { %><span class="dm-pill old"><i class="ti ti-history"></i> ใช้ไฟล์เดิมปี 2026 <b><%= dc.old %></b></span><% } %>
+    <% if (missing > 0) { %><span class="dm-pill none"><i class="ti ti-circle-dashed"></i> ยังไม่มีไฟล์ <b><%= missing %></b></span><% } %>
+  </div>
+
+  <% sections.forEach(function (sec) { var c = SEC_COLOR[sec.label] || '#2563EB'; %>
+    <div class="card dm-sec" style="--c:<%= c %>">
+      <div class="card-hd"><div class="card-title"><i class="ti <%= SEC_ICON[sec.label] || 'ti-folder' %>"></i> <%= sec.label %></div></div>
+      <div class="dm-list">
+        <% if (!sec.docs.length) { %><div style="padding:16px 18px;color:#94A3B8;font-size:13px">ไม่มีเอกสารในหมวดนี้</div><% } %>
+        <% sec.docs.forEach(function (d) { var hasFile = !!d.file_url; var old = !hasFile && fb[d.doc_key]; %>
+          <div class="dm-doc<%= hasFile || old ? '' : ' is-none' %>" id="doc-<%= d.doc_key %>">
+            <div class="dm-ic"><i class="ti ti-file-type-pdf"></i></div>
+            <div style="min-width:0">
+              <div class="dm-name">
+                <%= d.title %>
+                <% if (hasFile) { %><span class="dm-st ok">อัปโหลดแล้ว</span><% } else if (old) { %><span class="dm-st old">ใช้ไฟล์เดิม</span><% } else { %><span class="dm-st none">ยังไม่มีไฟล์</span><% } %>
+              </div>
+              <% if (d.description) { %><div class="dm-desc"><%= d.description %></div><% } %>
+              <% if (hasFile) { %>
+                <div class="dm-file">
+                  <i class="ti ti-paperclip" style="color:#94A3B8"></i>
+                  <a href="<%= d.file_url %>" target="_blank" rel="noopener"><%= d.original_name || 'ไฟล์ปัจจุบัน' %></a>
+                  <span class="dm-meta"><%= [d.sizeText, d.dateText].filter(Boolean).join(' · ') %></span>
                 </div>
-                <% } %>
-
-                    <% sections.forEach(function (sec) { %>
-                        <div class="dm-section">
-                            <%= sec.label %>
-                        </div>
-
-                        <% sec.docs.forEach(function (d) { %>
-                            <div class="dm-card">
-                                <div class="dm-card-head">
-                                    <span>
-                                        <%= d.title %>
-                                    </span>
-                                    <% if (d.file_url) { %>
-                                        <span class="dm-badge dm-badge-ok">มีไฟล์</span>
-                                        <% } else { %>
-                                            <span class="dm-badge">ยังไม่มีไฟล์</span>
-                                            <% } %>
-                                </div>
-
-                                <div class="dm-card-body">
-                                    <% if (d.file_url) { %>
-                                        <div class="dm-file">
-                                            <div>
-                                                <i class="ti ti-file-type-pdf"></i>
-                                                <a href="<%= d.file_url %>" target="_blank" rel="noopener">
-                                                    <%= d.original_name || 'ไฟล์ปัจจุบัน' %>
-                                                </a>
-                                                <span class="dm-file-meta">
-                                                    <%= d.sizeText %> · <%= d.dateText %>
-                                                </span>
-                                            </div>
-                                            <form method="POST" action="/board/documents/<%= d.doc_key %>/delete"
-                                                class="js-delete-form" data-title="<%= d.title %>">
-                                                <button type="submit" class="dm-btn dm-btn-danger"><i
-                                                        class="ti ti-trash"></i> ลบ</button>
-                                            </form>
-                                        </div>
-                                        <% } %>
-
-                                            <form method="POST" action="/board/documents/<%= d.doc_key %>/upload"
-                                                enctype="multipart/form-data" class="dm-row js-upload-form">
-                                                <input type="file" name="file" accept="application/pdf,.pdf"
-                                                    class="dm-input" required>
-                                                <button type="submit" class="dm-btn dm-btn-primary">
-                                                    <i class="ti ti-upload"></i>
-                                                    <%= d.file_url ? 'เปลี่ยนไฟล์' : 'อัปโหลด' %>
-                                                </button>
-                                            </form>
-
-                                            <details class="dm-details">
-                                                <summary>แก้ไขชื่อ / คำอธิบาย</summary>
-                                                <form method="POST" action="/board/documents/<%= d.doc_key %>/meta">
-                                                    <input name="title" value="<%= d.title %>" class="dm-input"
-                                                        placeholder="ชื่อเอกสาร" required>
-                                                    <input name="description" value="<%= d.description || '' %>"
-                                                        class="dm-input" placeholder="คำอธิบาย">
-                                                    <button type="submit" class="dm-btn dm-btn-outline"><i
-                                                            class="ti ti-device-floppy"></i> บันทึก</button>
-                                                </form>
-                                            </details>
-                                </div>
-                            </div>
-                            <% }); %>
-                                <% }); %>
+              <% } else if (old) { %>
+                <div class="dm-note"><i class="ti ti-history"></i> หน้าเว็บแสดง <a href="<%= old %>" target="_blank" rel="noopener" style="color:inherit;font-weight:600">ไฟล์เดิมที่ติดมากับเว็บ</a> อยู่ — อัปโหลดไฟล์ของปีนี้เพื่อแทนที่</div>
+              <% } else { %>
+                <div class="dm-note none">หน้าเว็บจะแสดงเอกสารนี้ว่ายังไม่พร้อมดาวน์โหลด</div>
+              <% } %>
+              <details class="dm-edit">
+                <summary><i class="ti ti-pencil"></i> แก้ไขชื่อ / คำอธิบาย</summary>
+                <form method="POST" action="/board/documents/<%= d.doc_key %>/meta">
+                  <input name="title" value="<%= d.title %>" class="fi" placeholder="ชื่อเอกสาร" required aria-label="ชื่อเอกสาร">
+                  <input name="description" value="<%= d.description || '' %>" class="fi" placeholder="คำอธิบาย (ไม่บังคับ)" aria-label="คำอธิบาย">
+                  <div><button type="submit" class="btn btn-secondary btn-sm"><i class="ti ti-device-floppy"></i> บันทึกชื่อ</button></div>
+                </form>
+              </details>
+            </div>
+            <div class="dm-side">
+              <form method="POST" action="/board/documents/<%= d.doc_key %>/upload" enctype="multipart/form-data" class="dm-up js-upload-form">
+                <input type="file" name="file" accept="application/pdf,.pdf" required aria-label="เลือกไฟล์ PDF สำหรับ <%= d.title %>">
+                <button type="submit" class="btn btn-primary btn-sm"><i class="ti ti-upload"></i> <%= hasFile ? 'เปลี่ยนไฟล์' : 'อัปโหลดไฟล์' %></button>
+              </form>
+              <% if (hasFile) { %>
+                <form method="POST" action="/board/documents/<%= d.doc_key %>/delete" class="dm-del js-delete-form" data-title="<%= d.title %>">
+                  <button type="submit"><i class="ti ti-trash"></i> ลบไฟล์นี้</button>
+                </form>
+              <% } %>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  <% }) %>
 </div>
 
 <script>
-    (function () {
-        var uploads = document.querySelectorAll('.js-upload-form');
-        for (var i = 0; i < uploads.length; i++) {
-            uploads[i].addEventListener('submit', function () {
-                var btn = this.querySelector('button');
-                btn.disabled = true;
-                btn.innerHTML = 'กำลังอัปโหลด...';
-            });
-        }
-        var deletes = document.querySelectorAll('.js-delete-form');
-        for (var j = 0; j < deletes.length; j++) {
-            deletes[j].addEventListener('submit', function (e) {
-                if (!confirm('ลบไฟล์ของ "' + this.getAttribute('data-title') + '" ?')) e.preventDefault();
-            });
-        }
-    })();
+  (function () {
+    var MAX = <%= Number(maxMb) || 10 %> * 1024 * 1024;
+    var uploads = document.querySelectorAll('.js-upload-form');
+    for (var i = 0; i < uploads.length; i++) {
+      uploads[i].addEventListener('submit', function (e) {
+        var f = this.querySelector('input[type=file]').files[0];
+        if (f && f.size > MAX) { e.preventDefault(); alert('ไฟล์ใหญ่เกิน <%= maxMb %>MB — กรุณาบีบอัด PDF ก่อนอัปโหลด'); return; }
+        if (f && !/\.pdf$/i.test(f.name)) { e.preventDefault(); alert('รองรับเฉพาะไฟล์ PDF'); return; }
+        var btn = this.querySelector('button');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="ti ti-loader-2"></i> กำลังอัปโหลด...';
+      });
+    }
+    var deletes = document.querySelectorAll('.js-delete-form');
+    for (var j = 0; j < deletes.length; j++) {
+      deletes[j].addEventListener('submit', function (e) {
+        if (!confirm('ลบไฟล์ของ "' + this.getAttribute('data-title') + '" ?\nหน้าเว็บจะกลับไปใช้ไฟล์เดิม (ถ้ามี) หรือแสดงว่ายังไม่พร้อมดาวน์โหลด')) e.preventDefault();
+      });
+    }
+  })();
 </script>

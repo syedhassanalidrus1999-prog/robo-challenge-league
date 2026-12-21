@@ -65,6 +65,32 @@
         border-radius: 10px;
     }
 
+    .fq-item { align-items: center; }
+    .fq-item.is-open { align-items: start; border-color: #93C5FD; box-shadow: 0 0 0 3px rgba(37, 99, 235, .08); }
+    .fq-main { min-width: 0; }
+    .fq-sum { display: grid; gap: 2px; width: 100%; text-align: left; background: none; border: 0; padding: 2px 0; cursor: pointer; font: inherit; color: inherit; }
+    .fq-sum:hover .fq-q { color: #1D4ED8; }
+    .fq-q { font-weight: 700; color: #0F172A; font-size: 14.5px; }
+    .fq-a { font-size: 13px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fq-tags { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+    .fq-chip { font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 99px; background: #F1F5F9; color: #475569; }
+    .fq-chip.is-ok { background: #DCFCE7; color: #166534; }
+    .fq-chip.is-warn { background: #FEF3C7; color: #92400E; }
+    .fq-edit-lbl { font-size: 12px; font-weight: 600; color: #2563EB; margin-left: auto; }
+    .fq-item.is-open .fq-sum { display: none; }
+    .fq-fields[hidden] { display: none !important; }
+    .fq-save-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .fq-actions { flex-direction: row !important; align-items: center; }
+    .fq-actions .btn { width: auto !important; }
+    .fq-del { border-color: #FECACA !important; color: #B91C1C !important; background: #fff !important; }
+    .fq-del:hover { background: #FEF2F2 !important; }
+    .fq-head-tools { display: flex; gap: 8px; align-items: center; margin-left: auto; flex-wrap: wrap; }
+    .card-hd:has(.fq-head-tools) { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    #add { scroll-margin-top: 80px; }
+    .fq-item { scroll-margin-top: 90px; }
+    .fq-item.fq-flash { animation: fqFlash 2.4s ease-out; }
+    @keyframes fqFlash { from { background: #FEF9C3; } to { background: #fff; } }
+
     @media (max-width: 640px) {
         .fq-item { grid-template-columns: 1fr; }
         .fq-actions { flex-direction: row; flex-wrap: wrap; }
@@ -72,6 +98,7 @@
 </style>
 
 <div class="fq-wrap">
+    <%- include('../partials/web-nav', { webView: '/#faq' }) %>
     <div class="fq-hint">
         คำถามในส่วน "FAQ · คำถามที่พบบ่อย" บนหน้าแรก (ต่อจากประเภทการแข่งขัน) ·
         <a href="/#faq" target="_blank">เปิดหน้าแรก</a><br>
@@ -83,6 +110,12 @@
     <div class="card" style="margin-bottom:16px">
         <div class="card-hd">
             <div class="card-title">คำถามทั้งหมด <span style="color:#94A3B8;font-weight:600">(<%= items.length %>)</span></div>
+            <% var fqHidden = items.filter(function (x) { return !x.is_published; }).length; var fqNoEn = items.filter(function (x) { return !(x.question_en && x.answer_en); }).length; %>
+            <div class="fq-head-tools">
+                <% if (fqHidden) { %><span class="fq-chip">ซ่อนอยู่ <%= fqHidden %></span><% } %>
+                <% if (fqNoEn) { %><span class="fq-chip is-warn">ยังไม่มี EN <%= fqNoEn %></span><% } %>
+                <a href="#add" class="btn btn-primary btn-sm"><i class="ti ti-plus"></i> เพิ่มคำถาม</a>
+            </div>
         </div>
         <div class="card-body">
             <% if (!items.length) { %>
@@ -92,7 +125,17 @@
                     <% items.forEach(function (it, i) { var formId = 'faq-form-' + it.id; %>
                         <div class="fq-item <%= it.is_published ? '' : 'is-hidden' %>" id="faq-<%= it.id %>">
                             <div class="fq-num"><%= i + 1 %></div>
-                            <form class="fq-fields" id="<%= formId %>" method="POST" action="/board/faq/<%= it.id %>/update" style="margin:0">
+                            <div class="fq-main">
+                            <button type="button" class="fq-sum" aria-expanded="false" aria-controls="<%= formId %>" onclick="fqToggle(this)">
+                                <span class="fq-q"><%= it.question %></span>
+                                <span class="fq-a"><%= String(it.answer || '').replace(/\s+/g, ' ').slice(0, 140) %></span>
+                                <span class="fq-tags">
+                                    <% if (!it.is_published) { %><span class="fq-chip">ซ่อนจากหน้าแรก</span><% } %>
+                                    <% if (it.question_en && it.answer_en) { %><span class="fq-chip is-ok">EN</span><% } else { %><span class="fq-chip is-warn">ยังไม่มี EN</span><% } %>
+                                    <span class="fq-edit-lbl"><i class="ti ti-pencil"></i> แก้ไข</span>
+                                </span>
+                            </button>
+                            <form class="fq-fields" id="<%= formId %>" method="POST" action="/board/faq/<%= it.id %>/update" style="margin:0" hidden>
                                 <input class="fi" type="text" name="question" maxlength="<%= qMax %>" required value="<%= it.question %>" placeholder="คำถาม">
                                 <textarea class="fi" name="answer" maxlength="<%= aMax %>" required placeholder="คำตอบ"><%= it.answer %></textarea>
                                 <div class="fq-en">
@@ -102,10 +145,15 @@
                                     <input class="fi" type="text" name="question_en" maxlength="<%= qMax %>" value="<%= it.question_en || '' %>" placeholder="Question in English" lang="en">
                                     <textarea class="fi" name="answer_en" maxlength="<%= aMax %>" placeholder="Answer in English" lang="en"><%= it.answer_en || '' %></textarea>
                                 </div>
-                                <label class="fq-pub"><input type="checkbox" name="is_published" <%= it.is_published ? 'checked' : '' %>> แสดงบนหน้าแรก</label>
+                                <div class="fq-save-row">
+                                    <label class="fq-pub"><input type="checkbox" name="is_published" <%= it.is_published ? 'checked' : '' %>> แสดงบนหน้าแรก</label>
+                                    <span style="flex:1"></span>
+                                    <button type="button" class="btn btn-ghost btn-sm" onclick="fqToggle(this.closest('.fq-main').querySelector('.fq-sum'))">ยกเลิก</button>
+                                    <button type="submit" class="btn btn-primary btn-sm"><i class="ti ti-device-floppy"></i> บันทึก</button>
+                                </div>
                             </form>
+                            </div>
                             <div class="fq-actions">
-                                <button type="submit" form="<%= formId %>" class="btn btn-primary btn-sm"><i class="ti ti-device-floppy"></i> บันทึก</button>
                                 <div class="fq-move">
                                     <form method="POST" action="/board/faq/<%= it.id %>/move">
                                         <input type="hidden" name="dir" value="up">
@@ -117,7 +165,7 @@
                                     </form>
                                 </div>
                                 <form method="POST" action="/board/faq/<%= it.id %>/delete" onsubmit="return confirm('ลบคำถามนี้?')">
-                                    <button type="submit" class="btn btn-danger btn-sm"><i class="ti ti-trash"></i> ลบ</button>
+                                    <button type="submit" class="btn btn-sm fq-del" title="ลบ" aria-label="ลบคำถาม"><i class="ti ti-trash"></i></button>
                                 </form>
                             </div>
                         </div>
@@ -152,3 +200,21 @@
         </div>
     </div>
 </div>
+
+<script>
+  function fqToggle(btn) {
+    var item = btn.closest('.fq-item');
+    var form = item.querySelector('.fq-fields');
+    var open = form.hidden;
+    form.hidden = !open;
+    item.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { var q = form.querySelector('input[name=question]'); if (q) q.focus(); }
+  }
+  // came back from saving / moving one item → briefly highlight it
+  (function () {
+    if (!location.hash || location.hash.indexOf('#faq-') !== 0) return;
+    var item = document.querySelector(location.hash);
+    if (item) item.classList.add('fq-flash');
+  })();
+</script>

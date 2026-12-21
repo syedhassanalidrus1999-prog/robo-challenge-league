@@ -6,7 +6,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%= tt('Pre-order สนามแข่งขัน', 'Pre-order competition fields') %> — RCL 2026</title>
+    <title><%= tt('Pre-order สนามแข่งขัน', 'Pre-order competition fields') %> — RCL <%= locals.rclYear || '2026' %></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
@@ -1504,7 +1504,7 @@
         <!-- ================= ORDER FORM ================= -->
         <header class="page-hero rcl-band-surface">
           <div class="page-hero-eyebrow">PRE-ORDER</div>
-          <h1 class="page-hero-title"><%= tt('สนามแข่งขัน RCL 2026', 'RCL 2026 competition fields') %></h1>
+          <h1 class="page-hero-title"><%= tt('สนามแข่งขัน RCL ' + (locals.rclYear || '2026'), 'RCL ' + (locals.rclYear || '2026') + ' competition fields') %></h1>
           <div class="page-hero-sub"><%= tt('สั่งสนามและชิ้นส่วนภารกิจไปฝึกซ้อมล่วงหน้า เลือกได้หลายรายการจากทุกรุ่น', 'Order fields and mission parts to practise ahead of time. Pick as many items as you like from every category.') %></div>
           <ol class="po-steps" aria-label="<%= tt('ขั้นตอนการสั่งซื้อ', 'How to order') %>">
             <li><span>1</span><%= tt('เลือกสินค้า', 'Choose items') %></li>

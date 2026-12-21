@@ -1,4 +1,6 @@
+<%- include('../partials/web-nav', { webView: '/' }) %>
 <nav class="set-jump" aria-label="ไปยังหัวข้อ">
+    <a href="#set-round"><i class="ti ti-trophy"></i> ปีและธีม</a>
     <a href="#set-event"><i class="ti ti-calendar-event"></i> วันแข่งขัน</a>
     <a href="#set-reg"><i class="ti ti-clipboard-text"></i> วันรับสมัคร</a>
     <a href="#tier-info"><i class="ti ti-robot"></i> ข้อมูลรุ่น</a>
@@ -8,6 +10,41 @@
 </nav>
 
 <div class="set-grid">
+<% var yNow = settings.event_year || '2026'; %>
+<div class="card" id="set-round">
+    <div class="card-hd">
+        <div class="card-title">ปีของรอบการแข่งขัน และธีมประจำปี</div>
+    </div>
+    <form method="POST" action="/board/settings">
+        <div class="card-body">
+            <div class="set-preview" aria-live="polite">
+                <span class="set-preview-k">ตัวอย่างบนหน้าเว็บ</span>
+                <b>Robo Challenge League <span id="pvYear"><%= yNow %></span></b>
+                <span class="set-preview-theme"><span id="pvThemeLbl">ธีมปี <%= yNow %></span> · <span id="pvTheme"><%= settings.theme_name || 'SMART CITY' %></span></span>
+            </div>
+            <div class="fg" style="margin-bottom:14px">
+                <div class="fl">ปีของรอบ</div>
+                <input class="fi" type="text" name="event_year" id="inYear" maxlength="20" inputmode="numeric" value="<%= settings.event_year || '' %>" placeholder="2026">
+                <div class="set-help">แสดงในชื่อการแข่งขันทั่วเว็บ เช่น หน้าแรก เอกสาร Pre-order เกียรติบัตร จอแสดงผล และ footer · เปลี่ยนเมื่อเริ่มรอบใหม่</div>
+            </div>
+            <div class="fg" style="margin-bottom:14px">
+                <div class="fl">ชื่อธีมประจำปี</div>
+                <input class="fi" type="text" name="theme_name" id="inTheme" maxlength="40" value="<%= settings.theme_name || '' %>" placeholder="SMART CITY">
+                <div class="set-help">แสดงในกล่องธีมของส่วน "เกี่ยวกับเรา" บนหน้าแรก · คำสุดท้ายจะเป็นตัวเอียงสีเด่น</div>
+            </div>
+            <div class="fg">
+                <div class="fl">คำโปรยธีม</div>
+                <input class="fi" type="text" name="theme_tagline" maxlength="80" value="<%= settings.theme_tagline || '' %>" placeholder="Building the Cities of Tomorrow">
+            </div>
+        </div>
+        <div class="modal-foot" style="padding:14px 16px">
+            <button type="submit" class="btn btn-primary">
+                <i class="ti ti-device-floppy"></i> บันทึก
+            </button>
+        </div>
+    </form>
+</div>
+
 <div class="card" id="set-event" style="max-width:500px">
     <div class="card-hd">
         <div class="card-title">วันแข่งขัน</div>
@@ -462,7 +499,7 @@
                         <div class="vid-fields">
                             <span class="vid-main-tag">วิดีโอหลัก</span>
                             <input class="fi" type="text" name="video_title[]" maxlength="120" value="<%= v.title %>"
-                                placeholder="ชื่อวิดีโอ เช่น ไฮไลต์การแข่งขัน RCL 2026">
+                                placeholder="ชื่อวิดีโอ เช่น ไฮไลต์การแข่งขัน RCL <%= locals.rclYear || '2026' %>">
                             <input class="fi" type="text" name="video_url[]" inputmode="url"
                                 value="<%= v.id ? 'https://www.youtube.com/watch?v=' + v.id : '' %>"
                                 placeholder="https://www.youtube.com/watch?v=...">
@@ -490,6 +527,64 @@
 
 </div><!-- /set-grid -->
 
+<style>
+    .set-preview { display: grid; gap: 2px; background: linear-gradient(135deg, #0B1E4B, #1D4ED8); color: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; }
+    .set-preview-k { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; }
+    .set-preview b { font-size: 17px; }
+    .set-preview-theme { font-size: 13px; opacity: .85; }
+    .set-help { font-size: 12px; color: #64748B; margin-top: 4px; line-height: 1.6; }
+    .layout .set-grid > .card.is-dirty { border-color: #F59E0B; box-shadow: 0 0 0 3px rgba(245, 158, 11, .15); }
+    .set-dirty { display: none; font-size: 12px; font-weight: 600; color: #B45309; margin-right: auto; align-items: center; gap: 5px; }
+    .card.is-dirty .set-dirty { display: inline-flex; }
+    .layout .set-grid > .card:target { animation: setFlash 2.4s ease-out; }
+    @keyframes setFlash { from { box-shadow: 0 0 0 4px rgba(34, 197, 94, .35); } to { box-shadow: 0 1px 2px rgba(15, 23, 42, .04); } }
+</style>
+<script>
+    // each form: remember which card it belongs to (to come back after saving) + warn about unsaved edits
+    (function () {
+        var dirty = 0;
+        var forms = document.querySelectorAll('.set-grid form');
+        for (var i = 0; i < forms.length; i++) {
+            (function (form) {
+                var card = form.closest('.card');
+                if (!card || !card.id) return;
+                if (!form.querySelector('input[name="_card"]')) {
+                    var h = document.createElement('input');
+                    h.type = 'hidden'; h.name = '_card'; h.value = card.id;
+                    form.appendChild(h);
+                }
+                var foot = form.querySelector('.modal-foot');
+                if (foot && !foot.querySelector('.set-dirty')) {
+                    var tag = document.createElement('span');
+                    tag.className = 'set-dirty';
+                    tag.innerHTML = '<i class="ti ti-point-filled"></i> ยังไม่ได้บันทึก';
+                    foot.insertBefore(tag, foot.firstChild);
+                    foot.style.display = 'flex';
+                    foot.style.alignItems = 'center';
+                    foot.style.justifyContent = 'flex-end';
+                }
+                var mark = function () {
+                    if (!card.classList.contains('is-dirty')) { card.classList.add('is-dirty'); dirty++; }
+                };
+                form.addEventListener('input', mark);
+                form.addEventListener('change', mark);
+                form.addEventListener('submit', function () { dirty = 0; });
+            })(forms[i]);
+        }
+        window.addEventListener('beforeunload', function (e) {
+            if (dirty > 0) { e.preventDefault(); e.returnValue = ''; }
+        });
+        // live preview of the year / theme
+        var y = document.getElementById('inYear'), t = document.getElementById('inTheme');
+        var upd = function () {
+            var yv = (y.value || '').trim() || '2026';
+            document.getElementById('pvYear').textContent = yv;
+            document.getElementById('pvThemeLbl').textContent = 'ธีมปี ' + yv;
+            document.getElementById('pvTheme').textContent = (t.value || '').trim() || 'SMART CITY';
+        };
+        if (y && t) { y.addEventListener('input', upd); t.addEventListener('input', upd); }
+    })();
+</script>
 <script>
     (function () {
         var box = document.getElementById('vidRows');

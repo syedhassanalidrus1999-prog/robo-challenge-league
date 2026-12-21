@@ -537,13 +537,8 @@ router.get("/privacy", (req, res) => {
 router.get("/docs", async (req, res) => {
   var EN = req.lang === "en"; // middleware/lang.js
   // ไฟล์เดิมใน public/docs — ลบ object นี้ได้เมื่ออัปโหลดครบผ่านหลังบ้านแล้ว
-  var FALLBACK = {
-    project: "/docs/โครงการROBO CHALLENGE LEAGUE 2026.pdf",
-    invitation: "/docs/หนังสือเชิญแข่งขันหุ่นยนต์RCL2026.pdf",
-    general_rules: "/docs/กติกาทั่วไป 2026.pdf",
-    rules_beginner: "/docs/กติกา Beginner 2026.pdf",
-    rules_intermediate: "/docs/กติกา Intermediate 2026.pdf",
-  };
+  var FALLBACK = require("../utils/doc-defaults").FALLBACK;
+  var YEAR = res.locals.rclYear || "2026";
 
   var rows = {};
   try {
@@ -595,8 +590,8 @@ router.get("/docs", async (req, res) => {
   }
 
   var generalDocs = [
-    makeDoc("project", "เอกสารโครงการ", "รายละเอียดโครงการ Robo Challenge League 2026", "ti-file-description", "red", "#ef4444",
-      "Project document", "Details of the Robo Challenge League 2026 project"),
+    makeDoc("project", "เอกสารโครงการ", "รายละเอียดโครงการ Robo Challenge League " + YEAR, "ti-file-description", "red", "#ef4444",
+      "Project document", "Details of the Robo Challenge League " + YEAR + " project"),
     makeDoc("invitation", "จดหมายเชิญเข้าร่วมการแข่งขัน", "จดหมายเชิญอย่างเป็นทางการสำหรับสถาบันการศึกษา", "ti-mail", "blue", "#2563eb",
       "Invitation letter", "The official invitation for schools and institutions"),
     makeDoc("general_rules", "กติกาทั่วไป", "กฎ กติกา และเกณฑ์การให้คะแนนสำหรับการแข่งขันทุกรุ่น", "ti-book", "yellow", "#f59e0b",

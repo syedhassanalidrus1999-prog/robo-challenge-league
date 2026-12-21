@@ -30,13 +30,8 @@ router.get("/", async (req, res) => {
   try {
     await S.ensureSeasonTables();
     const [counts, open, seasons] = await Promise.all([S.currentCounts(), S.openItems(), S.listSeasons()]);
-    // suggested name: "RCL <year of the first team in this round>", else this year
-    const { query } = require("../config/database");
-    let year = new Date().getFullYear();
-    try {
-      const r = await query("SELECT MIN(created_at) AS d FROM teams");
-      if (r.rows[0].d) year = new Date(r.rows[0].d).getFullYear();
-    } catch (e) {}
+    // suggested name: "RCL <the round's year from the settings page>"
+    const year = res.locals.rclYear || String(new Date().getFullYear());
     let suggest = "RCL " + year;
     const taken = new Set(seasons.map((s) => s.label));
     for (let i = 2; taken.has(suggest); i++) suggest = "RCL " + year + " (" + i + ")";
@@ -88,7 +83,7 @@ router.post("/close", async (req, res) => {
     req.flash(
       "success",
       "ปิดรอบ “" + label + "” แล้ว — ย้าย " + (out.counts.teams || 0) + " ทีม และ " + (out.counts.preorders || 0) +
-        " คำสั่งซื้อเข้าคลังรอบเก่า ต่อไปตั้งวันที่รับสมัครและวันแข่งของรอบใหม่ในหน้าตั้งค่า",
+        " คำสั่งซื้อเข้าคลังรอบเก่า ต่อไปตั้งปีของรอบใหม่ วันที่รับสมัคร และวันแข่งในหน้าตั้งค่า",
     );
     return res.redirect("/board/seasons?closed=" + encodeURIComponent(label));
   } catch (err) {
